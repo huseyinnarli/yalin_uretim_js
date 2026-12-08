@@ -59,8 +59,11 @@
         <li><strong><%- ik('euro') %> Maliyet hesabı (zorunlu):</strong> önceki ve sonraki durumun altına o durumun maliyeti
             <strong>€</strong> olarak yazılır (ör. <span class="mono">1250,50</span>; maliyet yoksa 0). İki durum aynı dönem
             için girilmeli (ör. yıllık). Fark (önceki − sonraki) formda ve detayda <strong>kazanç</strong> (yeşil) ya da
-            <strong>zarar</strong> (kırmızı) olarak görünür; Kaizen Excel'inin son 3 sütunundadır. Maliyeti olmayan eski kaizen
+            <strong>zarar</strong> (kırmızı) olarak görünür; Kaizen Excel'inde Mentor'dan önceki 3 sütundadır. Maliyeti olmayan eski kaizen
             düzenlenirken maliyet girilmesi istenir.</li>
+        <li><strong><%- ik('graduation-cap') %> Mentor (isteğe bağlı):</strong> kaizene destek veren müdür, Yönetim › Mentorlar
+            listesinden açılır listeyle seçilir. Mentor ekip üyesi sayılmaz ve puan almaz; detayda ve Kaizen Excel'inin son sütununda görünür.
+            Listeden silinen mentorun adı eski kayıtlarda kalır.</li>
     </ul>
 
     <h2 class="bolum-baslik"><%- ik('clipboard-list') %> Liste ve Değerlendirme</h2>
@@ -134,7 +137,7 @@
                 <li><strong>Herkes kendi bölümüne</strong> — her bölüm sorumlusu kendi bölümünü denetler.</li>
                 <li><strong>Çapraz</strong> — her bölüm başka bir bölümce denetlenir, kimse kendi bölümüne denk gelmez.</li>
             </ul>
-            Misafir denetmenler (varsa) bekleyen denetimlere dengeli şekilde dağıtılır.</li>
+            Mentorlar (varsa) bekleyen denetimlere misafir denetmen olarak dengeli şekilde dağıtılır.</li>
         <li>Aynı başlangıç tarihiyle ikinci bir tur açılamaz (turlar tarihle ayrılır).</li>
     </ul>
 
@@ -203,7 +206,7 @@
         <li><strong><%- ik('layout-dashboard') %> Panel</strong> (denetmen ve tüm yöneticiler): üstteki butonlarla Bu Ay / Son 6 Ay / Bu Yıl / Tüm
             Zamanlar arasında geçilen tek tablo, en altta sabit tüm zamanlar toplamı, son 12 ayın gelen ve puan alan
             öneri/kaizen grafiği, bölümlerin 5S trendi.</li>
-        <li><strong><%- ik('settings') %> Yönetim:</strong> sekmeler halinde — Denetmenler, Misafir Denetmenler, Yöneticiler (ek yönetici
+        <li><strong><%- ik('settings') %> Yönetim:</strong> sekmeler halinde — Denetmenler, Mentorlar (müdürler: kaizende mentor, 5S'te misafir denetmen), Yöneticiler (ek yönetici
             ve yetki kutucukları; yalnız ana yönetici görür) ve Şifre Değiştir. Her sekme yalnızca yetkisi olana görünür. Hesap satırlarında
             <strong>kullanıcı adı</strong> görünür ve değiştirilebilir (yeni şifre kutusu boş bırakılırsa şifre değişmez); yeni hesapta kullanıcı adı
             boş bırakılırsa addan otomatik verilir. Kullanıcı adları benzersizdir, <code>admin</code> ana yöneticiye ayrılmıştır; şifrelerin farklı

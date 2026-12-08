@@ -13,7 +13,7 @@ const YETKI_GRUPLARI = [
   ]},
   { grup: "5S", yetkiler: [
     { k: "bes_plan", ad: "Bölüm/görev listeleri & denetim planı",
-      aciklama: "Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları (öneri/kaizen açılır listeleri), denetim tarihi planlama, denetmen/misafir dağıtımı" },
+      aciklama: "Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları (öneri/kaizen açılır listeleri), denetim tarihi planlama, denetmen/mentor dağıtımı, mentor listesi" },
     { k: "bes_denetim", ad: "Denetim yapma",
       aciklama: "Kendisine planlanmamış olsa da her bölümün denetimini yapabilir" },
     { k: "bes_revize", ad: "Denetim revize",

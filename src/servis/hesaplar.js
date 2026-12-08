@@ -1,6 +1,7 @@
 // Hesaplar ve oturum yetkileri: denetmen / misafir / ek yönetici kayıtları, şifreyle kimlik bulma,
 // oturumdaki hesabın taze okunması, oturum yetki çözümü, şifre çakışma kontrolü, bölüm liderleri.
 const I = require("../isim");
+const L = require("../liste");
 const Y = require("../yetkiler");
 const { sorgu, tek, calistir, yoneticiRow } = require("../db");
 const { checkPassword, adminSifreDogru, hashPassword } = require("./guvenlik");
@@ -12,6 +13,22 @@ async function loadDenetmenler() {
 
 async function loadMisafirler() {
   return sorgu("SELECT * FROM misafirler ORDER BY ad");
+}
+
+// Mentor = arayüzdeki adı; tablo eski adıyla "misafirler" (5S'te misafir denetmen, kaizende mentor olarak seçilir)
+async function mentorAdlari() {
+  return (await loadMisafirler()).map((m) => m.ad);
+}
+
+// Kaizen formundaki mentor seçimi: isteğe bağlı; yalnız Mentor listesinden (liste boşken serbest metin KABUL EDİLMEZ).
+// Düzenlemede kaydın mevcut mentoru listeden kalkmış olsa da korunur. Döner: { mentor, hata }
+async function mentorSecimi(girilen, mevcut = "") {
+  const ad = L.adTemizle(girilen);
+  if (!ad) return { mentor: "", hata: null };
+  if (mevcut && L.anahtar(mevcut) === L.anahtar(ad)) return { mentor: L.adTemizle(mevcut), hata: null };
+  const liste = await mentorAdlari();
+  const bulunan = liste.find((x) => L.anahtar(x) === L.anahtar(ad));
+  return bulunan ? { mentor: bulunan, hata: null } : { mentor: "", hata: "Mentoru listeden seçin." };
 }
 
 // 'Ali / Veli' → ['Ali', 'Veli'] — ayraç: / , ;
@@ -160,6 +177,6 @@ async function kullaniciAdiDegistir(tablo, id, yeni) {
 module.exports = {
   ANA_YONETICI_KULLANICI, kullaniciAdlari, kullaniciAdiOner, kullaniciAdiHatasi, kullaniciAdlariniTamamla, girisHesabi,
   kullaniciAdiDegistir,
-  loadDenetmenler, loadMisafirler, isimListesi, bolumLiderleri, denetmenAdaylari,
+  loadDenetmenler, loadMisafirler, mentorAdlari, mentorSecimi, isimListesi, bolumLiderleri, denetmenAdaylari,
   aktifDenetmen, loadYoneticiler, yoneticiById, oturumYetkileri, denetmenById,
 };

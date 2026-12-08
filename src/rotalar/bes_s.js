@@ -233,7 +233,7 @@ module.exports = function register(app) {
       }
       const m = await misafirleriDagit();
       flash(req, "success", "Herkes kendi bölümüne denetmen olarak atandı."
-        + (m ? " Misafir denetmenler rastgele dağıtıldı." : ""));
+        + (m ? " Mentorlar rastgele dağıtıldı." : ""));
     } else if (mod === "capraz") {
       // DENGELİ bölüm-bazlı çapraz: her bölüm başka BİR bölümce denetlenir,
       // kimse kendi/ortak-lider olduğu bölüme denk gelmez.
@@ -266,7 +266,7 @@ module.exports = function register(app) {
       }
       const m = await misafirleriDagit();
       flash(req, "success", "Çapraz denetim dengeli dağıtıldı — her bölüm başka bir bölümce denetlenecek, " +
-        "kimse kendi bölümüne atanmadı." + (m ? " Misafir denetmenler rastgele dağıtıldı." : ""));
+        "kimse kendi bölümüne atanmadı." + (m ? " Mentorlar rastgele dağıtıldı." : ""));
     } else {
       flash(req, "error", "Geçersiz dağıtım modu.");
     }

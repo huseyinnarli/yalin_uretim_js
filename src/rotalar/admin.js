@@ -322,26 +322,26 @@ module.exports = function register(app) {
     res.redirect("/yonetici#denetmenler");
   }));
 
-  // ----- Misafir denetmenler (5S plan yetkisi; giriş yapmazlar) -----
+  // ----- Mentorlar (eski adı misafir denetmenler; tablo misafirler): 5S plan yetkisi; giriş yapmazlar -----
   app.post("/yonetici/misafir/ekle", yetkiGerek("bes_plan"), sar(async (req, res) => {
     const ad = adSoyadOku(req, "ad", "soyad");
     if (ad.eksik) {
-      flash(req, "error", "Misafir denetmenin adını ve soyadını yazın.");
+      flash(req, "error", "Mentorun adını ve soyadını yazın.");
       return res.redirect("/yonetici#misafirler");
     }
     if ((await C.loadMisafirler()).some((m) => I.isimEsit(m.ad, ad.tam))) {
-      flash(req, "error", "Bu isimde misafir denetmen zaten var.");
+      flash(req, "error", "Bu isimde mentor zaten var.");
       return res.redirect("/yonetici#misafirler");
     }
     await calistir("INSERT INTO misafirler(id, ad, olusturma) VALUES(?,?,?)",
       [C.uid(), ad.tam, S.zamanTr()]);
-    flash(req, "success", `Misafir denetmen eklendi: ${ad.tam}`);
+    flash(req, "success", `Mentor eklendi: ${ad.tam}`);
     res.redirect("/yonetici#misafirler");
   }));
 
   app.post("/yonetici/misafir/sil", yetkiGerek("bes_plan"), sar(async (req, res) => {
     const r = await calistir("DELETE FROM misafirler WHERE id = ?", [req.body.id || ""]);
-    if (r.affectedRows) flash(req, "success", "Misafir denetmen silindi.");
+    if (r.affectedRows) flash(req, "success", "Mentor silindi.");
     res.redirect("/yonetici#misafirler");
   }));
 

@@ -1,5 +1,17 @@
 # Sürüm Notları
 
+## 8 Aralık 2026 — Kaizende mentor; misafir denetmen artık "Mentor"
+
+- **Kaizen formunda Mentor:** kaizene destek veren müdür, Yönetim › Mentorlar listesinden açılır listeyle seçilir (isteğe bağlı).
+  Mentor ekip üyesi sayılmaz ve puan almaz. Kaizen detayında ve Kaizen Excel'inin son sütununda görünür. Listeden silinen
+  mentorun adı eski kayıtlarda kalır ve düzenlemede seçili gelir. Liste boşken formda mentor kutusu çıkmaz.
+- **"Misafir denetmen" adı "Mentor" oldu:** Yönetim'deki sekme "Mentorlar"; 5S denetim planında, denetim formunda ve
+  gösteriminde "Mentor". Liste aynı liste (müdürler): 5S'te misafir denetmen, kaizende mentor olarak seçilir. Yetki değişmedi
+  (Bölüm/görev listeleri & denetim planı).
+- **Veritabanı (yalnız ekleme):** `kaizenler.mentor` (VARCHAR(120)) → 42 kolon. Tablo ve kolon adları (`misafirler`,
+  `misafir_denetmen`) değişmedi; eski sürüme dönüş bozulmaz (eski düzen veritabanıyla geçiş ve geri dönüş denendi).
+- e2e testi: **330/330**.
+
 ## 26 Kasım 2026 — 5S denetim silme yalnız ana yöneticide
 
 - **Yapılmış 5S denetimini yalnız ana yönetici silebilir.** Ek yöneticide "Denetim revize" yetkisi olsa da "Denetimi Sil"

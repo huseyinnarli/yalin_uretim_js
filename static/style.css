@@ -103,6 +103,9 @@ a { color: var(--primary); text-decoration: none; }
     background: var(--card); border-radius: 14px; padding: 26px; box-shadow: var(--shadow);
 }
 .row { display: flex; gap: 16px; flex-wrap: wrap; }
+.mentor-satir { align-items: flex-end; }
+.mentor-satir .field { flex: 0 1 340px; }
+.alan-not { flex: 1 1 220px; margin: 0 0 14px; font-size: .86rem; color: var(--muted); }
 .field { margin-bottom: 16px; flex: 1 1 240px; }
 .field.small { flex: 0 0 180px; }
 .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .9rem; }

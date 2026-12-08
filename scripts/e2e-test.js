@@ -1340,10 +1340,44 @@ async function main() {
       && kzSatir.getCell(lgSutun).value === "Ekip Lideri" && kzSatir.getCell(lgSutun + 1).value === "Üye Bir: Operatör");
     let dkSatir = null;
     wsK.eachRow((row) => { if (row.getCell(1).value === dk.kaizen_no) dkSatir = row; });
-    ok("kaizen Excel'inin son 3 sütunu maliyet (€): önceki, sonraki, kazanç/zarar (sayı)",
-      bK.slice(-3).join("|") === "Önceki Maliyet (€)|Sonraki Maliyet (€)|Kazanç (+) / Zarar (−) (€)" && dkSatir
-      && dkSatir.getCell(bK.length - 2).value === 400 && dkSatir.getCell(bK.length).value === -250
-      && kzSatir.getCell(bK.length).value === 0 && /€/.test(dkSatir.getCell(bK.length).numFmt || ""));
+    const mS = bK.indexOf("Önceki Maliyet (€)") + 1; // maliyet sütunları 23–25, ardından Mentor (26)
+    ok("kaizen Excel'inde maliyet (€) sütunları: önceki, sonraki, kazanç/zarar (sayı); en sonda Mentor",
+      mS === 23 && bK.slice(-4).join("|") === "Önceki Maliyet (€)|Sonraki Maliyet (€)|Kazanç (+) / Zarar (−) (€)|Mentor" && dkSatir
+      && dkSatir.getCell(mS).value === 400 && dkSatir.getCell(mS + 2).value === -250
+      && kzSatir.getCell(mS + 2).value === 0 && /€/.test(dkSatir.getCell(mS + 2).numFmt || "")
+      && !/€/.test(dkSatir.getCell(mS + 3).numFmt || ""));
+
+    // --- Mentor (eski adı misafir denetmen): Yönetim'deki liste, kaizen formunda isteğe bağlı açılır liste ---
+    csrf = await girisYap("admin123");
+    await post("/yonetici/misafir/ekle", { csrf_token: csrf, ad: "Mehmet", soyad: "Müdür" });
+    html = await getText("/yonetici");
+    ok("Yönetim'de 'Mentorlar' sekmesi ve mentor eklendi", html.includes("Mentorlar") && html.includes("+ Mentor Ekle")
+      && html.includes("Mehmet Müdür") && !html.includes("Misafir Denetmen"));
+    html = await getText("/kaizen/yeni");
+    ok("kaizen formunda Mentor açılır listesi (isteğe bağlı)", html.includes('<select id="mentor" name="mentor">')
+      && html.includes('<option value="Mehmet Müdür"') && html.includes("puan almaz"));
+    const mkTemel = { csrf_token: csrf, baslangic: bugun, bolum: "Montaj", lider_ad: "Mentorlu", lider_soyad: "Lider", lider_gorevi: "Operatör",
+      onceki: "Önce", sonraki: "Sonra", onceki_maliyet: "100", sonraki_maliyet: "50" };
+    await postMultipart("/kaizen/yeni", { ...mkTemel, konu: "Mentorlu kaizen", mentor: "mehmet müdür" });
+    const [[mk]] = await db.query("SELECT `no`, mentor FROM kaizenler WHERE konu = 'Mentorlu kaizen'");
+    ok("mentor seçilen kaizen kaydedildi (listedeki yazılışla)", mk && mk.mentor === "Mehmet Müdür");
+    html = await (await postMultipart("/kaizen/yeni", { ...mkTemel, konu: "Uydurma mentor", mentor: "Uydurma Kişi" })).text();
+    ok("listede olmayan mentor reddedildi", html.includes("Mentoru listeden seçin")
+      && (await db.query("SELECT COUNT(*) AS n FROM kaizenler WHERE konu = 'Uydurma mentor'"))[0][0].n === 0);
+    await postMultipart("/kaizen/yeni", { ...mkTemel, konu: "Mentorsuz kaizen" });
+    const [[mz]] = await db.query("SELECT mentor FROM kaizenler WHERE konu = 'Mentorsuz kaizen'");
+    ok("mentor seçmeden kaizen kaydedilir (isteğe bağlı)", mz && mz.mentor === null);
+    html = await getText(`/detay?tip=kaizen&no=${encodeURIComponent(mk.no)}`);
+    ok("kaizen detayında Mentor", /<span class="dl">Mentor<\/span><span class="dv">Mehmet Müdür<\/span>/.test(html));
+    // Mentor listeden silinse de kayıttaki adı kalır; düzenlemede korunur
+    const [[mRow]] = await db.query("SELECT id FROM misafirler WHERE ad = 'Mehmet Müdür'");
+    await post("/yonetici/misafir/sil", { csrf_token: csrf, id: mRow.id });
+    html = await getText(`/kaizen/duzenle?no=${encodeURIComponent(mk.no)}`);
+    ok("listeden silinen mentor düzenlemede seçili kalır", html.includes("Mehmet Müdür") && /<select id="mentor"/.test(html));
+    await postMultipart(`/kaizen/duzenle?no=${encodeURIComponent(mk.no)}`, { ...mkTemel, konu: "Mentorlu kaizen", mentor: "Mehmet Müdür" });
+    ok("düzenlemede eski mentor korunur", (await db.query("SELECT mentor FROM kaizenler WHERE `no` = ?", [mk.no]))[0][0].mentor === "Mehmet Müdür");
+    html = await getText("/5s");
+    ok("5S planında 'Misafir Denetmen' yerine 'Mentor'", !html.includes("Misafir Denetmen"));
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

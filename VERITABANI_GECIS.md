@@ -7,7 +7,7 @@ var. Yeni sürümü bu veritabanını bozmadan nasıl devreye alırım?
 > **[GUNCELLEME_REHBERI.md](GUNCELLEME_REHBERI.md)**. Bu belge veritabanı tarafının ayrıntısıdır.
 
 **Kısa cevap:** Mevcut veritabanı **olduğu gibi** kullanılır. Dışa aktarma, dönüştürme veya elle SQL gerekmez.
-Yeni sürüm ilk açılışta yalnızca **3 boş tablo ve 41 boş kolon ekler**; var olan hiçbir satır, kolon ya da isim
+Yeni sürüm ilk açılışta yalnızca **3 boş tablo ve 42 boş kolon ekler**; var olan hiçbir satır, kolon ya da isim
 değişmez, silinmez, yeniden adlandırılmaz. İsimler veritabanında yine tek alanda durur; ad/soyad ayrımı yalnız
 formdadır. Geri dönmek gerekirse eski kodu çalıştırmak yeterlidir. Bunların hepsi, eski sürümle üretilmiş bir
 veritabanı üzerinde denendi (§6).
@@ -25,7 +25,7 @@ Sunucu her açılışta `src/db.js:init()` çalıştırır. Bu fonksiyon iki şe
 |---|---|---|
 | `oneriler` | `red_nedeni`, `revize_notu`, `revize_atanan_id`, `revize_atanan_ad`, `revize_isteyen`, `revize_zamani`, `revize_tamamlandi`, `gorev_atanan_id`, `gorev_atanan_ad`, `gorev_termin`, `gorev_notu`, `gorev_atayan`, `gorev_zamani`, `kaizen_no`, `onay_zamani`, `bolum`, `uygulama_durumu`, `bekleme_kategori`, `bekleme_nedeni`, `bekleme_gozden`, `uygulanamadi_nedeni`, `uygulama_isleyen`, `uygulama_zamani` (onaylı öneri havuzu) | boş (NULL) — eski onaylı öneriler normal (havuzda değil) sayılır |
 | `bolumler` | `bes_dahil` (bölüm 5S'e dahil mi) | **1** — bütün eski bölümler 5S'e dahil kalır |
-| `kaizenler` | `red_nedeni`, 6 adet `revize_*` kolonu, `kaynak_oneri_no`, `onay_zamani`, `lider_gorevi`, `uye_gorevleri`, `onceki_maliyet`, `sonraki_maliyet` (maliyet hesabı, €) | boş (NULL) — eski kaizende maliyet "girilmemiş" görünür, düzenlerken istenir |
+| `kaizenler` | `red_nedeni`, 6 adet `revize_*` kolonu, `kaynak_oneri_no`, `onay_zamani`, `lider_gorevi`, `uye_gorevleri`, `onceki_maliyet`, `sonraki_maliyet` (maliyet hesabı, €), `mentor` | boş (NULL) — eski kaizende maliyet "girilmemiş" görünür, düzenlerken istenir; mentor isteğe bağlı |
 | `denetimler` | `revize_eden`, `revize_zamani` | boş (NULL) |
 | `denetmenler`, `yoneticiler` | `kullanici_adi` (giriş kullanıcı adı) | boş gelir, **aynı açılışta addan doldurulur** (`ali.yilmaz`, çakışırsa `ali.yilmaz2`) — eklenen kolona yapılan tek yazma budur; şifreler değişmez |
 | yeni tablo | `isim_eslestirme` — elle isim birleştirmeleri | boş |
@@ -257,6 +257,7 @@ Ek yönetici: Kalite Müdürü — kayıtlı: degerlendirme, odul → Değerlend
 | **Geri dönüş:** eski sürümde havuzdaki öneri normal onaylı öneri gibi açılıyor; liste, Excel, öneri gönderme, onay, puan listesi çalışıyor | ✔ |
 | **Kaizen maliyet hesabı (25 Kasım):** ön kontrol `CHECKSUM` aynı; rapor 3 tablo + **39 kolon** (`kaizenler.onceki_maliyet`, `sonraki_maliyet` dahil); yeni sürümde eski kaizen "maliyet girilmemiş" notuyla açılıyor, maliyetli kaizen kaydı ve Excel | ✔ |
 | **Geri dönüş:** eski sürümde maliyetli kaizenin detayı, kaizen kaydı (maliyet boş kalır), kaizen Excel'i, puan listesi | ✔ |
+| **Kaizen mentoru (8 Aralık):** eski sürümün şemasına mentor (misafir) + kaizen; ön kontrol `CHECKSUM` aynı, rapor **42 kolon** (`kaizenler.mentor` dahil); yeni sürümde kaizen formunda mentor listesi, detayda mentor; **geri dönüş:** eski sürüm mentorlu kaizenin detayını, listeyi, Kaizen Excel'ini, 5S ve Yönetim'i açıyor (mentor kolonunu görmüyor) | ✔ |
 | **Kullanıcı adı girişi (25 Kasım):** eski sürümün şemasına eski düzende 3 denetmen + 2 ek yönetici ("Ali Yılmaz" hem denetmen hem ek yönetici, bir de "Admin" adlı ek yönetici); ön kontrol `CHECKSUM` aynı, rapor **41 kolon** ve verilecek adları listeliyor (`ali.yilmaz`, `ali.yilmaz2`, `sukru.ozturk`, `admin2`…) | ✔ |
 | Yeni sürüm: açılışta 5 hesaba ön kontroldeki adlar verildi; kullanıcı adı + eski şifre ile giriş (büyük/küçük ve Türkçe harf farkı yok); yalnız şifreyle ve başka kullanıcı adıyla giriş reddedildi | ✔ |
 | **Geri dönüş:** eski sürüm aynı veritabanında 6 hesabın hepsine yalnız şifreyle giriyor; eski sürümle açılan yeni denetmen, tekrar yeni sürüme geçişte açılışta kullanıcı adı alıp giriş yapabildi | ✔ |

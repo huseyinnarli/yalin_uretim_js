@@ -68,6 +68,15 @@
         <% } %>
     </fieldset>
 
+    <%# Mentor: Yönetim › Mentorlar listesinden (müdürler); isteğe bağlı, ekip üyesi değildir ve puan almaz %>
+    <% if (mentor_secenekleri.length || (duzenle && kayit.mentor)) { %>
+    <div class="row mentor-satir">
+        <%- include('partials/liste_secimi', { alan_adi: 'mentor', etiket: 'Mentor', secenekler: mentor_secenekleri.length ? mentor_secenekleri : [kayit.mentor],
+              secili: kayit.mentor, mevcut: mevcut.mentor, zorunlu: false, bos_yazi: '— Mentor seçin (isteğe bağlı) —' }) %>
+        <p class="alan-not">Kaizene destek veren müdür. Ekip üyesi sayılmaz, puan almaz.</p>
+    </div>
+    <% } %>
+
     <fieldset class="kazanc">
         <legend>Kazanç Başlıkları (bir veya birkaçını seçin)</legend>
         <div class="checkbox-grid">

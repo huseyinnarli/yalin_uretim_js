@@ -18,7 +18,7 @@
     #yoneticiler / #sifre ile istenen sekme açılır (işlem sonrası yönlendirmeler de bu çapaları kullanır). %>
 <% const sekmeler = [
      yetki('kullanici') && ['denetmenler', 'users', 'Denetmenler'],
-     yetki('bes_plan') && ['misafirler', 'ticket', 'Misafir Denetmenler'],
+     yetki('bes_plan') && ['misafirler', 'graduation-cap', 'Mentorlar'],
      ana_yonetici && ['yoneticiler', 'user', 'Yöneticiler'],
      ana_yonetici && ['sifre', 'key-round', 'Şifre Değiştir'],
    ].filter(Boolean); %>
@@ -97,23 +97,24 @@
 
 <% if (yetki('bes_plan')) { %>
 <section class="ysekme" data-sekme="misafirler">
-<!-- Misafir denetmenler -->
-<h2 class="bolum-baslik" id="misafirler"><%- ik('ticket') %> Misafir Denetmenler</h2>
+<!-- Mentorlar (eski adı: misafir denetmenler; tablo adı misafirler) -->
+<h2 class="bolum-baslik" id="misafirler"><%- ik('graduation-cap') %> Mentorlar</h2>
 <div class="form-card">
-    <p class="subtitle" style="margin-bottom:14px">Misafir denetmenler giriş yapmaz; denetim planında her bölüme
-        <strong>misafir denetmen</strong> olarak atanır ve denetim formunda adı görünür.</p>
+    <p class="subtitle" style="margin-bottom:14px">Mentorlar (müdürler) giriş yapmaz. Kaizen formunda <strong>mentor</strong>
+        olarak seçilir; ekip üyesi sayılmaz ve puan almaz. 5S denetim planında da her bölüme mentor atanır ve denetim
+        formunda adı görünür.</p>
     <form method="post" action="/yonetici/misafir/ekle" class="satir-form" autocomplete="off"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
         <input type="text" name="ad" placeholder="Ad" required>
         <input type="text" name="soyad" placeholder="Soyad" required>
-        <button type="submit" class="btn primary">+ Misafir Ekle</button>
+        <button type="submit" class="btn primary">+ Mentor Ekle</button>
     </form>
     <% if (misafirler.length) { %>
     <div class="denetmen-liste">
         <% for (const m of misafirler) { %>
         <div class="denetmen-satir">
-            <span class="ds-ad"><%- ik('ticket') %> <strong><%= m.ad %></strong></span>
+            <span class="ds-ad"><%- ik('graduation-cap') %> <strong><%= m.ad %></strong></span>
             <form method="post" action="/yonetici/misafir/sil" style="display:inline"
-                  onsubmit="return confirm('Bu misafir denetmen silinsin mi?');"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+                  onsubmit="return confirm('Bu mentor listeden silinsin mi? Kayıtlardaki adı kalır.');"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
                 <input type="hidden" name="id" value="<%= m.id %>">
                 <button type="submit" class="btn-mini del">Sil</button>
             </form>
@@ -121,7 +122,7 @@
         <% } %>
     </div>
     <% } else { %>
-    <p class="bos-not">Henüz misafir denetmen yok.</p>
+    <p class="bos-not">Henüz mentor yok.</p>
     <% } %>
 </div>
 </section>

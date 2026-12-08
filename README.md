@@ -97,7 +97,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 - **Bölüm sayfası:** özet kutuları, ekip (1–2 lider + üyeler; yalnız gösterim, yetkiliye "Ekibi düzenle" bağlantısı), denetim geçmişi,
   **skor trend grafiği** ve her denetimin **S1–S5 kırılımı**.
 - **Denetim Planı:** tarih aralığı seçilince tüm bölümler için denetim açılır; gün/saat/denetmen atanır;
-  toplu dağıtım *Herkes kendi bölümüne* veya *Çapraz*; misafir denetmenler dengeli dağıtılır.
+  toplu dağıtım *Herkes kendi bölümüne* veya *Çapraz*; mentorlar (misafir denetmen) dengeli dağıtılır.
 - **Denetim formu (şirket 5S Denetim Raporu):** 5 bölüm / 23 soru / 100 puan — S1 Ayıklama 25 · S2 Düzenleme 35 ·
   S3 Temizlik 20 · S4 Standartlaştırma 4 · S5 Eğitim-Disiplin 16. Denetmen **bulgu sayısı** (veya Evet/Hayır)
   girer, puan kuraldan hesaplanır. Soru başına 3 fotoğraf + açıklama + en fazla 2 düzeltici aksiyon.
@@ -140,7 +140,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 - **📊 Panel** (denetmen + tüm yöneticiler): dönem butonlu (Bu Ay / Son 6 Ay / Bu Yıl / Tüm Zamanlar) tek tablo —
   öneri/kaizen × gelen / değerlendiriliyor / düzeltme / onaylandı / puan alan / reddedildi; altta sabit tüm
   zamanlar toplamı; **son 12 ay gelen vs. puan alan** grafiği; bölümlerin 5S trendi (Excel'e aktarılır).
-- **🛠 Yönetim:** denetmen hesapları, misafir denetmenler, ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
+- **🛠 Yönetim:** denetmen hesapları, mentorlar (müdürler; kaizende isteğe bağlı mentor, 5S'te misafir denetmen), ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
   ana yönetici şifresi, **🏭 Bölümler ve Görevler** (ortak listeler, personel) — her bölüm yalnızca yetkisi olana görünür.
 - **📋 Görevlerim:** atanan düzeltmeler, kaizene dönüştürme görevleri, planlanan 5S denetimleri, kapatılacak
   aksiyonlar, bugünkü kontrol formu. Değerlendirme yetkili yönetici tüm açık atamaları izler.
@@ -158,7 +158,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 | Öneri & Kaizen | **Değerlendirme** | Onay, gerekçeli red, düzeltme isteyip denetmene atama, görev atama, onaylı öneriyi beklemeye alma / uygulanamadı kapatma |
 | | **Puanlama** | Onaylanan kayıtlara ★ puan |
 | | **Kayıt düzenle-sil & raporlar** | Düzenleme, silme, silinenleri geri yükleme, Excel |
-| 5S | **Bölüm/görev listeleri & denetim planı** | Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları, denetim tarihi planlama, denetmen/misafir dağıtımı |
+| 5S | **Bölüm/görev listeleri & denetim planı** | Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları, denetim tarihi planlama, denetmen/mentor dağıtımı, mentor listesi |
 | | **Denetim yapma** | Her bölümün denetimini yapabilir, kontrol formunu doldurabilir |
 | | **Denetim revize** | Yapılmış denetimi düzeltme (ödülü işlenmemiş turda). **Denetim silme yalnız ana yöneticide** (geçmiş denetimi olan bölümü silmek de) |
 | | **Aksiyon yönetimi** | Her aksiyonu kapatma/silme, aksiyon Excel/ZIP |

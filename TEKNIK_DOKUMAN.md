@@ -142,7 +142,7 @@ JSON** olarak saklanır; okurken `db.js`'teki satır dönüştürücüler nesney
 |---|---|---|
 | `config` | `anahtar` | `admin_password` (hash), `secret_key` (oturum imzası), `puan_kurallari` (öneri/kaizen kural sürümleri, JSON), `odul_ayarlari` (eşik + 5S tur ödülleri, JSON), `gorev_tanimlari` (görev listesi, JSON) |
 | `oneriler` | `no` (ÖNFR…) | tarih, sahibi, görev, `bolum` (ortak listeden, AD olarak), konu, detay, çözüm, 4 katkı alanı, durum, `onay_zamani` (ilk onay — puan kuralı seçimi), `form_no` (eski, gösterilmez), `puan`, `puanlama` (JSON kırılım), degerlendirme_notu, `red_nedeni`, `revize_*` (düzeltme: not, atanan denetmen id/ad, isteyen, zaman, tamamlandı), `gorev_*` (görev: atanan id/ad, termin, not, atayan, zaman — atamada termin + açıklama zorunlu, termin bugünden önce olamaz; değişmeyen eski termin kalabilir: `admin.js:gorevAlanlari`), `kaizen_no` (dönüştürülen kaizen), `uygulama_durumu` (NULL · `beklemede` · `uygulanamadi` — onaylı öneri havuzu), `bekleme_kategori`, `bekleme_nedeni`, `bekleme_gozden` (YYYY-AA-GG), `uygulanamadi_nedeni`, `uygulama_isleyen`, `uygulama_zamani` |
-| `kaizenler` | `no` (ÖSKFR…) | başlangıç/bitiş, konu, bölüm, lider, `lider_gorevi`, `uyeler` (JSON), `uye_gorevleri` (JSON, `uyeler` ile aynı sırada), sorumlular, `kazanclar` (JSON), önceki/sonraki + görsel adları, `onceki_maliyet` / `sonraki_maliyet` (DECIMAL(14,2) €; formda zorunlu, eski kayıtta NULL; fark = önceki − sonraki → kazanç/zarar: `yardimci.maliyetFarki`), durum, `onay_zamani` (ilk onay — puan kuralı seçimi), `form_no` (eski, gösterilmez), puan, puanlama, `red_nedeni`, `revize_*`, `kaynak_oneri_no` |
+| `kaizenler` | `no` (ÖSKFR…) | başlangıç/bitiş, konu, bölüm, lider, `lider_gorevi`, `uyeler` (JSON), `uye_gorevleri` (JSON, `uyeler` ile aynı sırada), sorumlular, `kazanclar` (JSON), önceki/sonraki + görsel adları, `onceki_maliyet` / `sonraki_maliyet` (DECIMAL(14,2) €; formda zorunlu, eski kayıtta NULL; fark = önceki − sonraki → kazanç/zarar: `yardimci.maliyetFarki`), durum, `onay_zamani` (ilk onay — puan kuralı seçimi), `form_no` (eski, gösterilmez), puan, puanlama, `red_nedeni`, `revize_*`, `kaynak_oneri_no`, `mentor` (VARCHAR(120), isteğe bağlı; Mentor listesinden ADIYLA, ekip üyesi değil, puan almaz — `hesaplar.mentorSecimi`: liste boşken serbest metin kabul edilmez, düzenlemede listeden kalkmış eski mentor korunur, kutu formda yoksa kayıttaki değer kalır) |
 | `bolumler` | `id` (hex8) | ad, `sorumlu` ("Ali / Veli" — çoklu lider), `kisiler` (JSON), `bes_dahil` (1 = 5S planı/kontrol formu/5S listelerinde; 0 = yalnız öneri/kaizen formunda seçilir) |
 | `denetimler` | `id` (hex8) | `revize_eden`, `revize_zamani` (denetim revizesi), bolum_id, `tarih` (**tur kimliği**), tur_adi, baslangic/bitis, plan_gun/saat, planlanan/misafir/gerçek denetmen, `puan` (NULL=bekliyor), `puanlar` (JSON kriter→hesaplanan puan), `bulgular` (JSON kriter→bulgu sayısı), `notu`, `aciklamalar` (JSON), `fotolar` (JSON kriter→[dosya]), denetim_tarihi |
 | `aksiyonlar` | `id` (hex8) | denetim_id, tur/bölüm bilgisi, kriter_k/m, aksiyon, sorumlu, atanan_lider, termin, durum (acik/kapali), `kapatma` (JSON: açıklama+kapatan+fotolar+zaman) |
@@ -151,7 +151,7 @@ JSON** olarak saklanır; okurken `db.js`'teki satır dönüştürücüler nesney
 | `odul_arsiv` | otomatik | verilen 300'lük ödüller (ad, puan, tarih, zaman) |
 | `silinen_kisiler` | `ad` | puan listesinden gizlenenler (puanlar silinmez) |
 | `denetmenler` | `id` | ad, `sifre` (hash), oluşturma, `kullanici_adi` (giriş; iki tabloda birlikte benzersiz, boşsa açılışta addan) |
-| `misafirler` | `id` | ad, oluşturma |
+| `misafirler` | `id` | ad, oluşturma — arayüzde **Mentorlar** (müdürler): kaizende `kaizenler.mentor` seçeneği (`C.mentorAdlari()`), 5S'te `denetimler.misafir_denetmen`; tablo/kolon adları geçiş güvenliği için değiştirilmedi |
 | `yoneticiler` | `id` | ek yönetici: ad, `sifre` (hash), `kullanici_adi` (giriş), `yetkiler` (JSON — `src/yetkiler.js` alanları; eski `degerlendirme`/`bes_s`/`tam` okunurken alanlara açılır), oluşturma |
 | `isim_eslestirme` | `kaynak` | elle isim birleştirme: kaynak isim anahtarı → hedef anahtar (zincir izlenir, döngü engellenir) |
 | `kontrol_kayitlari` | otomatik (`bolum_id, ay, gun, madde` tekil) | Kontrol formu işaretleri: durum (uygun/uygunsuz), açıklama, işaretleyen, zaman |
@@ -434,5 +434,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 321 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 330 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

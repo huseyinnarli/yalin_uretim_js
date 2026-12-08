@@ -58,7 +58,7 @@ function dosya(req, ad) {
 function formKaydi(req, ekip) {
   return {
     baslangic: alan(req, "baslangic"), bitis: alan(req, "bitis"), konu: alan(req, "konu"),
-    bolum: alan(req, "bolum"), lider: ekip.lider, uyeler: ekip.uyeler,
+    bolum: alan(req, "bolum"), mentor: alan(req, "mentor"), lider: ekip.lider, uyeler: ekip.uyeler,
     lider_gorevi: ekip.liderGorevi, uye_gorevleri: ekip.uyeGorevleri,
     kazanclar: kazanclarOku(req), onceki: alan(req, "onceki"), sonraki: alan(req, "sonraki"),
     onceki_maliyet: alan(req, "onceki_maliyet"), sonraki_maliyet: alan(req, "sonraki_maliyet"),
@@ -80,6 +80,7 @@ async function formRender(res, kayit, duzenle, geri = "", mevcut = {}) {
   res.render("kaizen_form", {
     kural: await C.guncelKural(), // ekip kutularındaki "puanın %…'i" notları
     bolum_secenekleri: await C.bolumAdlari(), gorev_secenekleri: await C.gorevTanimlari(), mevcut,
+    mentor_secenekleri: await C.mentorAdlari(),
     title: duzenle ? "Kaizen Düzenle" : "Yeni Kaizen", bugun: duzenle ? "" : S.bugunIso(), kayit,
     kazanc_basliklari: S.KAZANC_BASLIKLARI,
     action_url: duzenle
@@ -123,8 +124,9 @@ module.exports = function register(app) {
     S.ensureDirs();
     const ekip = ekipOku(req);
     const secim = C.bolumSecimi(alan(req, "bolum"), await C.bolumAdlari());
+    const mentor = await C.mentorSecimi(alan(req, "mentor"));
     const maliyet = maliyetOku(req);
-    const hata = ekipHatasi(ekip, req) || maliyet.hata || secim.hata || await ekipGorevleriDogrula(ekip);
+    const hata = ekipHatasi(ekip, req) || maliyet.hata || secim.hata || mentor.hata || await ekipGorevleriDogrula(ekip);
     const kayit = formKaydi(req, ekip);
     kayit.bolum = secim.bolum || kayit.bolum;
     if (hata) {
@@ -148,11 +150,11 @@ module.exports = function register(app) {
     const now = S.zamanTr();
     await transaction(async (conn) => {
       await calistir(
-        `INSERT INTO kaizenler(\`no\`, baslangic, bitis, konu, bolum, lider, lider_gorevi, uyeler, uye_gorevleri,
+        `INSERT INTO kaizenler(\`no\`, baslangic, bitis, konu, bolum, mentor, lider, lider_gorevi, uyeler, uye_gorevleri,
           sorumlular, kazanclar, onceki, sonraki, onceki_maliyet, sonraki_maliyet, onceki_gorsel, sonraki_gorsel,
           durum, puan, puanlama, kayit_zamani, kaynak_oneri_no)
-         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?)`,
-        [no, kayit.baslangic, kayit.bitis, kayit.konu, kayit.bolum, ekip.lider, ekip.liderGorevi,
+         VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,?,?)`,
+        [no, kayit.baslangic, kayit.bitis, kayit.konu, kayit.bolum, mentor.mentor || null, ekip.lider, ekip.liderGorevi,
           js(ekip.uyeler), js(ekip.uyeGorevleri),
           ekip.sorumlular, js(kayit.kazanclar), kayit.onceki, kayit.sonraki, maliyet.onceki, maliyet.sonraki,
           gorselOnceki, gorselSonraki,
@@ -193,8 +195,11 @@ module.exports = function register(app) {
     const geri = guvenliYol(req.query.geri, "");
     const ekip = ekipOku(req);
     const secim = C.bolumSecimi(alan(req, "bolum"), await C.bolumAdlari(), eski.bolum);
+    // Mentor kutusu formda yoksa (liste boş) kaydın mentoru korunur
+    const mentor = req.body.mentor === undefined ? { mentor: eski.mentor || "", hata: null }
+      : await C.mentorSecimi(alan(req, "mentor"), eski.mentor);
     const maliyet = maliyetOku(req);
-    const hata = ekipHatasi(ekip, req) || maliyet.hata || secim.hata || await ekipGorevleriDogrula(ekip, eski);
+    const hata = ekipHatasi(ekip, req) || maliyet.hata || secim.hata || mentor.hata || await ekipGorevleriDogrula(ekip, eski);
     if (hata) {
       res.locals.mesajlar.push(["error", hata]);
       return await formRender(res, { ...eski, ...formKaydi(req, ekip), no }, true, geri, eski);
@@ -205,7 +210,7 @@ module.exports = function register(app) {
     const yeniSonraki = await C.kaizenKaydetGorsel(dosya(req, "sonraki_gorsel"), "sonrasi", sn);
     const alanlar = {
       baslangic: alan(req, "baslangic"), bitis: alan(req, "bitis"),
-      konu: alan(req, "konu"), bolum: secim.bolum,
+      konu: alan(req, "konu"), bolum: secim.bolum, mentor: mentor.mentor || null,
       lider: ekip.lider, lider_gorevi: ekip.liderGorevi, uyeler: js(ekip.uyeler),
       uye_gorevleri: js(ekip.uyeGorevleri), sorumlular: ekip.sorumlular,
       kazanclar: js(kazanclarOku(req)),

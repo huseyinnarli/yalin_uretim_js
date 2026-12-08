@@ -95,7 +95,10 @@ async function main() {
     await calistir("INSERT INTO denetmenler(id, ad, sifre, olusturma) VALUES(?,?,?,?)",
       [denetmenId[ad], ad, C.hashPassword(sifre), S.zamanTr()]);
   }
-  await calistir("INSERT INTO misafirler(id, ad, olusturma) VALUES(?,?,?)", [C.uid(), "Selim Ekinci", S.zamanTr()]);
+  // Mentorlar (müdürler): 5S'te misafir denetmen, kaizende mentor olarak seçilir
+  for (const ad of ["Selim Ekinci", "Hakan Özdemir"]) {
+    await calistir("INSERT INTO misafirler(id, ad, olusturma) VALUES(?,?,?)", [C.uid(), ad, S.zamanTr()]);
+  }
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
     [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "odul", "bes_plan"]), S.zamanTr()]);
 
@@ -244,6 +247,7 @@ async function main() {
         puanli ? "Onaylandı" : "Değerlendiriliyor", puanli ? toplam : null, puanli ? js(puanlama) : null,
         puanli ? "Komite değerlendirmesi" : "", zaman(d), i === 0 ? kaynak.no : null]);
     if (i === 0) await calistir("UPDATE oneriler SET kaizen_no = ? WHERE `no` = ?", [no, kaynak.no]);
+    if (i % 3 !== 2) await calistir("UPDATE kaizenler SET mentor = ? WHERE `no` = ?", [i % 2 ? "Hakan Özdemir" : "Selim Ekinci", no]);
   }
 
   // --- Onaylı öneri havuzu örnekleri: biri beklemede (gözden geçirme tarihi geldi), biri uygulanamadı ---

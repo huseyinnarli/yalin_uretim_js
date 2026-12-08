@@ -168,7 +168,7 @@
     <div class="table-wrap">
     <table class="data-table">
         <thead>
-            <tr><th>Bölüm</th><th>Ekip Lideri</th><th>Denetmen</th><th>Misafir Denetmen</th><th>Gün &amp; Saat</th><th>İşlem</th></tr>
+            <tr><th>Bölüm</th><th>Ekip Lideri</th><th>Denetmen</th><th>Mentor</th><th>Gün &amp; Saat</th><th>İşlem</th></tr>
         </thead>
         <tbody>
             <% for (const p of plan_satirlari) { %>
@@ -194,9 +194,9 @@
                     </form>
                     <% } else { %>—<% } %>
                 </td>
-                <td data-label="Misafir">
+                <td data-label="Mentor">
                     <% if (p.misafir_denetmen) { %>
-                        <span class="planlanan-rozet"><%- ik('ticket') %> <%= p.misafir_denetmen %></span>
+                        <span class="planlanan-rozet"><%- ik('graduation-cap') %> <%= p.misafir_denetmen %></span>
                     <% } else if (yetki('bes_plan') && !p.yapildi) { %>
                     <form method="post" action="/5s/plan/kaydet" class="denetmen-form"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
                         <input type="hidden" name="denetim_id" value="<%= p.denetim_id %>">
