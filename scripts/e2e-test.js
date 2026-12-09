@@ -1447,6 +1447,31 @@ async function main() {
     ok("kaizen onayından sonra puanlama sayfası açılır", konum(rk2) === "/degerlendir/puan?tip=kaizen&no=" + encodeURIComponent("ÖSKFR9907-01")
       + "&geri=" + encodeURIComponent("/liste?tur=kaizen"));
 
+    // --- Değerlendirme rehberini aç / kapat (Yönetim › Değerlendirme Rehberi, yalnız ana yönetici; Karar kutusu etkilenmez) ---
+    await db.query("INSERT INTO oneriler(`no`, tarih, sahibi, konu, detay, cozum, durum, kayit_zamani) VALUES(?,?,?,?,?,?,?,?)",
+      ["ÖNFR9907-05", bugun, "Rehber Test", "Rehber ayarı", "Detay", "Çözüm", "Değerlendiriliyor", "01.12.2026 10:00"]);
+    const rehberDetay = `/detay?tip=oneri&no=${encodeURIComponent("ÖNFR9907-05")}`;
+    const rehberAyari = async () => ((await db.query("SELECT deger FROM config WHERE anahtar = 'degerlendirme_rehberi'"))[0][0] || {}).deger;
+    html = await getText("/yonetici");
+    ok("Yönetim'de Değerlendirme Rehberi sekmesi (açık) + soru listesi", html.includes('data-sekme-git="degerlendirme"')
+      && html.includes("Rehber şu an açık") && html.includes("Öneri soruları (" + DG.DEGERLENDIRME.oneri.sorular.length + ")")
+      && html.includes("Kaizen soruları (" + DG.DEGERLENDIRME.kaizen.sorular.length + ")"));
+    csrf = await girisYap("planci12");
+    await post("/yonetici/rehber", { csrf_token: csrf, acik: "0" });
+    ok("ek yönetici rehberi kapatamaz", (await rehberAyari()) !== "kapali");
+    csrf = await girisYap("admin123");
+    r = await post("/yonetici/rehber", { csrf_token: csrf, acik: "0" });
+    html = await getText(rehberDetay);
+    ok("rehber kapalı: detayda yalnız Karar kutusu", (await rehberAyari()) === "kapali" && konum(r) === "/yonetici#degerlendirme"
+      && html.includes('id="karar"') && !html.includes('id="dgf"') && !html.includes("degerlendirme.js")
+      && !html.includes("detay-yan") && html.includes("/static/karar.js"));
+    html = await getText("/yonetici");
+    ok("Yönetim'de rehber kapalı görünür", html.includes("Rehber şu an kapalı") && html.includes("Rehberi aç"));
+    await post("/yonetici/rehber", { csrf_token: csrf, acik: "1" });
+    html = await getText(rehberDetay);
+    ok("rehber yeniden açık: detayda rehber + Karar kutusu", (await rehberAyari()) === "acik"
+      && html.includes('id="dgf"') && html.includes('id="karar"') && html.includes("detay-yan"));
+
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {
       const gorulen = new Set(), kuyruk = ["/"], sorun = [];

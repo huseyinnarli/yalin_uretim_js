@@ -1,6 +1,7 @@
 // Puan ve ödül ayarları: config tablosunda saklanır (ana yönetici değiştirir).
 //  - "puan_kurallari": öneri/kaizen kural SÜRÜMLERİ (JSON dizi, geçerlilik tarihli)
 //  - "odul_ayarlari" : ödül eşiği + 5S tur ödülleri (JSON, hemen geçerli)
+//  - "degerlendirme_rehberi": "kapali" ise detaydaki değerlendirme rehberi gizlenir (yoksa/başka değer = açık)
 // Kuralların anlamı ve hesap: src/puanKurallari.js (saf).
 const S = require("../sabitler");
 const PK = require("../puanKurallari");
@@ -41,10 +42,18 @@ async function puanKuralSil(gecerlilik) {
   await configSet("puan_kurallari", JSON.stringify(kalan));
   return true;
 }
+// Değerlendirme rehberi (öneri / kaizen detayının sağ paneli) açık mı — varsayılan açık. Karar kutusu her durumda çalışır.
+async function rehberAcik() {
+  return (await configGet("degerlendirme_rehberi")) !== "kapali";
+}
+async function rehberAyarla(acik) {
+  await configSet("degerlendirme_rehberi", acik ? "acik" : "kapali");
+}
 async function odulAyarKaydet(odul) {
   await configSet("odul_ayarlari", JSON.stringify(PK.odulTamamla(odul)));
 }
 
 module.exports = {
   puanKurallari, odulAyarlari, guncelKural, kuralCozucu, puanKuralKaydet, puanKuralSil, odulAyarKaydet,
+  rehberAcik, rehberAyarla,
 };

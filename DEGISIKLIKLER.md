@@ -17,8 +17,12 @@
   Yeni sorular: öneride *konu kapsamda mı* (kişisel / sosyal talep) ve *zaten planlı mı*; kaizende *yeni İSG / kalite riski*.
 - Rehber ve kutu yalnız Değerlendirme yetkisi olanlara, kayıt onaylanmamışken görünür. Onaylanmış kayıtta görev ve havuz
   kartları eskisi gibi durur. Telefonda sıra: kayıt → rehber → karar.
-- **Veritabanı değişmedi** (42 kolon). Eski sürüme dönüş etkilenmez.
-- e2e testi: **346/346**.
+- **Rehber açılıp kapatılabilir:** Yönetim'de yeni **Değerlendirme Rehberi** sekmesi (yalnız ana yönetici). "Rehberi kapat"
+  denince detayda yalnız Karar kutusu kalır (tam genişlik); karar verme ve onaydan sonraki adımlar aynen çalışır. Varsayılan
+  açık. Sekmede öneri ve kaizen soruları seçenekleri ve etkileriyle (Uygun / Düzeltme / Ret) salt-okunur listelenir; sorular
+  buradan değiştirilmez, değişiklik sürüm güncellemesiyle yapılır. Ayar `config` tablosunda (`degerlendirme_rehberi`).
+- **Veritabanı tablo/kolon değişmedi** (42 kolon; yalnız `config`'e bir ayar satırı yazılabilir). Eski sürüme dönüş etkilenmez.
+- e2e testi: **351/351**.
 
 ## 8 Aralık 2026 — Kaizende mentor; misafir denetmen artık "Mentor"
 

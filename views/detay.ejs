@@ -48,7 +48,9 @@
 <% } %>
 
 <% const dgGoster = !silinen && yetki('degerlendir') && d != 'Onaylandı' && !!DG[tip]; %>
-<% if (dgGoster) { %><div class="detay-yan"><div class="detay-sol"><% } %>
+<%# Rehber (sağ panel) Yönetim › Değerlendirme Rehberi'nden kapatılabilir; Karar kutusu her durumda gösterilir %>
+<% const rehberGoster = dgGoster && rehber_acik; %>
+<% if (rehberGoster) { %><div class="detay-yan"><div class="detay-sol"><% } %>
 <div class="detail-card">
     <div class="detail-top">
         <span class="mono badge"><%= r.no %></span>
@@ -212,8 +214,8 @@
     <div class="kc-foot">Son güncelleme: <%= r.guncelleme_zamani %></div>
     <% } %>
 </div>
-<% if (dgGoster) { %>
-<%- include('partials/karar_kutusu', { d, sabitOneri }) %>
+<% if (dgGoster) { %><%- include('partials/karar_kutusu', { d, sabitOneri, rehberGoster }) %><% } %>
+<% if (rehberGoster) { %>
 </div>
 <%- include('partials/degerlendirme_formu', { set: DG[tip], tip }) %>
 </div>
@@ -304,5 +306,6 @@
     <button type="submit" class="btn-mini del"><%- ik('trash-2') %> Kaydı Sil</button>
 </form>
 <% } %>
-<% if (dgGoster) { %><script src="/static/degerlendirme.js?v=<%= sv %>"></script><script src="/static/karar.js?v=<%= sv %>"></script><% } %>
+<% if (rehberGoster) { %><script src="/static/degerlendirme.js?v=<%= sv %>"></script><% } %>
+<% if (dgGoster) { %><script src="/static/karar.js?v=<%= sv %>"></script><% } %>
 <%- include('partials/footer') %>

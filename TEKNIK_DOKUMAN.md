@@ -141,7 +141,7 @@ JSON** olarak saklanır; okurken `db.js`'teki satır dönüştürücüler nesney
 
 | Tablo | Anahtar | Önemli kolonlar |
 |---|---|---|
-| `config` | `anahtar` | `admin_password` (hash), `secret_key` (oturum imzası), `puan_kurallari` (öneri/kaizen kural sürümleri, JSON), `odul_ayarlari` (eşik + 5S tur ödülleri, JSON), `gorev_tanimlari` (görev listesi, JSON) |
+| `config` | `anahtar` | `admin_password` (hash), `secret_key` (oturum imzası), `puan_kurallari` (öneri/kaizen kural sürümleri, JSON), `odul_ayarlari` (eşik + 5S tur ödülleri, JSON), `gorev_tanimlari` (görev listesi, JSON), `degerlendirme_rehberi` (`acik`/`kapali`; yoksa açık) |
 | `oneriler` | `no` (ÖNFR…) | tarih, sahibi, görev, `bolum` (ortak listeden, AD olarak), konu, detay, çözüm, 4 katkı alanı, durum, `onay_zamani` (ilk onay — puan kuralı seçimi), `form_no` (eski, gösterilmez), `puan`, `puanlama` (JSON kırılım), degerlendirme_notu, `red_nedeni`, `revize_*` (düzeltme: not, atanan denetmen id/ad, isteyen, zaman, tamamlandı), `gorev_*` (görev: atanan id/ad, termin, not, atayan, zaman — atamada termin + açıklama zorunlu, termin bugünden önce olamaz; değişmeyen eski termin kalabilir: `admin.js:gorevAlanlari`), `kaizen_no` (dönüştürülen kaizen), `uygulama_durumu` (NULL · `beklemede` · `uygulanamadi` — onaylı öneri havuzu), `bekleme_kategori`, `bekleme_nedeni`, `bekleme_gozden` (YYYY-AA-GG), `uygulanamadi_nedeni`, `uygulama_isleyen`, `uygulama_zamani` |
 | `kaizenler` | `no` (ÖSKFR…) | başlangıç/bitiş, konu, bölüm, lider, `lider_gorevi`, `uyeler` (JSON), `uye_gorevleri` (JSON, `uyeler` ile aynı sırada), sorumlular, `kazanclar` (JSON), önceki/sonraki + görsel adları, `onceki_maliyet` / `sonraki_maliyet` (DECIMAL(14,2) €; formda zorunlu, eski kayıtta NULL; fark = önceki − sonraki → kazanç/zarar: `yardimci.maliyetFarki`), durum, `onay_zamani` (ilk onay — puan kuralı seçimi), `form_no` (eski, gösterilmez), puan, puanlama, `red_nedeni`, `revize_*`, `kaynak_oneri_no`, `mentor` (VARCHAR(120), isteğe bağlı; Mentor listesinden ADIYLA, ekip üyesi değil, puan almaz — `hesaplar.mentorSecimi`: liste boşken serbest metin kabul edilmez, düzenlemede listeden kalkmış eski mentor korunur, kutu formda yoksa kayıttaki değer kalır) |
 | `bolumler` | `id` (hex8) | ad, `sorumlu` ("Ali / Veli" — çoklu lider), `kisiler` (JSON), `bes_dahil` (1 = 5S planı/kontrol formu/5S listelerinde; 0 = yalnız öneri/kaizen formunda seçilir) |
@@ -246,7 +246,10 @@ aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü
   `static/karar.js`: seçilen karara ait formu ve "sonra" alanlarını açar, yalnız açık alanları `required` yapar (takvimin görünen
   kopyası dahil); betiksiz bütün formlar açık görünür. Rehber (`static/degerlendirme.js`) `window.kararAktar(karar, metin, sonra)`
   ile kutuya aktarır. ≤1100 px'te tek sütun, sıra kayıt → rehber → karar (`display: contents` + `order`). Onaylanmış kayıtta eski
-  görev / havuz kartları (`.degerlendir-grid`) kalır.
+  görev / havuz kartları (`.degerlendir-grid`) kalır. Rehber `config.degerlendirme_rehberi = 'kapali'` ise gösterilmez
+  (`C.rehberAcik()` → detay render'ı `rehber_acik`; `rehberGoster = dgGoster && rehber_acik`): ızgara kurulmaz, Karar kutusu
+  tam genişlikte, `degerlendirme.js` yüklenmez. Aç / kapat `POST /yonetici/rehber` (ana yönetici, `acik=1|0`, `rotalar/ayarlar.js`);
+  ekranı Yönetim'in `#degerlendirme` sekmesi (soruların salt-okunur listesi `app.locals.DG`'den).
 - **Düzenleme yetkisi** `servis/kayitlar.js:kayitDuzenleyebilir`: `kayit` yetkisi VEYA (durum "Düzeltme İsteniyor" ve
   `revize_atanan_id` = oturumdaki denetmen). Denetmen kaydedince durum "Değerlendiriliyor"a, `revize_tamamlandi` dolar.
 - **Görev** `POST /gorev`: yalnız onaylı ve dönüştürülmemiş öneri. `kaizeneDonusturebilir`: atanan denetmen veya
@@ -446,5 +449,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 346 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 351 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

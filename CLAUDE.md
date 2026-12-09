@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 346 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 351 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
 npm run import   # eski Flask/JSON verisini aktarır: node scripts/import-json.js "<eski>/data"
@@ -276,6 +276,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     gorev | kaizen (→ `/kaizen/yeni?oneri=`) | havuz (beklemede, aynı UPDATE) | yok; kaizende `puanla` (→ puanlama). Alanlar
     onaydan ÖNCE denetlenir. Eski onay/red/düzeltme kartları ve detaydaki satır içi betik kaldırıldı (onaylı kayıttaki görev/havuz
     kartları duruyor). Öneriden kaizende lider varsayılanı: görev atanan, yoksa öneri sahibi. DB değişmedi. e2e 346/346.
+42. **Rehber aç / kapat** (9 Aralık): `config.degerlendirme_rehberi` (`acik`/`kapali`, yoksa açık; `ayarlar.rehberAcik/rehberAyarla`),
+    `POST /yonetici/rehber` (ana yönetici, `rotalar/ayarlar.js`), Yönetim'de `#degerlendirme` sekmesi (durum + soruların salt-okunur
+    listesi). Kapalıyken detayda `.detay-yan` ızgarası yok, Karar kutusu tam genişlik (`rehberGoster = dgGoster && rehber_acik`).
+    Kullanıcı soruları admin olarak düzenlemeyi düşündü, karar vermedi — şimdilik sorular kodda sabit (5S formu gibi). e2e 351/351.
 
 ## Açık konular
 

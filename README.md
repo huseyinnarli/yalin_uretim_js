@@ -71,7 +71,8 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 - **Detay sayfasında Karar kutusu + Değerlendirme rehberi** (Değerlendirme yetkisi, kayıt onaylanmamışken):
   - **Rehber (sağ panel):** öneride 9, kaizende 13 soru; her soruda kayıtta nereye bakılacağı, her seçenekte ölçülebilir
     tanım. Gösterge Reddet / Düzeltme iste / Onayla önerir; bağlayıcı değildir, cevaplar kaydedilmez. "Karar kutusuna aktar"
-    önerilen kararı ve notu kutuya taşır.
+    önerilen kararı ve notu kutuya taşır. Ana yönetici rehberi **Yönetim › Değerlendirme Rehberi**'nden kapatabilir
+    (o zaman yalnız Karar kutusu görünür); soruların tam listesi de o sekmededir.
   - **Karar kutusu (kaydın altında):** karar seçilince ilgili alanlar açılır.
     **✓ Onayla** — öneride "Onaydan sonra ne olacak?" zorunlu: görev ata (kişi + termin + açıklama) · kaizene dönüştür
     (kaizen formu öneriden dolu açılır) · Öneri Havuzu'na al (neden + açıklama + tarih) · yalnız onayla. Kaizende isteğe bağlı
@@ -146,7 +147,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
   öneri/kaizen × gelen / değerlendiriliyor / düzeltme / onaylandı / puan alan / reddedildi; altta sabit tüm
   zamanlar toplamı; **son 12 ay gelen vs. puan alan** grafiği; bölümlerin 5S trendi (Excel'e aktarılır).
 - **🛠 Yönetim:** denetmen hesapları, mentorlar (müdürler; kaizende isteğe bağlı mentor, 5S'te misafir denetmen), ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
-  ana yönetici şifresi, **🏭 Bölümler ve Görevler** (ortak listeler, personel) — her bölüm yalnızca yetkisi olana görünür.
+  ana yönetici şifresi, değerlendirme rehberini aç / kapat + soru listesi (ana yönetici), **🏭 Bölümler ve Görevler** (ortak listeler, personel) — her bölüm yalnızca yetkisi olana görünür.
 - **📋 Görevlerim:** atanan düzeltmeler, kaizene dönüştürme görevleri, planlanan 5S denetimleri, kapatılacak
   aksiyonlar, bugünkü kontrol formu. Değerlendirme yetkili yönetici tüm açık atamaları izler.
 - **📜 İşlem Günlüğü** (ana yönetici): yönetici/denetmen işlemleri — kim, ne zaman, ne yaptı.

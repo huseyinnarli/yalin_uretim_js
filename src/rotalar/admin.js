@@ -151,6 +151,7 @@ module.exports = function register(app) {
         ? (await C.loadYoneticiler()).map((y) => ({ ...y, ...Y.yetkiGenislet(y.yetkiler) }))
         : [],
       yetki_gruplari: Y.YETKI_GRUPLARI,
+      rehber_acik: req.anaYonetici ? await C.rehberAcik() : true,
     });
   }));
 

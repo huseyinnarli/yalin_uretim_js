@@ -15,11 +15,12 @@
 <% } %>
 
 <%# Sekmeler: her bölüm ayrı sekmede; betik yoksa hepsi alt alta görünür. Adres #denetmenler / #misafirler /
-    #yoneticiler / #sifre ile istenen sekme açılır (işlem sonrası yönlendirmeler de bu çapaları kullanır). %>
+    #yoneticiler / #degerlendirme / #sifre ile istenen sekme açılır (işlem sonrası yönlendirmeler de bu çapaları kullanır). %>
 <% const sekmeler = [
      yetki('kullanici') && ['denetmenler', 'users', 'Denetmenler'],
      yetki('bes_plan') && ['misafirler', 'graduation-cap', 'Mentorlar'],
      ana_yonetici && ['yoneticiler', 'user', 'Yöneticiler'],
+     ana_yonetici && ['degerlendirme', 'clipboard-list', 'Değerlendirme Rehberi'],
      ana_yonetici && ['sifre', 'key-round', 'Şifre Değiştir'],
    ].filter(Boolean); %>
 <% if (sekmeler.length > 1) { %>
@@ -203,6 +204,44 @@
             <button type="submit" class="btn primary">+ Yönetici Ekle</button>
         </div>
     </form>
+</div>
+</section>
+<% } %>
+
+<% if (ana_yonetici) { %>
+<%# Değerlendirme rehberi: aç / kapat (POST /yonetici/rehber) + soruların salt-okunur listesi (src/degerlendirme.js, app.locals.DG) %>
+<% const ETKI = { ok: 'Uygun', duzelt: 'Düzeltme', red: 'Ret', not: 'Uygun + not' }; %>
+<section class="ysekme" data-sekme="degerlendirme">
+<h2 class="bolum-baslik" id="degerlendirme"><%- ik('clipboard-list') %> Değerlendirme Rehberi <small class="bos-not">(ana yönetici)</small></h2>
+<div class="panel rehber-ayar">
+    <div class="rehber-durum">
+        <span class="rehber-isik <%= rehber_acik ? 'acik' : 'kapali' %>"></span>
+        <div>
+            <strong>Rehber şu an <%= rehber_acik ? 'açık' : 'kapalı' %></strong>
+            <p class="bos-not"><%= rehber_acik
+                ? 'Öneri ve kaizen detayında, değerlendirme yetkisi olanlara kaydın sağında rehber görünür. Karar yine Karar kutusundan verilir.'
+                : 'Detayda yalnız Karar kutusu görünür (Onayla / Düzeltme iste / Reddet ve onaydan sonraki adımlar aynen çalışır).' %></p>
+        </div>
+        <form method="post" action="/yonetici/rehber"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+            <input type="hidden" name="acik" value="<%= rehber_acik ? '0' : '1' %>">
+            <button type="submit" class="btn <%= rehber_acik ? 'ghost' : 'primary' %>"><%= rehber_acik ? 'Rehberi kapat' : 'Rehberi aç' %></button>
+        </form>
+    </div>
+    <p class="bos-not rehber-not">Sorular herkes için aynıdır ve buradan değiştirilmez; bir soru eklemek, çıkarmak ya da değiştirmek bir sürüm güncellemesiyle yapılır.
+        Kural: ret &gt; (cevapsız soru varsa karar bekler) &gt; düzeltme &gt; onay.</p>
+    <% for (const tur of ['oneri', 'kaizen']) { const set = DG[tur]; %>
+    <details class="rehber-liste">
+        <summary><%= set.ad %> soruları (<%= set.sorular.length %>)</summary>
+        <ol>
+            <% for (const q of set.sorular) { %>
+            <li><b><%= q.no %></b> <%= q.baslik %> <% if (q.bak) { %><small class="bos-not">· Bak: <%= q.bak %></small><% } %>
+                <ul><% for (const o of q.s) { const e = o.e || 'ok'; %>
+                    <li><span class="rehber-etki e-<%= e %>"><%= ETKI[e] %></span> <%= o.t %><% if (o.a) { %> <small class="bos-not">— <%= o.a %></small><% } %></li>
+                <% } %></ul></li>
+            <% } %>
+        </ol>
+    </details>
+    <% } %>
 </div>
 </section>
 <% } %>

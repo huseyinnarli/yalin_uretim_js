@@ -1307,3 +1307,21 @@ div.hub-box { cursor: default; }
     .karar-dugme { width: 100%; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .dgf-ibre, .dgf-bolge, .dgf-cubuk span { transition: none; } .karar-kutu.vurgu { animation: none; } }
+
+/* ===== Yönetim › Değerlendirme Rehberi (dashboard.ejs #degerlendirme) ===== */
+.rehber-durum { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.rehber-durum > div { flex: 1 1 280px; min-width: 0; }
+.rehber-durum p { margin: 2px 0 0; }
+.rehber-isik { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #9aa5b1; box-shadow: 0 0 0 4px #eef1f4; }
+.rehber-isik.acik { background: #2e8a5c; box-shadow: 0 0 0 4px #e3f2e9; }
+.rehber-not { margin: 14px 0 6px; }
+.rehber-liste { border-top: 1px solid var(--line); padding: 8px 0; }
+.rehber-liste summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.rehber-liste ol { margin: 6px 0 4px; padding-left: 22px; font-size: .9rem; }
+.rehber-liste ol > li { margin: 8px 0; }
+.rehber-liste ul { margin: 4px 0 0; padding-left: 4px; list-style: none; }
+.rehber-liste ul li { margin: 2px 0; font-size: .85rem; }
+.rehber-etki { display: inline-block; min-width: 86px; padding: 0 6px; border-radius: 5px; font-size: .72rem; font-weight: 700; text-align: center; }
+.rehber-etki.e-ok, .rehber-etki.e-not { background: #e7f4ec; color: #1d5e3d; }
+.rehber-etki.e-duzelt { background: #fdf0dc; color: #7a4a00; }
+.rehber-etki.e-red { background: #fbe6e3; color: #8c241a; }

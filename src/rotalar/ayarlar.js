@@ -4,6 +4,7 @@
 //    (bugünden itibaren onaylananlara ya da geriye dönük tüm kayıtlara),
 //  - kaydetmeden önce mevcut veride etki önizlemesi ve kural geçmişi.
 // Kuralların hesabı: src/puanKurallari.js · saklama: src/servis/ayarlar.js
+// Ayrıca: değerlendirme rehberini aç / kapat (POST /yonetici/rehber; ekranı Yönetim › Değerlendirme Rehberi sekmesi).
 const S = require("../sabitler");
 const PK = require("../puanKurallari");
 const C = require("../cekirdek");
@@ -95,6 +96,16 @@ module.exports = function register(app) {
     }
     flash(req, "success", "Puan ayarları güncellendi: " + ozet.join(" · "));
     res.redirect(YOL);
+  }));
+
+  // Değerlendirme rehberini aç / kapat (yalnız ana yönetici). Karar kutusu etkilenmez.
+  app.post("/yonetici/rehber", anaYoneticiRequired, sar(async (req, res) => {
+    const acik = req.body.acik === "1";
+    await C.rehberAyarla(acik);
+    flash(req, "success", acik
+      ? "Değerlendirme rehberi açıldı: öneri ve kaizen detayında sağda görünür."
+      : "Değerlendirme rehberi kapatıldı: detayda yalnız Karar kutusu görünür.");
+    res.redirect("/yonetici#degerlendirme");
   }));
 
   // Bir kural sürümünü kaldır (o dönemin kayıtlarına bir önceki sürüm uygulanır; temel sürüm kaldırılamaz)

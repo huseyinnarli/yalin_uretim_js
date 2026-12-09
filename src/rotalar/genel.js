@@ -87,6 +87,7 @@ module.exports = function register(app) {
       duzenleyebilir: C.kayitDuzenleyebilir(rec, yt, req.denetmen),
       donusturebilir: tip === "oneri" && C.kaizeneDonusturebilir(rec, yt, req.denetmen),
       bekleme_kategorileri: S.BEKLEME_KATEGORILERI,
+      rehber_acik: yt.includes("degerlendir") && await C.rehberAcik(),
       silinen: null,
     });
   }));
@@ -119,7 +120,7 @@ module.exports = function register(app) {
       title: `${rec.no} · Silinen Kayıt`, r: rec, tip: s.tip,
       kural: (await C.kuralCozucu())(rec), kazanc: {}, // silinen kayıt puan listesine yazılmaz
       kazanc_basliklari: S.KAZANC_BASLIKLARI, geri: "/arsiv#silinenler", bu_sayfa: req.originalUrl,
-      denetmenler: [], duzenleyebilir: false, donusturebilir: false,
+      denetmenler: [], duzenleyebilir: false, donusturebilir: false, rehber_acik: false,
       silinen: { id: s.id, silen: s.silen, silme_zamani: s.silme_zamani },
     });
   }));

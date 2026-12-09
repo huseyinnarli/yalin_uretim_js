@@ -3,12 +3,12 @@
     (betiksiz: bütün formlar açık görünür, sunucu yine denetler). Öneri onayında "sonra" seçimi zorunludur:
     gorev (denetmen + termin + açıklama) | kaizen (onaydan sonra kaizen formu açılır) | havuz (tür + açıklama + tarih) | yok.
     Hepsi tek POST /durum (admin.js). Sağdaki rehberin "aktar" düğmesi bu kutuyu window.kararAktar ile doldurur.
-    Değişkenler: d (durum), sabitOneri; geri kalanı detay sayfasının yerelleri. %>
+    Değişkenler: d (durum), sabitOneri, rehberGoster (rehber kapalıysa "aktar" yok); geri kalanı detay sayfasının yerelleri. %>
 <% const reddedildi = d == 'Reddedildi', duzeltmede = d == 'Düzeltme İsteniyor', denetmenVar = denetmenler.length > 0; %>
 <section class="karar-kutu" id="karar">
     <div class="karar-bas">
         <h2><%- ik('scale') %> Karar</h2>
-        <small>Değerlendirme rehberi yol gösterir; kararı burada siz verirsiniz.</small>
+        <% if (rehberGoster) { %><small>Değerlendirme rehberi yol gösterir; kararı burada siz verirsiniz.</small><% } %>
     </div>
     <div class="karar-secim" role="radiogroup" aria-label="Karar">
         <label class="ks ks-onay"><input type="radio" name="karar_sec" value="onay"><span><%- ik('check') %> Onayla</span></label>
