@@ -87,6 +87,7 @@ uygun modüle eklenir ve `module.exports` listesine yazılır; rotalar değişme
 | `src/isim.js` | `adDuzelt` (Türkçe baş harf büyük), `adSoyad`, `adBol` (düzenleme formu için), `isimAnahtar` (büyük/küçük harf, boşluk, noktalama, Türkçe karakter farkını yok sayan karşılaştırma anahtarı), `isimIcerir` ("Ali / Veli" listesinde arama), `uzaklik` (Damerau-Levenshtein — yazım hatası önerileri) |
 | `src/yetkiler.js` | `YETKI_GRUPLARI` (10 ayrıntılı alan, 4 grup), `ESKI_YETKILER` (eski `degerlendirme`/`bes_s`/`tam` → yeni alanlar), `yetkiGenislet(liste)` → `{yetkiler}`, `yetkiFormdan(v)` |
 | `src/liste.js` | Yönetilen açılır listeler için saf yardımcılar: `adTemizle`, `anahtar` (büyük/küçük harf + boşluk farksız), `secimDogrula` (liste boşsa serbest; mevcut eski değer korunur), `yeniAdlar` (toplu eklemede tekrar/mevcut ayıklama) |
+| `src/degerlendirme.js` | Değerlendirme REHBERİ (saf): `DEGERLENDIRME` (öneri 9 / kaizen 13 soru; soru `kb`/`baslik`/`bak`, seçenek `e` etki ok·duzelt·red·not, `k`/`t`/`a`/`m`, `sonra` gorev·kaizen·havuz) ve `degerlendirmeSonucu(tur, cevaplar)` — kural: ret > (cevapsız → bekle) > düzeltme > onay. Ekran `partials/degerlendirme_formu.ejs` + `static/degerlendirme.js` (aynı kural tarayıcıda); `app.locals.DG` |
 | `src/puanKurallari.js` | Puan kuralları (saf): varsayılanlar, doğrulama (`kuralDogrula`, `odulDogrula`), sürüm seçimi (`kuralTarihi`, `kuralSec`, `yeniSurumler`), kazanç hesabı (`oneriKazanci`, `kaizenKazanci`, `puanAldi`), `kuralMetni` |
 | `src/kontrol.js` | `KONTROL_FORMU` (10 G + 3 H + 2 A madde, form notu; form kodu gösterilmez), `ayGunSayisi`, `haftaNo`/`haftalar` (Pazartesi başlangıçlı ay haftaları), `ayKaydir`, `ayCoz` |
 | `src/puanlama.js` | `PUAN_TEMEL/ETKI/MALIYET/YAYGIN/EFOR` rubrik tanımları, `PUAN_MAX`, `BESS` (şirket 5S formu: 5 bölüm / 23 soru, soru başına maksimum + kesme kuralı), `BESS_KRITER_MAX`, `bessKriterPuanla(k, bulgu)` (kuraldan puan), `bessKuralMetni(kr)`, `bessBulguTahmin` (eski kayıtta puandan bulgu), `bessBolumToplamlari` (S1–S5 toplamları), `hesaplaPuanlama(form)`, `puanlamaOzet(p)` |
@@ -230,11 +231,22 @@ Yalnızca tur **tüm bölümlerde** puanlanmışsa çalışır (eksik bölümler
 aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü 5S ödül ayarıyla (varsayılan 100/75/50) deftere yazılır.
 
 ### Değerlendirme akışı (öneri/kaizen)
-- `POST /durum` (Değerlendirme): **Onaylandı** → öneride isteğe bağlı görev alanları (form no Ekim 2026'dan beri atanmaz;
-  `form_no` kolonu eski değerlerle yerinde durur, gösterilmez).
+- `POST /durum` (Değerlendirme): **Onaylandı** → `sonra` alanı (Karar kutusu): öneride `gorev` (denetmen + `gorevAlanlari`:
+  termin + açıklama), `kaizen` (onaydan sonra `/kaizen/yeni?oneri=NO`'ya yönlenir; lider varsayılanı görev atanan, yoksa öneri
+  sahibi), `havuz` (`bekleme_kategori` ∈ `S.BEKLEME_KATEGORILERI` + `bekleme_nedeni` + `bekleme_gozden` → `uygulama_durumu =
+  'beklemede'`, aynı UPDATE'te), `yok`; kaizende `puanla` (Puanlama yetkisi varsa `/degerlendir/puan?…&geri=`'ye yönlenir).
+  Bütün alanlar onaydan ÖNCE denetlenir; eksikse kayıt onaylanmaz. Havuzdaki / dönüştürülmüş öneride gorev/kaizen/havuz
+  reddedilir. `sonra` yokken `gorev_denetmen` doluysa görev sayılır (eski form uyumu). Form no Ekim 2026'dan beri atanmaz
+  (`form_no` kolonu eski değerlerle yerinde durur, gösterilmez).
   **Reddedildi** → `red_nedeni` zorunlu. **Düzeltme İsteniyor** → `revize_denetmen` (denetmen id) + `revize_notu`
   zorunlu; atanan ad/isteyen/zaman yazılır. **Değerlendiriliyor** → reddedileni geri alır. Onaylı kayıt reddedilemez /
   düzeltmeye gönderilemez. Dönüş adresi `don` alanıdır (`guvenliYol` ile doğrulanır).
+- **Detay sayfası düzeni** (Değerlendirme yetkisi, kayıt onaylanmamış): `.detay-yan` ızgarası — solda `.detay-sol` (kayıt +
+  `partials/karar_kutusu.ejs`), sağda sabit (`position: sticky`) `partials/degerlendirme_formu.ejs`. Karar kutusu betiği
+  `static/karar.js`: seçilen karara ait formu ve "sonra" alanlarını açar, yalnız açık alanları `required` yapar (takvimin görünen
+  kopyası dahil); betiksiz bütün formlar açık görünür. Rehber (`static/degerlendirme.js`) `window.kararAktar(karar, metin, sonra)`
+  ile kutuya aktarır. ≤1100 px'te tek sütun, sıra kayıt → rehber → karar (`display: contents` + `order`). Onaylanmış kayıtta eski
+  görev / havuz kartları (`.degerlendir-grid`) kalır.
 - **Düzenleme yetkisi** `servis/kayitlar.js:kayitDuzenleyebilir`: `kayit` yetkisi VEYA (durum "Düzeltme İsteniyor" ve
   `revize_atanan_id` = oturumdaki denetmen). Denetmen kaydedince durum "Değerlendiriliyor"a, `revize_tamamlandi` dolar.
 - **Görev** `POST /gorev`: yalnız onaylı ve dönüştürülmemiş öneri. `kaizeneDonusturebilir`: atanan denetmen veya
@@ -434,5 +446,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 330 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 346 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

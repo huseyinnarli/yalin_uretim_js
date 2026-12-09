@@ -77,7 +77,7 @@ bes → **2** hesaplar, kontrolFormu → **3** isimler, aksiyon → **4** puan, 
 **Zayıf yönler (öneriler §5)**
 - İki büyük rota dosyası (`bes_s.js`, `admin.js`).
 - Adlandırma karışık: çoğunluk Türkçe (`puanDurumu`, `kontrolKaydet`), eski kısım İngilizce (`getRecord`, `loadBolumler`, `hashPassword`).
-- 10 şablonda satır içi `<script>` (CSP'de `'unsafe-inline'` zorunlu kalıyor).
+- 12 şablonda satır içi `<script>` (CSP'de `'unsafe-inline'` zorunlu kalıyor; detay sayfasınınki 9 Aralık'ta `static/karar.js`'e taşındı).
 - Lint/biçimlendirici ve CI yok; tip denetimi yok.
 - Liste alanları TEXT içinde JSON; şemada yabancı anahtar (FK) yok.
 
@@ -177,7 +177,7 @@ mümkün olur, şifrelerin benzersiz olma zorunluluğu da kalkar. ~yarım gün.
 Efor: ~2 saat.
 
 ### 🟡 Ö1 — CSP'de `'unsafe-inline'`
-10 şablonda satır içi script var (takvim davranışı, canlı puan hesabı, sekme geçişi, grafik etkileşimi vb.).
+12 şablonda satır içi script var (takvim davranışı, canlı puan hesabı, sekme geçişi, grafik etkileşimi vb.).
 **Öneri:** `static/js/*.js` dosyalarına taşıyıp `script-src 'self'`. EJS kaçışı ilk savunma hattı olarak sağlam;
 bu, son hattı güçlendirir. Efor: ~yarım gün.
 

@@ -22,6 +22,7 @@ async function main() {
   const app = express();
   app.set("view engine", "ejs");
   app.set("views", path.join(__dirname, "views"));
+  app.locals.DG = require("./src/degerlendirme").DEGERLENDIRME; // değerlendirme formu soruları (detay sayfası)
   app.locals.sv = web.statikSurum(); // /static adreslerine ?v= (güncellemeden sonra eski CSS/JS önbellekten gelmesin)
 
   // Dağıtım bayrakları (data/config.json veya YALIN_HTTPS / YALIN_PROXY):

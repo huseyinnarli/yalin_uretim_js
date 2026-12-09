@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 330 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 346 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
 npm run import   # eski Flask/JSON verisini aktarır: node scripts/import-json.js "<eski>/data"
@@ -267,8 +267,15 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     DEĞİŞMEDİ). Kaizen formunda isteğe bağlı **Mentor** açılır listesi (`kaizenler.mentor` VARCHAR(120) → EK_KOLONLAR 42;
     `hesaplar.mentorAdlari/mentorSecimi`, `partials/liste_secimi`), detayda gösterim, Kaizen Excel'inin SON sütunu (maliyet €
     sütunları 23–25 sabit). Mentor ekip üyesi değil, puan almaz. Lucide `graduation-cap` ikonu. Eski DB ile geçiş + geri dönüş denendi.
-    Ayrıca öneri/kaizen **değerlendirme formu taslağı** (artifact, siteye eklenmedi — karar bekliyor): öneri 7 soru, kaizen 12 soru,
-    gösterge Reddet / Düzeltme iste / Onayla. e2e 330/330.
+    Ayrıca öneri/kaizen **değerlendirme formu taslağı** (artifact) hazırlandı → madde 41'de siteye eklendi. e2e 330/330.
+41. **Değerlendirme rehberi + Karar kutusu** (9 Aralık): detayda (değerlendirme yetkisi, onaylanmamış kayıt) `.detay-yan` ızgarası —
+    solda kayıt + `partials/karar_kutusu.ejs` (Onayla / Düzeltme iste / Reddet ya da Geri al; seçilen karara ait form açılır,
+    `static/karar.js`), sağda sabit `partials/degerlendirme_formu.ejs` (rehber; `static/degerlendirme.js`, `window.kararAktar`).
+    Sorular tek yerde `src/degerlendirme.js` (saf, `app.locals.DG`; öneri 9, kaizen 13; `kb`, `bak`, seçenek `k/t/a/m/e/sonra`).
+    Rehber bağlayıcı DEĞİL, cevaplar saklanmaz (kullanıcı "sadece rehber olsun" dedi). `POST /durum` onayında `sonra`:
+    gorev | kaizen (→ `/kaizen/yeni?oneri=`) | havuz (beklemede, aynı UPDATE) | yok; kaizende `puanla` (→ puanlama). Alanlar
+    onaydan ÖNCE denetlenir. Eski onay/red/düzeltme kartları ve detaydaki satır içi betik kaldırıldı (onaylı kayıttaki görev/havuz
+    kartları duruyor). Öneriden kaizende lider varsayılanı: görev atanan, yoksa öneri sahibi. DB değişmedi. e2e 346/346.
 
 ## Açık konular
 
@@ -289,8 +296,5 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
   Reddedilen & Silinen telefonda aynı uzun kart → kısa kart. 4) Kırmızı düğme kalabalığı: puan listesinde her satırda
   "Kaldır", 5S'te "Sil" "Formu Gör"ün yanında → satır ayrıntısına taşı. 5) Kaizen formu ve aksiyon kapatmada ham
   "Dosya Seç" kutuları (1 ile aynı düzeltme).
-- **Değerlendirme formu (8 Aralık, taslak artifact "Öneri ve Kaizen Değerlendirme"):** öneri (Ö1–Ö7) ve kaizen (K1–K12) soruları,
-  her seçenek ok / düzeltme / ret / not; kural: ret > (cevapsız → bekle) > düzeltme > onay. Kullanıcı soruları gözden geçirip siteye
-  (detay sayfasının değerlendirme kartı) eklenip eklenmeyeceğine karar verecek.
 - Karar bekliyor: ZIP/Excel dosya adındaki tarih tur başlangıç tarihi (`d.tarih`) —
   gerçekleşme tarihine (`denetim_tarihi`) çevrilmesi önerildi, kullanıcı henüz onaylamadı.

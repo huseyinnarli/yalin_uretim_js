@@ -215,7 +215,7 @@ Formlar ilk gerçek kayıtla takip edilir.
 |---|---|---|
 | 1 | Ana sayfayı bilgisayarda ve telefonda açın | Yeni görünüm, düzgün stil; girişten sonra üst menüde Panel. Stil bozuksa §4, T11 |
 | 2 | Ana yönetici (`admin`), bir ek yönetici ve bir denetmen **kullanıcı adı + eski şifreleriyle** girsin | Giriş olur. Yalnız şifreyle giriş artık olmaz. Daha önce açık olan oturumlar düşmez |
-| 3 | Öneri & Kaizen listesi, bir kaydın detayı, bir kaizen görseli | Açılır |
+| 3 | Öneri & Kaizen listesi, bir kaydın detayı, bir kaizen görseli | Açılır. Değerlendirilmemiş kayıtta altta **Karar** kutusu, sağda **Değerlendirme rehberi** (karar vermeyin, yalnız bir karara tıklayıp alanların açıldığını görün) |
 | 4 | Puan Durumu: Adım 1'deki Excel ile karşılaştırın | **Toplam puan aynı.** Aynı kişinin farklı yazılışları birleştiği için kişi sayısı azalabilir; bu beklenen sonuçtur (§5) |
 | 5 | 5S › bir bölüm › Periyodik Kontrol Formu | Takvim açılır |
 | 6 | Excel: öneri, kaizen (görselli), puan listesi, kontrol formu | İner ve açılır |
@@ -473,7 +473,8 @@ yöneticiler, denetmenler, ödül defteri ve form numaraları bulunuyordu.
 | **25 Kasım — kaizen maliyet hesabı:** ön kontrol / yeni sürüm / geri dönüş | `CHECKSUM` aynı, 3 tablo + 39 kolon; maliyetli kaizen kaydı; eski sürümde detay, kayıt, Excel çalışıyor |
 | **25 Kasım — kullanıcı adı girişi:** ön kontrol / yeni sürüm / geri dönüş / tekrar geçiş | `CHECKSUM` aynı, 41 kolon, verilecek adlar raporda (aynı ad çakışması `ali.yilmaz2`, "Admin" adlı hesap `admin2`); yeni sürüm aynı adları verdi, kullanıcı adı + eski şifreyle giriş, yalnız şifreyle giriş reddedildi; eski sürüm 6 hesaba yalnız şifreyle girdi; eski sürümde açılan hesap tekrar geçişte ad aldı |
 | **8 Aralık — kaizen mentoru:** ön kontrol / yeni sürüm / geri dönüş | `CHECKSUM` aynı, 42 kolon; yeni sürümde mentor listesi ve detay; eski sürüm mentorlu kaizenin detayını, listeyi, Excel'i açıyor |
-| Uçtan uca test paketi (`npm test`, ayrı test veritabanı) | **330/330** |
+| **9 Aralık — değerlendirme rehberi + Karar kutusu** | Veritabanı değişmedi (42 kolon); geçiş denemesi gerekmedi |
+| Uçtan uca test paketi (`npm test`, ayrı test veritabanı) | **346/346** |
 
 ---
 

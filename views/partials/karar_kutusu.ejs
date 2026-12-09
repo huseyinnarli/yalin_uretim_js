@@ -1,0 +1,114 @@
+<%# Karar kutusu (öneri / kaizen detayı, kayıt onaylanmamışken; kaydın hemen altında): Onayla / Düzeltme iste / Reddet
+    (reddedilmiş kayıtta "Değerlendirmeye geri al") seçilir, altında yalnız o karara ait form açılır. Betik static/karar.js
+    (betiksiz: bütün formlar açık görünür, sunucu yine denetler). Öneri onayında "sonra" seçimi zorunludur:
+    gorev (denetmen + termin + açıklama) | kaizen (onaydan sonra kaizen formu açılır) | havuz (tür + açıklama + tarih) | yok.
+    Hepsi tek POST /durum (admin.js). Sağdaki rehberin "aktar" düğmesi bu kutuyu window.kararAktar ile doldurur.
+    Değişkenler: d (durum), sabitOneri; geri kalanı detay sayfasının yerelleri. %>
+<% const reddedildi = d == 'Reddedildi', duzeltmede = d == 'Düzeltme İsteniyor', denetmenVar = denetmenler.length > 0; %>
+<section class="karar-kutu" id="karar">
+    <div class="karar-bas">
+        <h2><%- ik('scale') %> Karar</h2>
+        <small>Değerlendirme rehberi yol gösterir; kararı burada siz verirsiniz.</small>
+    </div>
+    <div class="karar-secim" role="radiogroup" aria-label="Karar">
+        <label class="ks ks-onay"><input type="radio" name="karar_sec" value="onay"><span><%- ik('check') %> Onayla</span></label>
+        <label class="ks ks-duzelt"><input type="radio" name="karar_sec" value="duzelt"<%= denetmenVar ? '' : ' disabled' %>><span><%- ik('pencil') %> <%= duzeltmede ? 'Yeniden ata' : 'Düzeltme iste' %></span></label>
+        <% if (!reddedildi) { %>
+        <label class="ks ks-red"><input type="radio" name="karar_sec" value="red"><span><%- ik('x') %> Reddet</span></label>
+        <% } else { %>
+        <label class="ks ks-geri"><input type="radio" name="karar_sec" value="geri"><span><%- ik('undo-2') %> Geri al</span></label>
+        <% } %>
+    </div>
+    <% if (!denetmenVar) { %>
+    <p class="uyari-kutu">Düzeltme istemek ya da görev atamak için önce <a href="/yonetici#denetmenler">Yönetim › Denetmenler</a>'den denetmen hesabı açın.</p>
+    <% } %>
+    <p class="karar-ipucu">Bir karar seçin; ilgili bilgiler aşağıda açılır.</p>
+
+    <%# ---- Onayla ---- %>
+    <form method="post" action="/durum" class="karar-form" data-karar="onay"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
+        <input type="hidden" name="durum" value="Onaylandı"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <input type="hidden" name="geri" value="<%= geri %>">
+        <h3 class="karar-form-baslik"><%- ik('check') %> Onayla</h3>
+        <% if (tip == 'oneri') { %>
+        <p class="karar-soru">Onaydan sonra ne olacak?</p>
+        <div class="karar-yol">
+            <label class="ky"><input type="radio" name="sonra" value="gorev" required<%= denetmenVar ? '' : ' disabled' %>>
+                <span><b>Uygulanacak — görev ata</b><small>Uygulayıp kaizene dönüştürecek kişi, termin ve ne yapılacağı</small></span></label>
+            <label class="ky"><input type="radio" name="sonra" value="kaizen" required>
+                <span><b>Zaten uygulandı — kaizene dönüştür</b><small>Onaylanınca kaizen formu bu öneriden doldurulmuş açılır</small></span></label>
+            <label class="ky"><input type="radio" name="sonra" value="havuz" required>
+                <span><b>Şimdi uygulanamıyor — Öneri Havuzu'na al</b><small>Neden beklediği ve ne zaman tekrar bakılacağı</small></span></label>
+            <label class="ky"><input type="radio" name="sonra" value="yok" required>
+                <span><b>Yalnız onayla</b><small>Görev ya da havuz kararı sonra bu sayfadan verilir</small></span></label>
+        </div>
+        <div class="karar-alanlar" data-sonra="gorev">
+            <label>Görevi yapacak kişi
+                <select name="gorev_denetmen" data-zorunlu><option value="">— denetmen seçin —</option><%- include('denetmen_secenekleri', { denetmenler, secili: null }) %></select></label>
+            <label>Termin
+                <input type="date" name="gorev_termin" min="<%= bugun_iso %>" data-zorunlu placeholder="gg.aa.yyyy"></label>
+            <label class="genis">Ne yapılacak
+                <textarea name="gorev_notu" rows="2" data-zorunlu placeholder="Örn. kablo makarası takılacak, zemin işaretlenecek"></textarea></label>
+        </div>
+        <div class="karar-alanlar" data-sonra="kaizen">
+            <p class="bos-not">Onayladığınızda kaizen formu açılır; ekip, önceki / sonraki durum ve maliyet bilgisini orada tamamlarsınız.</p>
+        </div>
+        <div class="karar-alanlar" data-sonra="havuz">
+            <label>Neden bekliyor
+                <select name="bekleme_kategori" data-zorunlu><option value="">— seçin —</option>
+                    <% for (const k of bekleme_kategorileri) { %><option><%= k %></option><% } %></select></label>
+            <label>Tekrar bakılacak tarih
+                <input type="date" name="bekleme_gozden" min="<%= bugun_iso %>" data-zorunlu placeholder="gg.aa.yyyy"></label>
+            <label class="genis">Ne bekleniyor
+                <textarea name="bekleme_nedeni" rows="2" data-zorunlu placeholder="Örn. bütçe onayı, tedarikçi teklifi"></textarea></label>
+        </div>
+        <% if (sabitOneri) { %><p class="bos-not">Onaylanınca öneri sahibine <strong><%= puanfmt(kural.oneri_sabit) %> puan</strong> yazılır (puanlama tablosu kullanılmaz).</p><% } %>
+        <% } else { %>
+        <p class="bos-not">Onaylanan kaizen puanlanır; puan ekip lideri ve üyelere yazılır.</p>
+        <% if (yetki('puanla')) { %>
+        <label class="ky-kutu"><input type="checkbox" name="sonra" value="puanla" checked> Onaylayınca puanlama sayfasını aç</label>
+        <% } %>
+        <% } %>
+        <div class="karar-alt"><button type="submit" class="btn primary karar-dugme"><%- ik('check') %> <span>Onayla</span></button></div>
+    </form>
+
+    <%# ---- Düzeltme iste ---- %>
+    <% if (denetmenVar) { %>
+    <form method="post" action="/durum" class="karar-form" data-karar="duzelt"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
+        <input type="hidden" name="durum" value="Düzeltme İsteniyor"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <h3 class="karar-form-baslik"><%- ik('pencil') %> <%= duzeltmede ? 'Düzeltmeyi yeniden ata' : 'Düzeltme iste' %></h3>
+        <div class="karar-alanlar acik">
+            <label>Düzeltmeyi yapacak denetmen
+                <select name="revize_denetmen" required><option value="">— denetmen seçin —</option><%- include('denetmen_secenekleri', { denetmenler, secili: r.revize_atanan_id }) %></select></label>
+            <label class="genis">Neyin düzeltilmesi gerekiyor
+                <textarea name="revize_notu" rows="3" required placeholder="Rehberdeki eksikler buraya aktarılabilir"><%= duzeltmede ? (r.revize_notu || '') : '' %></textarea></label>
+        </div>
+        <p class="bos-not">Kayıt seçilen denetmenin Görevlerim listesine düşer; düzeltilince yeniden değerlendirilir.</p>
+        <div class="karar-alt"><button type="submit" class="btn karar-dugme d-duzelt"><%- ik('pencil') %> <span><%= duzeltmede ? 'Yeniden ata' : 'Düzeltme iste' %></span></button></div>
+    </form>
+    <% } %>
+
+    <%# ---- Reddet / Değerlendirmeye geri al ---- %>
+    <% if (!reddedildi) { %>
+    <form method="post" action="/durum" class="karar-form" data-karar="red"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
+        <input type="hidden" name="durum" value="Reddedildi"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <h3 class="karar-form-baslik"><%- ik('x') %> Reddet</h3>
+        <div class="karar-alanlar acik">
+            <label class="genis">Red nedeni
+                <textarea name="red_nedeni" rows="3" required placeholder="Rehberdeki ret nedeni buraya aktarılabilir"></textarea></label>
+        </div>
+        <p class="bos-not">Reddedilen kayıt Reddedilen &amp; Silinen arşivine geçer; gerekirse oradan değerlendirmeye geri alınır.</p>
+        <div class="karar-alt"><button type="submit" class="btn karar-dugme d-red"><%- ik('x') %> <span>Reddet</span></button></div>
+    </form>
+    <% } else { %>
+    <form method="post" action="/durum" class="karar-form" data-karar="geri"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
+        <input type="hidden" name="durum" value="Değerlendiriliyor"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <h3 class="karar-form-baslik"><%- ik('undo-2') %> Değerlendirmeye geri al</h3>
+        <p class="bos-not">Reddedilen kayıt yeniden "Değerlendiriliyor" durumuna alınır.</p>
+        <div class="karar-alt"><button type="submit" class="btn karar-dugme"><%- ik('undo-2') %> <span>Geri al</span></button></div>
+    </form>
+    <% } %>
+</section>

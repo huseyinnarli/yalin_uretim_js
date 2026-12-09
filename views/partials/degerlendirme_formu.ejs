@@ -1,0 +1,56 @@
+<%# Değerlendirme REHBERİ (öneri / kaizen): detay sayfasında kaydın SAĞINDA sabit duran dar panel (≤1100 px'te kaydın altında).
+    Sorular src/degerlendirme.js'ten (kb: kısa başlık, k: kısa seçenek adı, bak: kayıtta nereye bakılır); öneri tarayıcıda
+    static/degerlendirme.js ile hesaplanır. Bağlayıcı değildir: "aktar" sonucu Karar kutusuna (partials/karar_kutusu.ejs) taşır,
+    karar orada verilir.
+    Değişkenler: set (DEGERLENDIRME[tip]), tip %>
+<% const ETKI_ADI = { duzelt: 'Düzeltme istenir', red: 'Reddedilir', not: 'Uygun, ek not' }; %>
+<aside class="dgf" id="dgf" data-tur="<%= tip %>" data-ad="<%= set.ad %>" data-soru-sayisi="<%= set.sorular.length %>" aria-label="Değerlendirme formu">
+    <div class="dgf-ust" aria-live="polite">
+        <div class="dgf-bas">
+            <span><%- ik('clipboard-list') %> Değerlendirme rehberi</span>
+            <span class="dgf-ilerleme"><b data-say="cevap">0</b> / <%= set.sorular.length %> cevaplandı</span>
+        </div>
+        <div class="dgf-karar-satir">
+            <svg class="dgf-gosterge" viewBox="0 0 240 132" role="img" aria-label="Karar göstergesi: Reddet, Düzeltme iste, Onayla">
+                <path class="dgf-bolge" data-bolge="red" d="M28 120 A92 92 0 0 1 71.2 42" fill="none" stroke-width="26"/>
+                <path class="dgf-bolge" data-bolge="duzelt" d="M76.8 38.7 A92 92 0 0 1 163.2 38.7" fill="none" stroke-width="26"/>
+                <path class="dgf-bolge" data-bolge="onay" d="M168.8 42 A92 92 0 0 1 212 120" fill="none" stroke-width="26"/>
+                <g class="dgf-ibre"><path d="M114 120 L120 30 L126 120 Z"/></g>
+                <circle class="dgf-merkez" cx="120" cy="120" r="11"/>
+            </svg>
+            <div>
+                <p class="dgf-karar">Değerlendiriliyor</p>
+                <p class="dgf-ozet">Soruları cevaplayın.</p>
+                <p class="dgf-sayilar"><span class="s-ok"><b data-say="ok">0</b> uygun</span><span class="s-duzelt"><b data-say="duzelt">0</b> düzeltme</span><span class="s-red"><b data-say="red">0</b> ret</span></p>
+            </div>
+        </div>
+        <div class="dgf-cubuk"><span></span></div>
+    </div>
+
+    <div class="dgf-sorular">
+        <% for (const q of set.sorular) { %>
+        <fieldset class="dgf-soru" data-soru="<%= q.id %>" data-no="<%= q.no %>" data-bak="<%= q.bak ? 'Bak: ' + q.bak : '' %>"<%= q.coklu ? ' data-coklu' : '' %>>
+            <legend title="<%= q.baslik %>"><span class="no"><%= q.no %></span><span class="b"><%= q.kb || q.baslik %></span></legend>
+            <div class="dgf-segment<%= q.coklu ? ' coklu' : '' %>">
+                <% for (const o of q.s) { const e = o.e || 'ok'; %>
+                <label class="dgf-sec e-<%= e %>" title="<%= o.t %><%= o.a ? ' — ' + o.a : '' %><%= e !== 'ok' ? ' (' + ETKI_ADI[e] + ')' : '' %>">
+                    <input type="<%= q.coklu ? 'checkbox' : 'radio' %>" name="dg_<%= q.id %>" value="<%= o.v %>"
+                           data-etki="<%= e %>" data-mesaj="<%= o.m || '' %>"<% if (o.sonra) { %> data-sonra="<%= o.sonra %>"<% } %> data-aciklama="<%= o.k && o.k !== o.t ? o.t + (o.a ? ' — ' + o.a : '') : (o.a || '') %>">
+                    <span><% if (e !== 'ok') { %><i class="dgf-etki" aria-label="<%= ETKI_ADI[e] %>"></i><% } %><%= o.k || o.t %></span>
+                </label>
+                <% } %>
+            </div>
+            <small class="dgf-ipucu"><%= q.bak ? 'Bak: ' + q.bak : '' %></small>
+        </fieldset>
+        <% } %>
+    </div>
+
+    <div class="dgf-alt">
+        <ul class="dgf-nedenler"></ul>
+        <button type="button" class="btn primary dgf-aktar" hidden></button>
+        <div class="dgf-alt-satir">
+            <span class="dgf-lejant"><i class="dgf-etki e-duzelt"></i>düzeltme <i class="dgf-etki e-red"></i>ret <i class="dgf-etki e-not"></i>not</span>
+            <button type="button" class="dgf-temizle">Temizle</button>
+        </div>
+    </div>
+</aside>

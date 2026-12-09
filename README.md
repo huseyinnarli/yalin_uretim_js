@@ -68,10 +68,15 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 ### Liste, Değerlendirme, Görev (giriş gerekir)
 - Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri.
   Reddedilenler listede yer almaz.
-- **Detay sayfasında değerlendirme kartları** (Değerlendirme yetkisi):
-  - **✓ Onayla** — öneride isteğe bağlı **uygulama görevi** ataması.
-  - **✕ Reddet** — red nedeni zorunlu. Onaylanmış kayıt reddedilemez.
-  - **✏ Düzeltme İste** — düzeltmeyi yapacak **denetmen** + açıklama zorunlu. Yalnızca o denetmen düzenler;
+- **Detay sayfasında Karar kutusu + Değerlendirme rehberi** (Değerlendirme yetkisi, kayıt onaylanmamışken):
+  - **Rehber (sağ panel):** öneride 9, kaizende 13 soru; her soruda kayıtta nereye bakılacağı, her seçenekte ölçülebilir
+    tanım. Gösterge Reddet / Düzeltme iste / Onayla önerir; bağlayıcı değildir, cevaplar kaydedilmez. "Karar kutusuna aktar"
+    önerilen kararı ve notu kutuya taşır.
+  - **Karar kutusu (kaydın altında):** karar seçilince ilgili alanlar açılır.
+    **✓ Onayla** — öneride "Onaydan sonra ne olacak?" zorunlu: görev ata (kişi + termin + açıklama) · kaizene dönüştür
+    (kaizen formu öneriden dolu açılır) · Öneri Havuzu'na al (neden + açıklama + tarih) · yalnız onayla. Kaizende isteğe bağlı
+    "onaylayınca puanlamaya geç". **✕ Reddet** — red nedeni zorunlu; onaylanmış kayıt reddedilemez.
+    **✏ Düzeltme iste** — düzeltmeyi yapacak **denetmen** + açıklama zorunlu. Yalnızca o denetmen düzenler;
     kaydedince kayıt "Değerlendiriliyor"a döner.
 - **📌 Görev:** onaylanan öneri bir denetmene atanır; **termin ve açıklama zorunludur** (termin bugünden önce olamaz). Atanan kişi **🔧 Kaizene Dönüştür** ile
   kaizeni açar; öneri ↔ kaizen bağlantısı detaylarda görünür.

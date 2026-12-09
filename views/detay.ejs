@@ -47,6 +47,8 @@
 </div>
 <% } %>
 
+<% const dgGoster = !silinen && yetki('degerlendir') && d != 'Onaylandı' && !!DG[tip]; %>
+<% if (dgGoster) { %><div class="detay-yan"><div class="detay-sol"><% } %>
 <div class="detail-card">
     <div class="detail-top">
         <span class="mono badge"><%= r.no %></span>
@@ -210,60 +212,20 @@
     <div class="kc-foot">Son güncelleme: <%= r.guncelleme_zamani %></div>
     <% } %>
 </div>
+<% if (dgGoster) { %>
+<%- include('partials/karar_kutusu', { d, sabitOneri }) %>
+</div>
+<%- include('partials/degerlendirme_formu', { set: DG[tip], tip }) %>
+</div>
+<% } %>
 
-<% if (!silinen && yetki('degerlendir')) { %>
+<% if (!silinen && yetki('degerlendir') && d == 'Onaylandı') { %>
 <h2 class="bolum-baslik" id="degerlendir"><%- ik('scale') %> Değerlendirme</h2>
 <% if (!denetmenler.length) { %>
 <p class="uyari-kutu">Düzeltme veya görev atamak için önce <a href="/yonetici#denetmenler">Yönetim › Denetmenler</a>'den denetmen hesabı açın.</p>
 <% } %>
 <div class="degerlendir-grid">
-    <% if (d != 'Onaylandı') { %>
-    <form method="post" action="/durum" class="panel degerlendir-kart onay-kart"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
-        <input type="hidden" name="durum" value="Onaylandı"><input type="hidden" name="don" value="<%= bu_sayfa %>">
-        <h3>✓ Onayla</h3>
-        <% if (tip == 'oneri') { %>
-        <p class="bos-not">İsterseniz uygulayıp kaizene dönüştürecek kişiyi şimdi atayın; atarsanız termin ve açıklama zorunludur:</p>
-        <select name="gorev_denetmen" data-gorev-sec><option value="">— görev atama (isteğe bağlı) —</option><%- include('partials/denetmen_secenekleri', { denetmenler, secili: null }) %></select>
-        <input type="date" name="gorev_termin" min="<%= bugun_iso %>" data-gorev-alan
-               title="Termin — görev atanırsa zorunlu" placeholder="Termin — görev atanırsa zorunlu">
-        <textarea name="gorev_notu" rows="2" data-gorev-alan placeholder="Görev açıklaması (ne yapılacak) — görev atanırsa zorunlu"></textarea>
-        <% if (sabitOneri) { %><p class="bos-not">Onaylanınca öneri sahibine <strong><%= puanfmt(kural.oneri_sabit) %> puan</strong> yazılır (puanlama tablosu kullanılmaz).</p><% } %>
-        <% } else { %>
-        <p class="bos-not">Onaylandıktan sonra puanlanabilir.</p>
-        <% } %>
-        <button type="submit" class="btn primary">✓ Onayla</button>
-    </form>
-
-    <% if (d != 'Reddedildi') { %>
-    <form method="post" action="/durum" class="panel degerlendir-kart red-kart"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
-        <input type="hidden" name="durum" value="Reddedildi"><input type="hidden" name="don" value="<%= bu_sayfa %>">
-        <h3>✕ Reddet</h3>
-        <textarea name="red_nedeni" rows="3" required placeholder="Red nedeni — zorunlu"></textarea>
-        <button type="submit" class="btn-mini reddet">✕ Reddet</button>
-    </form>
-    <% } else { %>
-    <form method="post" action="/durum" class="panel degerlendir-kart"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
-        <input type="hidden" name="durum" value="Değerlendiriliyor"><input type="hidden" name="don" value="<%= bu_sayfa %>">
-        <h3><%- ik('undo-2') %> Değerlendirmeye Geri Al</h3>
-        <p class="bos-not">Reddedilen kayıt yeniden "Değerlendiriliyor" durumuna alınır.</p>
-        <button type="submit" class="btn-mini edit"><%- ik('undo-2') %> Geri Al</button>
-    </form>
-    <% } %>
-
-    <% if (denetmenler.length) { %>
-    <form method="post" action="/durum" class="panel degerlendir-kart revize-kart"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-        <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
-        <input type="hidden" name="durum" value="Düzeltme İsteniyor"><input type="hidden" name="don" value="<%= bu_sayfa %>">
-        <h3><%- ik('pencil') %> Düzeltme İste<%= d == 'Düzeltme İsteniyor' ? ' (yeniden ata)' : '' %></h3>
-        <select name="revize_denetmen" required><option value="">— düzeltmeyi yapacak denetmen —</option><%- include('partials/denetmen_secenekleri', { denetmenler, secili: r.revize_atanan_id }) %></select>
-        <textarea name="revize_notu" rows="3" required placeholder="Neyin düzeltilmesi gerekiyor — zorunlu"><%= d == 'Düzeltme İsteniyor' ? (r.revize_notu || '') : '' %></textarea>
-        <button type="submit" class="btn-mini revize"><%- ik('pencil') %> Düzeltme İste</button>
-    </form>
-    <% } %>
-    <% } else if (tip == 'oneri' && !r.kaizen_no) { %>
+    <% if (tip == 'oneri' && !r.kaizen_no) { %>
     <% if (!ud && denetmenler.length) { %>
     <form method="post" action="/gorev" class="panel degerlendir-kart onay-kart"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
         <input type="hidden" name="no" value="<%= r.no %>"><input type="hidden" name="don" value="<%= bu_sayfa %>">
@@ -332,20 +294,6 @@
     <% } %>
     <% } %>
 </div>
-<script>
-// Onay kartında görevi yapacak kişi seçilince termin ve açıklama zorunlu olur (sunucu da denetler).
-// Tarih kutusunun görünen kopyası (takvim) de güncellenir.
-document.querySelectorAll('[data-gorev-sec]').forEach(function (sec) {
-    function guncelle() {
-        sec.form.querySelectorAll('[data-gorev-alan]').forEach(function (el) {
-            el.required = !!sec.value;
-            if (el._flatpickr && el._flatpickr.altInput) el._flatpickr.altInput.required = !!sec.value;
-        });
-    }
-    sec.addEventListener('change', guncelle);
-    guncelle();
-});
-</script>
 <% } %>
 
 <% if (!silinen && yetki('kayit')) { %>
@@ -356,4 +304,5 @@ document.querySelectorAll('[data-gorev-sec]').forEach(function (sec) {
     <button type="submit" class="btn-mini del"><%- ik('trash-2') %> Kaydı Sil</button>
 </form>
 <% } %>
+<% if (dgGoster) { %><script src="/static/degerlendirme.js?v=<%= sv %>"></script><script src="/static/karar.js?v=<%= sv %>"></script><% } %>
 <%- include('partials/footer') %>

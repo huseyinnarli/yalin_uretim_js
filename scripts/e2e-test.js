@@ -536,7 +536,7 @@ async function main() {
     html = await getText(`/detay?tip=oneri&no=${encodeURIComponent(gorNo)}`);
     [[rd]] = await db.query("SELECT durum, gorev_atanan_ad FROM oneriler WHERE `no` = ?", [gorNo]);
     ok("görev atanırken termin boşsa onay da yapılmaz", rd.durum !== "Onaylandı" && !rd.gorev_atanan_ad
-      && html.includes("termin ve açıklama zorunludur") && html.includes("data-gorev-alan"));
+      && html.includes("termin ve açıklama zorunludur") && html.includes('data-sonra="gorev"'));
     await post("/durum", { csrf_token: csrf, tip: "oneri", no: gorNo, durum: "Onaylandı", gorev_denetmen: dz.id,
       gorev_termin: ileriTermin, gorev_notu: "  " });
     [[rd]] = await db.query("SELECT durum FROM oneriler WHERE `no` = ?", [gorNo]);
@@ -1378,6 +1378,74 @@ async function main() {
     ok("düzenlemede eski mentor korunur", (await db.query("SELECT mentor FROM kaizenler WHERE `no` = ?", [mk.no]))[0][0].mentor === "Mehmet Müdür");
     html = await getText("/5s");
     ok("5S planında 'Misafir Denetmen' yerine 'Mentor'", !html.includes("Misafir Denetmen"));
+
+    // --- Değerlendirme rehberi (sağ panel) + Karar kutusu (kaydın altında; onaydan sonraki adım tek POST /durum) ---
+    const DG = require("../src/degerlendirme");
+    const tumOk = (tur) => Object.fromEntries(DG.DEGERLENDIRME[tur].sorular.map((q) => [q.id, q.coklu ? [q.s[0].v] : q.s[0].v]));
+    let dgs = DG.degerlendirmeSonucu("oneri", tumOk("oneri"));
+    ok("rehber: öneride bütün ilk seçenekler → Onayla (9 soru)", dgs.k === "onay" && dgs.ok === 9 && DG.DEGERLENDIRME.oneri.sorular.length === 9);
+    dgs = DG.degerlendirmeSonucu("oneri", { ...tumOk("oneri"), cozum: "belirsiz", kapsam: "kisisel" });
+    ok("rehber: ret düzeltmeden önce gelir (kişisel talep → Reddet)", dgs.k === "red" && dgs.duzelt.length === 1 && /kapsamı dışında/.test(dgs.red[0].m));
+    dgs = DG.degerlendirmeSonucu("oneri", { ...tumOk("oneri"), cozum: "belirsiz", tekrar: undefined });
+    ok("rehber: cevapsız soru varken karar beklenir", dgs.k === "bekle" && dgs.bos.join() === "Ö6");
+    dgs = DG.degerlendirmeSonucu("oneri", { ...tumOk("oneri"), uygulanabilir: "inceleme", uyguladi: "evet" });
+    ok("rehber: uygulanmış öneri → onay + kaizene dönüştür önerisi (havuzdan önce)", dgs.k === "onay" && dgs.sonra === "kaizen");
+    dgs = DG.degerlendirmeSonucu("kaizen", { ...tumOk("kaizen"), fayda: ["hicbiri"], risk: "var" });
+    ok("rehber: kaizende yeni risk → Düzeltme iste (13 soru)", dgs.k === "duzelt" && DG.DEGERLENDIRME.kaizen.sorular.length === 13);
+    ok("rehber: her soruda 'bak', her seçenekte tanım var", ["oneri", "kaizen"].every((t) => DG.DEGERLENDIRME[t].sorular.every((q) =>
+      q.bak && q.kb && q.s.every((o) => q.coklu ? o.v !== "hicbiri" || o.a : o.a))));
+    const kkNo = (n) => `ÖNFR9907-0${n}`;
+    for (let n = 1; n <= 4; n++) {
+      await db.query("INSERT INTO oneriler(`no`, tarih, sahibi, konu, detay, cozum, durum, kayit_zamani) VALUES(?,?,?,?,?,?,?,?)",
+        [kkNo(n), bugun, "Karar Test", `Karar kutusu ${n}`, "Hatta kablo dağınık", "Kablo kanalı", "Değerlendiriliyor", "01.12.2026 10:00"]);
+    }
+    html = await getText(`/detay?tip=oneri&no=${encodeURIComponent(kkNo(1))}`);
+    ok("detayda Karar kutusu + rehber (değerlendirme yetkisiyle)", html.includes('id="karar"') && html.includes('id="dgf"')
+      && html.includes('name="karar_sec" value="onay"') && html.includes('name="sonra" value="havuz"') && html.includes("/static/karar.js")
+      && !html.includes("degerlendir-grid"));
+    // Havuz: alanlar eksikse onaylanmaz; tamsa onay + beklemede tek adımda
+    await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(1), durum: "Onaylandı", sonra: "havuz",
+      bekleme_kategori: "Bütçe / yatırım gerekiyor", bekleme_nedeni: "", bekleme_gozden: ileriTermin });
+    [[rd]] = await db.query("SELECT durum, uygulama_durumu FROM oneriler WHERE `no` = ?", [kkNo(1)]);
+    ok("karar kutusu: havuz bilgisi eksikse onaylanmaz", rd.durum === "Değerlendiriliyor" && !rd.uygulama_durumu);
+    await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(1), durum: "Onaylandı", sonra: "havuz", gorev_denetmen: dz.id,
+      bekleme_kategori: "Bütçe / yatırım gerekiyor", bekleme_nedeni: "Teklif bekleniyor", bekleme_gozden: ileriTermin });
+    [[rd]] = await db.query("SELECT durum, uygulama_durumu, bekleme_kategori, bekleme_gozden, gorev_atanan_id, onay_zamani FROM oneriler WHERE `no` = ?", [kkNo(1)]);
+    ok("karar kutusu: onay + Öneri Havuzu'na alma tek adımda (görev alanı yok sayıldı)", rd.durum === "Onaylandı"
+      && rd.uygulama_durumu === "beklemede" && rd.bekleme_kategori === "Bütçe / yatırım gerekiyor" && rd.bekleme_gozden === ileriTermin
+      && !rd.gorev_atanan_id && !!rd.onay_zamani);
+    // Kaizene dönüştür: onaydan sonra kaizen formu (öneriden dolu) açılır
+    let rk2 = await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(2), durum: "Onaylandı", sonra: "kaizen" });
+    [[rd]] = await db.query("SELECT durum FROM oneriler WHERE `no` = ?", [kkNo(2)]);
+    ok("karar kutusu: onay + kaizene dönüştür → kaizen formu açılır", rd.durum === "Onaylandı"
+      && konum(rk2) === "/kaizen/yeni?oneri=" + encodeURIComponent(kkNo(2)));
+    html = await getText(konum(rk2));
+    ok("kaizen formu öneriden dolu açıldı", html.includes("Karar kutusu 2") && html.includes(kkNo(2)));
+    // Görev: sonra=gorev iken denetmen zorunlu; "yalnız onayla" görev alanlarını yok sayar
+    await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(3), durum: "Onaylandı", sonra: "gorev",
+      gorev_termin: ileriTermin, gorev_notu: "Uygula" });
+    [[rd]] = await db.query("SELECT durum FROM oneriler WHERE `no` = ?", [kkNo(3)]);
+    ok("karar kutusu: görev seçilip denetmen seçilmezse onaylanmaz", rd.durum === "Değerlendiriliyor");
+    await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(3), durum: "Onaylandı", sonra: "gorev", gorev_denetmen: dz.id,
+      gorev_termin: ileriTermin, gorev_notu: "Uygula" });
+    await post("/durum", { csrf_token: csrf, tip: "oneri", no: kkNo(4), durum: "Onaylandı", sonra: "yok", gorev_denetmen: dz.id,
+      gorev_termin: ileriTermin, gorev_notu: "Uygula" });
+    const [[g3]] = await db.query("SELECT durum, gorev_atanan_id FROM oneriler WHERE `no` = ?", [kkNo(3)]);
+    const [[g4]] = await db.query("SELECT durum, gorev_atanan_id, uygulama_durumu FROM oneriler WHERE `no` = ?", [kkNo(4)]);
+    ok("karar kutusu: onay + görev ata / yalnız onayla", g3.durum === "Onaylandı" && g3.gorev_atanan_id === dz.id
+      && g4.durum === "Onaylandı" && !g4.gorev_atanan_id && !g4.uygulama_durumu);
+    html = await getText(`/detay?tip=oneri&no=${encodeURIComponent(kkNo(4))}`);
+    ok("onaylanmış kayıtta karar kutusu yok, görev / havuz kartları var", !html.includes('id="karar"') && !html.includes('id="dgf"')
+      && html.includes("Uygulama Görevi Ata") && html.includes("Beklemeye Al"));
+    // Kaizen: "onaylayınca puanlama sayfasını aç"
+    await db.query("INSERT INTO kaizenler(`no`, baslangic, konu, bolum, lider, uyeler, sorumlular, onceki, sonraki, durum, kayit_zamani) " +
+      "VALUES(?,?,?,?,?,?,?,?,?,?,?)", ["ÖSKFR9907-01", bugun, "Puanlamaya geçiş", "Montaj", "Kaizen Lider", "[]", "Kaizen Lider",
+      "Önce", "Sonra", "Değerlendiriliyor", "01.12.2026 10:00"]);
+    html = await getText(`/detay?tip=kaizen&no=${encodeURIComponent("ÖSKFR9907-01")}`);
+    ok("kaizen karar kutusunda puanlamaya geç kutusu", html.includes('name="sonra" value="puanla" checked') && !html.includes('name="sonra" value="havuz"'));
+    rk2 = await post("/durum", { csrf_token: csrf, tip: "kaizen", no: "ÖSKFR9907-01", durum: "Onaylandı", sonra: "puanla", geri: "/liste?tur=kaizen" });
+    ok("kaizen onayından sonra puanlama sayfası açılır", konum(rk2) === "/degerlendir/puan?tip=kaizen&no=" + encodeURIComponent("ÖSKFR9907-01")
+      + "&geri=" + encodeURIComponent("/liste?tur=kaizen"));
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

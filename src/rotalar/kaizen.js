@@ -112,7 +112,7 @@ module.exports = function register(app) {
     }
     await formRender(res, {
       konu: oneri.konu, onceki: oneri.detay, sonraki: oneri.cozum, bolum: oneri.bolum || "",
-      lider: oneri.gorev_atanan_ad || "", kaynak_oneri_no: oneri.no,
+      lider: oneri.gorev_atanan_ad || oneri.sahibi || "", kaynak_oneri_no: oneri.no, // görev yoksa uygulayan öneri sahibidir
     }, false);
   }));
 

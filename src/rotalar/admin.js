@@ -405,6 +405,7 @@ module.exports = function register(app) {
     }
     const alanlar = { durum };
     let ek = "";
+    let yonlen = don; // onaydan sonra kaizen formu ya da puanlama sayfası açılabilir
     if (durum === "Reddedildi") {
       const neden = alan(req, "red_nedeni");
       if (!neden) return hata("Reddetmek için red nedenini yazın.");
@@ -422,22 +423,43 @@ module.exports = function register(app) {
     } else if (durum === "Onaylandı") {
       // İlk onay zamanı: kayda o günün puan kuralı uygulanır (src/puanKurallari.js)
       if (!mevcut.onay_zamani) alanlar.onay_zamani = S.zamanTr();
-      // Öneride isteğe bağlı: onayla birlikte uygulama görevi ata (atanırsa termin + açıklama zorunlu)
-      if (tip === "oneri" && req.body.gorev_denetmen) {
-        if (mevcut.uygulama_durumu || mevcut.kaizen_no) {
-          return hata("Öneri havuzda, kapatılmış ya da kaizene dönüştürülmüş; görev buradan atanamaz.");
-        }
-        const g = await C.denetmenById(req.body.gorev_denetmen);
-        if (!g) return hata("Görevi yapacak denetmen bulunamadı. Kayıt onaylanmadı.");
+      // Karar kutusundaki "Onaydan sonra ne olacak?" (sonra): gorev | kaizen | havuz | yok. Alanlar ONAYDAN ÖNCE
+      // denetlenir; eksikse kayıt onaylanmaz. Eski form (sonra yok, gorev_denetmen dolu) görev ataması sayılır.
+      let sonra = String(req.body.sonra || "");
+      if (tip === "oneri" && !sonra && req.body.gorev_denetmen) sonra = "gorev";
+      if (tip === "oneri" && ["gorev", "kaizen", "havuz"].includes(sonra) && (mevcut.uygulama_durumu || mevcut.kaizen_no)) {
+        return hata("Öneri havuzda, kapatılmış ya da kaizene dönüştürülmüş; bu adım buradan seçilemez.");
+      }
+      if (tip === "oneri" && sonra === "gorev") {
+        const g = await C.denetmenById(req.body.gorev_denetmen || "");
+        if (!g) return hata("Görevi yapacak denetmeni seçin. Kayıt onaylanmadı.");
         const gorev = gorevAlanlari(req, g);
         if (gorev.hata) return hata(`${gorev.hata} Kayıt onaylanmadı.`);
         Object.assign(alanlar, gorev.alanlar);
         ek += ` · görev ${g.ad} kişisine atandı (termin ${C.trdate(gorev.alanlar.gorev_termin)})`;
+      } else if (tip === "oneri" && sonra === "havuz") {
+        const kategori = alan(req, "bekleme_kategori");
+        const neden = alan(req, "bekleme_nedeni");
+        const gozden = alan(req, "bekleme_gozden");
+        if (!S.BEKLEME_KATEGORILERI.includes(kategori)) return hata("Havuza almak için neden beklediğini seçin. Kayıt onaylanmadı.");
+        if (!neden) return hata("Havuza almak için ne beklendiğini yazın. Kayıt onaylanmadı.");
+        if (!gozden) return hata("Havuza almak için tekrar bakılacak tarihi seçin. Kayıt onaylanmadı.");
+        const tHata = ileriTarihHatasi(gozden, "", "Gözden geçirme tarihi");
+        if (tHata) return hata(`${tHata} Kayıt onaylanmadı.`);
+        Object.assign(alanlar, { uygulama_durumu: "beklemede", bekleme_kategori: kategori, bekleme_nedeni: neden,
+          bekleme_gozden: gozden, uygulama_isleyen: yapanAd(req), uygulama_zamani: S.zamanTr() });
+        ek += ` · Öneri Havuzu'na alındı: ${kategori} · gözden geçirme ${C.trdate(gozden)}`;
+      } else if (tip === "oneri" && sonra === "kaizen") {
+        yonlen = "/kaizen/yeni?oneri=" + encodeURIComponent(no);
+        ek += " · kaizen formu açıldı";
+      } else if (tip === "kaizen" && sonra === "puanla" && (req.yetkiler || []).includes("puanla")) {
+        yonlen = "/degerlendir/puan?tip=kaizen&no=" + encodeURIComponent(no)
+          + "&geri=" + encodeURIComponent(guvenliYol(req.body.geri, "/liste"));
       }
     }
     await C.updateRecord(tip, no, alanlar);
     flash(req, "success", `${no} → ${durum}${ek}`);
-    res.redirect(don);
+    res.redirect(yonlen);
   }));
 
   // Onaylanan öneriye uygulama/kaizene dönüştürme görevi ata, değiştir veya kaldır

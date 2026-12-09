@@ -1,5 +1,25 @@
 # Sürüm Notları
 
+## 9 Aralık 2026 — Değerlendirme rehberi ve Karar kutusu
+
+- **Karar kutusu:** öneri / kaizen detayında Onayla · Düzeltme iste · Reddet kartlarının yerine kaydın hemen altında tek kutu.
+  Karar seçilince altında yalnız o karara ait alanlar açılır. Reddedilmiş kayıtta Reddet yerine "Geri al" çıkar.
+  - **Öneride Onayla:** "Onaydan sonra ne olacak?" seçimi zorunlu — *Uygulanacak, görev ata* (kişi + termin + ne yapılacak),
+    *Zaten uygulandı, kaizene dönüştür* (onaydan sonra kaizen formu öneriden dolu açılır; lider olarak öneri sahibi gelir),
+    *Şimdi uygulanamıyor, Öneri Havuzu'na al* (neden türü + açıklama + tekrar bakılacak tarih), *Yalnız onayla*.
+    Bilgi eksikse kayıt onaylanmaz; hiçbir adım yarım kalmaz.
+  - **Kaizende Onayla:** "Onaylayınca puanlama sayfasını aç" (Puanlama yetkisi olana, varsayılan işaretli).
+  - **Düzeltme iste:** denetmen + ne düzeltileceği; **Reddet:** red nedeni (eskisi gibi zorunlu).
+- **Değerlendirme rehberi (sağ panel):** öneride 9, kaizende 13 soru. Her soruda kayıtta nereye bakılacağı ("Bak: …"), her
+  seçenekte ölçülebilir tanım var; kısa düğmelerle cevaplanır, gösterge Reddet / Düzeltme iste / Onayla önerisini verir.
+  Bağlayıcı değildir ve cevaplar kaydedilmez: "Karar kutusuna aktar" önerilen kararı seçer, red nedenini / düzeltme notunu
+  yazar; uygulanmış öneride "kaizene dönüştür", inceleme / bütçe gerekende "havuza al" önceden işaretlenir.
+  Yeni sorular: öneride *konu kapsamda mı* (kişisel / sosyal talep) ve *zaten planlı mı*; kaizende *yeni İSG / kalite riski*.
+- Rehber ve kutu yalnız Değerlendirme yetkisi olanlara, kayıt onaylanmamışken görünür. Onaylanmış kayıtta görev ve havuz
+  kartları eskisi gibi durur. Telefonda sıra: kayıt → rehber → karar.
+- **Veritabanı değişmedi** (42 kolon). Eski sürüme dönüş etkilenmez.
+- e2e testi: **346/346**.
+
 ## 8 Aralık 2026 — Kaizende mentor; misafir denetmen artık "Mentor"
 
 - **Kaizen formunda Mentor:** kaizene destek veren müdür, Yönetim › Mentorlar listesinden açılır listeyle seçilir (isteğe bağlı).

@@ -72,10 +72,18 @@
             (bölüm filtresinde "Bölüm belirtilmemiş" bölümü boş eski kayıtları gösterir). Reddedilenler listede görünmez.</li>
         <li>Değerlendirme <strong>kaydın detay sayfasında</strong> yapılır (listede hızlı <strong>✓ Onay</strong> da vardır):
             <ul>
-                <li><strong>✓ Onayla</strong> — öneride isteğe bağlı olarak uygulayıp kaizene dönüştürecek <strong>denetmen</strong> atanır;
-                    atanırsa <strong>termin ve açıklama zorunludur</strong> (termin bugünden önce olamaz).</li>
-                <li><strong>✕ Reddet</strong> — <strong>red nedeni zorunlu</strong>. Onaylanmış kayıt reddedilemez.</li>
-                <li><strong><%- ik('pencil') %> Düzeltme İste</strong> — düzeltmeyi yapacak <strong>denetmen seçilir</strong> ve ne düzeltileceği
+                <li><strong><%- ik('clipboard-list') %> Değerlendirme rehberi</strong> (sağda): öneride 9, kaizende 13 soru. Her sorunun altında
+                    kayıtta <strong>nereye bakılacağı</strong>, seçeneklerin üzerinde ölçülebilir tanımı yazar. Cevap verdikçe gösterge
+                    Reddet / Düzeltme iste / Onayla önerir. Rehber <strong>yalnız yol gösterir</strong>, cevaplar kaydedilmez;
+                    "Karar kutusuna aktar" önerilen kararı seçip red nedenini ya da düzeltme notunu yazar.</li>
+                <li><strong><%- ik('scale') %> Karar kutusu</strong> (kaydın altında): karar seçilince yalnız o karara ait alanlar açılır.</li>
+                <li><strong>✓ Onayla</strong> — öneride <strong>"Onaydan sonra ne olacak?"</strong> seçilir: <em>görev ata</em> (kişi, termin ve
+                    ne yapılacağı zorunlu; termin bugünden önce olamaz) · <em>kaizene dönüştür</em> (zaten uygulanmışsa; onaydan sonra
+                    kaizen formu öneriden dolu açılır) · <em>Öneri Havuzu'na al</em> (neden, açıklama, tekrar bakılacak tarih) ·
+                    <em>yalnız onayla</em>. Kaizende "onaylayınca puanlama sayfasını aç" işaretlenebilir. Bilgi eksikse kayıt onaylanmaz.</li>
+                <li><strong>✕ Reddet</strong> — <strong>red nedeni zorunlu</strong>. Onaylanmış kayıt reddedilemez; reddedilmiş kayıt
+                    "Geri al" ile yeniden değerlendirmeye alınır.</li>
+                <li><strong><%- ik('pencil') %> Düzeltme iste</strong> — düzeltmeyi yapacak <strong>denetmen seçilir</strong> ve ne düzeltileceği
                     yazılır. Yalnızca o denetmen düzenleyebilir; kaydedince kayıt yeniden "Değerlendiriliyor" olur.</li>
             </ul></li>
         <li><strong>★ Puanla</strong> (onaylı kayıtta): Temel 10 · Etki 40 · Maliyet 20 · Yaygınlaştırma 15 · Efor 15.
