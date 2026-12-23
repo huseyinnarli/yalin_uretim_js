@@ -32,7 +32,7 @@ Bağımlılık yönü tek taraflıdır, döngü yoktur:
 
 ```
 sabitler.js   → yollar, sabit değerler, TR saat yardımcıları        (saf, bağımlılıksız)
-isim.js       → ad/soyad düzeltme, isim karşılaştırma anahtarı      (saf)
+isim.js       → ad/soyad düzeltme, isim karşılaştırma anahtarı, ad/soyad anlamlılık denetimi (saf)
 yetkiler.js   → ek yönetici yetki alanları + eski anahtar açılımı   (saf)
 kontrol.js    → 5S periyodik kontrol formu tanımı + takvim           (saf)
 puanlama.js   → öneri/kaizen rubriği + 5S kriter tanımları          (saf, IO/Express yok)
@@ -266,6 +266,12 @@ aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü
   (`filtrele`); ayrı sayfa `GET /havuz` (`kayitlar.havuzKayitlari()`: beklemede gözden geçirme tarihine göre, uygulanamadı
   son kapatılana göre); eski `?durum=havuz|uygulanamadi` adresleri oraya yönlenir. Panel özeti `kayitlar.havuzOzeti(bugun)`,
   takip listesi `gorevler.acikAtamalar().gozden` (tarihi gelenler).
+- **Ad / soyad denetimi** (`isim.isimHatasi(deger)` → `"" | "kisa" | "karakter" | "anlamsiz"`, `isim.kisiHatasi({ad, soyad}, kim)`
+  → okunur cümle): en az 2 harf; `\p{L}` + boşluk / kesme / tire, nokta yalnız kısaltma sonunda; her kelimede sesli harf
+  (y dahil), aynı harf ×3 yok, 1–3 harflik parça ×3 yok, 5+ sessiz harf yok, klavye 4'lüsü (ileri/geri) yok, yer tutucu sözcük
+  yok. Öneri: `oneri.js:formToDict` → `sahibiHata` (düzenlemede isim değişmediyse atlanır, `isimEsit`). Kaizen:
+  `kaizen.js:ekipOku` → `isimHatalari`, `ekipHatasi(ekip, req, mevcut)` (düzenlemede kayıtta zaten olan isimler atlanır).
+  Formlarda `minlength="2"`. Eski tek kutulu `sahibi` alanı da aynı denetimden geçer.
 - Liste: `filtrele` reddedilenleri çıkarır; durum `puan` = `kayitlar.puanBekliyor(r, kuralBul)` (Onaylandı + puan boş; o kaydın kuralında
   öneri modu `sabit` ise hariç — 7. parametre `C.kuralCozucu()`); Panel'deki "Puan bekleyen" kutusu aynı filtreyle sayar
   (`genel.js:puanBekleyenSayisi`, yalnız `puanla` yetkisi). Tür / durum / dönem / arama / **bölüm** (`?bolum=` — `L.anahtar` ile harf
@@ -451,5 +457,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 355 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 363 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

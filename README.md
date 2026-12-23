@@ -41,7 +41,7 @@ Anasayfada 3 kutu: **🏆 Puan Listesi · 💡🔧 Öneri & Kaizen · 🧹 5S**.
 
 ### Öneri Formu (No: `ÖNFR2607-01`) — herkese açık
 Numara otomatik atanır: `ÖNFR` + yıl + ay + o ayki sıra (her ay sıfırlanır).
-Alanlar: öneri sahibi (**ad** ve **soyad** ayrı kutularda), **görevi** ve **bölüm** (açılır listeden), tarih, konu, detay açıklama, çözüm önerisi,
+Alanlar: öneri sahibi (**ad** ve **soyad** ayrı kutularda; her biri en az 2 harf, rakam/işaret ve gelişigüzel yazı kabul edilmez), **görevi** ve **bölüm** (açılır listeden), tarih, konu, detay açıklama, çözüm önerisi,
 4 katkı sorusu (Kalite / Verimlilik / İSG / Maliyet), ek açıklama. Eksik bilgide form girilenler korunarak tekrar gösterilir.
 
 ### Kaizen Formu (No: `ÖSKFR2607-01`) — herkese açık

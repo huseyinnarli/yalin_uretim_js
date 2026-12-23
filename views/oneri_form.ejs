@@ -15,11 +15,11 @@
         <% const sahip = adBol(kayit.sahibi || ''); %>
         <div class="field">
             <label>Öneri Sahibi — Ad *</label>
-            <input type="text" name="sahibi_ad" required value="<%= sahip.ad %>" placeholder="Örn. Ahmet">
+            <input type="text" name="sahibi_ad" required minlength="2" maxlength="60" autocomplete="given-name" value="<%= sahip.ad %>" placeholder="Örn. Ahmet">
         </div>
         <div class="field">
             <label>Soyad *</label>
-            <input type="text" name="sahibi_soyad" required value="<%= sahip.soyad %>" placeholder="Örn. Yılmaz">
+            <input type="text" name="sahibi_soyad" required minlength="2" maxlength="60" autocomplete="family-name" value="<%= sahip.soyad %>" placeholder="Örn. Yılmaz">
         </div>
         <%- include('partials/liste_secimi', { alan_adi: 'gorevi', etiket: 'Görevi', secenekler: gorev_secenekleri,
               secili: kayit.gorevi, mevcut: mevcut.gorevi, zorunlu: true, bos_yazi: '— Görev seçin —',

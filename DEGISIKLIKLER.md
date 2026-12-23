@@ -7,7 +7,13 @@
 - **Panel'de "Puan bekleyen" kutusu** (yalnız Puanlama yetkisi olana): kaç kaizen / öneri puan beklediğini gösterir,
   tıklayınca filtrelenmiş listeye gider.
 - Düzeltme: listedeki "Red / Revize…" bağlantısı detayda Karar kutusuna kaydırır.
-- Veritabanı değişmedi.
+- **Ad / soyad denetimi** (öneri sahibi, kaizen lideri ve üyeleri): her kutu **en az 2 harf**; rakam ve işaret kullanılamaz
+  (kesme, tire ve kısaltma noktası serbest: O'Neil, Jean-Pierre); gelişigüzel yazılar durdurulur — sesli harf içermeyen
+  (sdfg), aynı harfin 3 kez tekrarı (aaa), hece tekrarı (lalala), 5+ sessiz harf yan yana, klavye dizisi (asdf, qwer, zxcv)
+  ve yer tutucu sözcükler (isim, yok, deneme…). Ay, Su, Ok, Er gibi gerçek kısa adlar kabul edilir. Hata mesajı hangi kutunun
+  neden reddedildiğini söyler, girilenler korunur. Düzenlemede yalnız değiştirilen isim denetlenir (eski kayıtlar engellenmez).
+  Kurallar `src/isim.js:isimHatasi` içinde tek yerde.
+- Veritabanı değişmedi. e2e testi: **363/363**.
 
 ## 9 Aralık 2026 — Değerlendirme rehberi ve Karar kutusu
 

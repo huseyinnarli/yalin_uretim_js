@@ -103,7 +103,61 @@ function kullaniciAdiAnahtar(k) {
   return String(k || "").trim().replace(/[İI]/g, "i").toLowerCase().replace(/[çğıöşüâîû]/g, (h) => _TR_SADE[h] || h);
 }
 
+// --- Formdaki ad / soyad kutusu: anlamlılık denetimi (öneri ve kaizen formları) ---
+// Amaç "a", "asdf", "xxx", "123" gibi gelişigüzel girişleri durdurmak; gerçek Türkçe ve yabancı adları (Ay, Su, Ok, Er,
+// O'Neil, Jean-Pierre, Schmidt) engellememek. Sonuç: "" (geçerli ya da boş) | "kisa" | "karakter" | "anlamsiz".
+// Kurallar (her kelimede): en az 2 harf (kutu toplamı) · yalnız harf, boşluk, kesme, tire, nokta · en az bir sesli harf
+// (y yabancı adlar için sesli sayılır) · aynı harf 3 kez üst üste yok · 1–3 harflik parça 3 kez tekrar yok (lalala) ·
+// 5+ sessiz harf üst üste yok · klavye dizisi yok (asdf, qwer, zxcv; ters de) · yer tutucu sözcük yok (isim, yok, deneme…).
+const ISIM_KARAKTER_RE = /^\p{L}[\p{L} '’.\-]*$/u;
+const SESLILER = "aeıioöuüâîûéèêëáàäåíìïóòôúùyœæ";
+const SESSIZ_DIZI_RE = new RegExp(`[^${SESLILER}]{5,}`);
+const SESLI_RE = new RegExp(`[${SESLILER}]`);
+const KLAVYE_DIZILERI = (() => {
+  const set = new Set();
+  for (const sira of ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"]) {
+    for (let i = 0; i + 4 <= sira.length; i++) {
+      const d = sira.slice(i, i + 4);
+      set.add(d);
+      set.add([...d].reverse().join(""));
+    }
+  }
+  return [...set];
+})();
+const YER_TUTUCU = new Set(["deneme", "asd", "asdf", "qwe", "xxx", "abc", "abcd", "xyz", "isim", "ad", "adı", "soyad",
+  "soyadı", "anonim", "yok", "bilinmiyor", "isimsiz", "null", "undefined"]);
+
+function isimHatasi(deger) {
+  const s = String(deger || "").replace(/\s+/g, " ").trim();
+  if (!s) return "";
+  if (!ISIM_KARAKTER_RE.test(s) || /\.(?=\p{L})/u.test(s)) return "karakter"; // nokta yalnız kısaltma sonunda (M.)
+  if (s.replace(/[^\p{L}]/gu, "").length < 2) return "kisa";
+  for (const parca of s.toLocaleLowerCase("tr").split(/[ \-]+/)) {
+    const k = parca.replace(/[^\p{L}]/gu, "");
+    if (!k) continue;
+    if (YER_TUTUCU.has(k)) return "anlamsiz";
+    if (k.length >= 2 && !SESLI_RE.test(k)) return "anlamsiz";
+    if (/(.)\1\1/u.test(k) || /(.{1,3})\1\1/u.test(k)) return "anlamsiz";
+    if (SESSIZ_DIZI_RE.test(k)) return "anlamsiz";
+    if (KLAVYE_DIZILERI.some((d) => k.includes(d))) return "anlamsiz";
+  }
+  return "";
+}
+
+// Kişinin ad ve soyadını denetler; ilk hatayı okunur cümle olarak döner ("" = sorun yok).
+// kim: "Öneri sahibinin", "Kaizen liderinin", "1. üyenin" gibi tamlayan.
+function kisiHatasi(kisi, kim) {
+  for (const [deger, ne] of [[kisi && kisi.ad, "adı"], [kisi && kisi.soyad, "soyadı"]]) {
+    const h = isimHatasi(deger);
+    if (h === "kisa") return `${kim} ${ne} en az 2 harf olmalı.`;
+    if (h === "karakter") return `${kim} ${ne} yalnız harflerden oluşmalı (rakam ve işaret kullanılamaz).`;
+    if (h === "anlamsiz") return `${kim} ${ne} gerçek bir isim gibi görünmüyor; lütfen doğru yazın.`;
+  }
+  return "";
+}
+
 module.exports = {
   adDuzelt, adSoyad, adBol, isimAnahtar, isimEsit, isimListesi, isimIcerir,
   turkceKarakterSayisi, uzaklik, kullaniciAdiYap, KULLANICI_ADI_RE, kullaniciAdiAnahtar, kullaniciAdiSec,
+  isimHatasi, kisiHatasi,
 };

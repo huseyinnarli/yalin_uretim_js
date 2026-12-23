@@ -263,7 +263,7 @@ async function main() {
     csrf = csrfFrom(await getText("/oneri/yeni"));
     await post("/oneri/yeni", { csrf_token: csrf, bolum: "Montaj", tarih: bugun, sahibi_ad: "Puan", sahibi_soyad: "Test",
       gorevi: "Operatör", konu: "Test konusu", detay: "Detay açıklama", cozum: "Çözüm" });
-    await post("/oneri/yeni", { csrf_token: csrf, bolum: "Montaj", tarih: bugun, sahibi: "Puan Test 2",
+    await post("/oneri/yeni", { csrf_token: csrf, bolum: "Montaj", tarih: bugun, sahibi: "Puan Testiki",
       gorevi: "Operatör", konu: "İkinci konu", detay: "Detay", cozum: "" });
     html = await getText("/liste");
     const nolar = [...new Set([...html.matchAll(/ÖNFR\d{4}-\d{2}/g)].map((m) => m[0]))].sort();
@@ -1491,6 +1491,39 @@ async function main() {
     html = await getText("/panel");
     ok("panel: denetmene puan bekleyen kutusu gösterilmez", !html.includes("Puan bekleyen"));
     csrf = await girisYap("admin123");
+
+    // --- Ad / soyad anlamlılığı (öneri + kaizen formu): en az 2 harf, harf dışı karakter yok, gelişigüzel yazı yok ---
+    const IS = require("../src/isim");
+    const gercekAdlar = ["Ay", "Su", "Ok", "Er", "Öz", "Ece", "Şükrü", "Abdülkadir", "Fatma Nur", "Gençtürk", "Kırkpınar", "Karslıoğlu",
+      "O'Neil", "Jean-Pierre", "Schmidt", "Schwarz", "Lynn", "Tset", "aHMET", "YILMAZ"];
+    ok("isim denetimi gerçek adları reddetmez", gercekAdlar.every((a) => !IS.isimHatasi(a)));
+    ok("isim denetimi gelişigüzel yazıları durdurur", ["a", "x", "A.", "asdf", "qwerty", "xxx", "aaa", "sdfsdf", "lalala",
+      "hgjfk", "ahmetttt", "ali123", "mehmet!!", "a.b", "deneme", "yok", "zxcv"].every((a) => IS.isimHatasi(a)));
+    csrf = csrfFrom(await getText("/oneri/yeni"));
+    const isimDene = async (ad, soyad, konu) => {
+      const t = await (await post("/oneri/yeni", { csrf_token: csrf, bolum: "Montaj", tarih: bugun, sahibi_ad: ad, sahibi_soyad: soyad,
+        gorevi: "Operatör", konu, detay: "d" })).text();
+      const [satir] = await db.query("SELECT `no` FROM oneriler WHERE konu = ?", [konu]);
+      return { t, kayit: satir.length > 0 };
+    };
+    let id1 = await isimDene("a", "Yılmaz", "İsim kısa");
+    ok("öneri: tek harfli ad reddedilir (kayıt oluşmaz, mesaj)", !id1.kayit && id1.t.includes("Öneri sahibinin adı en az 2 harf olmalı")
+      && id1.t.includes('value="Yılmaz"'));
+    id1 = await isimDene("Asdf", "Qwerty", "İsim anlamsız");
+    ok("öneri: gelişigüzel ad reddedilir", !id1.kayit && id1.t.includes("gerçek bir isim gibi görünmüyor"));
+    id1 = await isimDene("Ay", "Ok", "İsim kısa ama gerçek");
+    ok("öneri: iki harfli gerçek ad / soyad kabul edilir", id1.kayit);
+    html = await getText("/oneri/yeni");
+    ok("öneri formu: ad / soyad kutusunda en az 2 harf", (html.match(/minlength="2"/g) || []).length >= 2);
+    const kzIsim = async (alanlar, konu) => (await postMultipart("/kaizen/yeni", { csrf_token: csrf, baslangic: bugun, bitis: bugun,
+      bolum: "Montaj", konu, onceki: "o", sonraki: "s", onceki_maliyet: "10", sonraki_maliyet: "5", lider_ad: "Kaizen", lider_soyad: "Lideri",
+      lider_gorevi: "Operatör", ...alanlar })).text();
+    let kt = await kzIsim({ uye1_ad: "x", uye1_soyad: "Yılmaz", uye1_gorevi: "Operatör" }, "Kaizen isim üye");
+    let [kzs] = await db.query("SELECT `no` FROM kaizenler WHERE konu = ?", ["Kaizen isim üye"]);
+    ok("kaizen: üyenin tek harfli adı reddedilir", !kzs.length && kt.includes("1. üyenin adı en az 2 harf olmalı"));
+    kt = await kzIsim({ lider_soyad: "Hjkl" }, "Kaizen isim lider");
+    [kzs] = await db.query("SELECT `no` FROM kaizenler WHERE konu = ?", ["Kaizen isim lider"]);
+    ok("kaizen: liderin anlamsız soyadı reddedilir", !kzs.length && kt.includes("Kaizen liderinin soyadı gerçek bir isim gibi görünmüyor"));
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

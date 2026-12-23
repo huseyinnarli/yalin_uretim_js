@@ -2,6 +2,7 @@
 // Yeni öneri formu herkese açıktır; düzenleme 'kayit' yetkisi veya düzeltmesi atanmış denetmen içindir.
 const S = require("../sabitler");
 const C = require("../cekirdek");
+const I = require("../isim");
 const X = require("../excel");
 const { calistir } = require("../db");
 const {
@@ -18,6 +19,8 @@ function formToDict(req) {
       isg: alan(req, "isg"), maliyet: alan(req, "maliyet"), ek: alan(req, "ek"),
     },
     sahibiEksik: sahibi.eksik,
+    // Eksik değilse adın / soyadın anlamlılığı (en az 2 harf, harf dışı karakter yok, gelişigüzel yazı yok)
+    sahibiHata: sahibi.eksik ? "" : I.kisiHatasi(sahibi, "Öneri sahibinin"),
   };
 }
 
@@ -51,13 +54,13 @@ module.exports = function register(app) {
       flash(req, "error", "Çok fazla gönderim algılandı — birkaç dakika sonra tekrar deneyin.");
       return res.redirect("/oneri/yeni");
     }
-    const { k, sahibiEksik } = formToDict(req);
+    const { k, sahibiEksik, sahibiHata } = formToDict(req);
     const secimHata = await secimleriDogrula(k);
-    if (sahibiEksik || !(k.konu && k.detay) || secimHata) {
+    if (sahibiEksik || sahibiHata || !(k.konu && k.detay) || secimHata) {
       // Form, girilen bilgiler kaybolmadan hata mesajıyla yeniden gösterilir
       res.locals.mesajlar.push(["error", sahibiEksik
         ? "Öneri sahibinin adını ve soyadını ayrı kutulara yazın."
-        : (secimHata || "Konu ve detay açıklama zorunludur.")]);
+        : (sahibiHata || secimHata || "Konu ve detay açıklama zorunludur.")]);
       return formRender(res, k, false);
     }
     // Numara atomik sayaçtan gelir — eşzamanlı gönderimde mükerrer numara oluşmaz
@@ -91,11 +94,13 @@ module.exports = function register(app) {
       flash(req, "error", "Bu kaydı düzenleme yetkiniz yok.");
       return res.redirect("/detay?tip=oneri&no=" + encodeURIComponent(no));
     }
-    const { k, sahibiEksik } = formToDict(req);
+    const { k, sahibiEksik, sahibiHata } = formToDict(req);
     const secimHata = await secimleriDogrula(k, rec);
-    if (sahibiEksik || !(k.konu && k.detay) || secimHata) {
+    // İsim denetimi yalnız isim değiştiyse: eski kayıtlardaki isimler düzenlemeyi engellemez
+    const isimHata = I.isimEsit(k.sahibi, rec.sahibi || "") ? "" : sahibiHata;
+    if (sahibiEksik || isimHata || !(k.konu && k.detay) || secimHata) {
       res.locals.mesajlar.push(["error", sahibiEksik || !(k.konu && k.detay)
-        ? "Öneri sahibinin adı-soyadı, konu ve detay açıklama zorunludur." : secimHata]);
+        ? "Öneri sahibinin adı-soyadı, konu ve detay açıklama zorunludur." : (isimHata || secimHata)]);
       return formRender(res, { ...rec, ...k }, true, guvenliYol(req.query.geri, ""), rec);
     }
     // Düzeltmesi atanan denetmen kaydedince kayıt yeniden değerlendirmeye döner

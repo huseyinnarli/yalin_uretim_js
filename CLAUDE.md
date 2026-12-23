@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 355 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 363 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
 npm run import   # eski Flask/JSON verisini aktarır: node scripts/import-json.js "<eski>/data"
@@ -108,7 +108,7 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
    günün sürümü uygulanır (`onay_zamani`). Ödülde düşülen puan `odul_arsiv.puan`, 5S puanı `odul_kayitlari.puan`'da
    saklıdır — ayar değişince geçmiş değişmez. Kullanıcı verisini `onsubmit="confirm('…<%= ad %>…')"` içine koyma;
    `data-onay="…"` + `confirm(this.dataset.onay)` kullan.
-8c. **İsimler:** kişi girişleri ad + soyad ayrı kutulardır (`web.js:kisiOku`). Kişi karşılaştırmalarında
+8c. **İsimler:** kişi girişleri ad + soyad ayrı kutulardır (`web.js:kisiOku`); yeni bir isim kutusu eklersen `I.kisiHatasi` ile denetle. Kişi karşılaştırmalarında
    ASLA `===` kullanma — `isim.js:isimEsit/isimIcerir` (anahtarla) kullan. Puan listesi `isimCozucu` +
    `isim_eslestirme` ile gruplar; kayıtlardaki isimler değiştirilmez.
 8c2. **Bölüm listesi ortaktır:** `bolumler` tablosu hem 5S bölümleri hem öneri/kaizen formlarının açılır listesi
@@ -284,6 +284,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     onaylanan öneri hariç), Panel'de "Puan bekleyen" kutusu (`puanla` yetkisi; `genel.js:puanBekleyenSayisi`); listedeki Red / Revize
     bağlantısı `#karar`. ⚠ e2e içinde `require("../src/cekirdek")` ile VERİTABANI fonksiyonu çağırma — modül test DB'sine değil
     varsayılan (geliştirme) veritabanına bağlanır; sayımı `db.query` ile test DB'sinden yap. DB değişmedi. e2e 355/355.
+44. **Ad / soyad denetimi** (23 Aralık): `isim.isimHatasi/kisiHatasi` (saf, tek yer): en az 2 harf, harf dışı karakter yok, gelişigüzel
+    yazı (sesli harfsiz, aaa, lalala, 5+ sessiz, klavye dizisi, yer tutucu) yok; gerçek kısa adlar (Ay, Su, Ok) geçer. Öneri sahibi +
+    kaizen lider/üyeler; düzenlemede yalnız değişen isim denetlenir. Formlarda `minlength="2"`. e2e'de form isimleri bu kurala
+    uymalı (rakamlı test adı kullanma). DB değişmedi. e2e 363/363.
 
 ## Açık konular
 

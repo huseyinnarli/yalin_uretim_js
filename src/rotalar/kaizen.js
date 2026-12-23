@@ -2,6 +2,7 @@
 const fs = require("fs");
 const S = require("../sabitler");
 const C = require("../cekirdek");
+const I = require("../isim");
 const X = require("../excel");
 const { calistir, transaction, js } = require("../db");
 const {
@@ -19,8 +20,12 @@ function ekipOku(req) {
   const sorumlular = lider.tam ? [lider.tam, ...uyeler].join(", ") : uyeler.join(", ");
   // Üye kutularından yalnızca biri (ad ya da soyad) doldurulduysa eksik sayılır
   const uyeEksik = u.some((x) => (x.ad || x.soyad) && x.eksik);
+  // Ad / soyad anlamlılığı (en az 2 harf, harf dışı karakter yok, gelişigüzel yazı yok); boş üye kutuları atlanır
+  const isimHatalari = [[lider, "Kaizen liderinin"], [u[0], "1. üyenin"], [u[1], "2. üyenin"]]
+    .filter(([x]) => x.tam && !x.eksik).map(([x, kim]) => ({ tam: x.tam, hata: I.kisiHatasi(x, kim) }))
+    .filter((x) => x.hata);
   return { lider: lider.tam, liderEksik: lider.eksik, liderGorevi: alan(req, "lider_gorevi"),
-    uyeler, uyeGorevleri: dolu.map((x) => x.gorev), sorumlular, uyeEksik };
+    uyeler, uyeGorevleri: dolu.map((x) => x.gorev), sorumlular, uyeEksik, isimHatalari };
 }
 
 // Ekip görevlerini görev tanımları listesine göre doğrular; ekip.liderGorevi/uyeGorevleri listedeki yazılışa çevrilir.
@@ -90,9 +95,13 @@ async function formRender(res, kayit, duzenle, geri = "", mevcut = {}) {
   });
 }
 
-function ekipHatasi(ekip, req) {
+// mevcut: düzenlemede kaydın veritabanındaki hâli — kayıtta zaten bulunan (değişmemiş) isimler isim denetimine takılmaz
+function ekipHatasi(ekip, req, mevcut = null) {
   if (ekip.liderEksik) return "Kaizen liderinin adını ve soyadını ayrı kutulara yazın.";
   if (ekip.uyeEksik) return "Üyeler için ad ve soyad birlikte yazılmalıdır.";
+  const eskiler = mevcut ? [mevcut.lider, ...(mevcut.uyeler || [])].filter(Boolean) : [];
+  const isimHata = ekip.isimHatalari.find((x) => !eskiler.some((e) => I.isimEsit(e, x.tam)));
+  if (isimHata) return isimHata.hata;
   if (!(alan(req, "konu") && alan(req, "onceki") && alan(req, "sonraki"))) {
     return "Kaizen konusu, önceki ve sonraki durum zorunludur.";
   }
@@ -199,7 +208,7 @@ module.exports = function register(app) {
     const mentor = req.body.mentor === undefined ? { mentor: eski.mentor || "", hata: null }
       : await C.mentorSecimi(alan(req, "mentor"), eski.mentor);
     const maliyet = maliyetOku(req);
-    const hata = ekipHatasi(ekip, req) || maliyet.hata || secim.hata || mentor.hata || await ekipGorevleriDogrula(ekip, eski);
+    const hata = ekipHatasi(ekip, req, eski) || maliyet.hata || secim.hata || mentor.hata || await ekipGorevleriDogrula(ekip, eski);
     if (hata) {
       res.locals.mesajlar.push(["error", hata]);
       return await formRender(res, { ...eski, ...formKaydi(req, ekip), no }, true, geri, eski);

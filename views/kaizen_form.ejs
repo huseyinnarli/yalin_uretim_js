@@ -52,12 +52,12 @@
         <div class="row ekip-satir">
             <div class="field">
                 <label><%= k.etiket %> — Ad <small>(<%= k.not %>)</small></label>
-                <input type="text" name="<%= k.onek %>_ad" value="<%= k.v.ad %>" <%= k.zorunlu ? 'required' : '' %>
+                <input type="text" name="<%= k.onek %>_ad" value="<%= k.v.ad %>" minlength="2" maxlength="60" <%= k.zorunlu ? 'required' : '' %>
                        placeholder="<%= k.zorunlu ? 'Örn. Ahmet' : 'Opsiyonel' %>">
             </div>
             <div class="field">
                 <label>Soyad<%= k.zorunlu ? ' *' : '' %></label>
-                <input type="text" name="<%= k.onek %>_soyad" value="<%= k.v.soyad %>" <%= k.zorunlu ? 'required' : '' %>
+                <input type="text" name="<%= k.onek %>_soyad" value="<%= k.v.soyad %>" minlength="2" maxlength="60" <%= k.zorunlu ? 'required' : '' %>
                        placeholder="<%= k.zorunlu ? 'Örn. Yılmaz' : 'Opsiyonel' %>">
             </div>
             <%# Görev listesi tanımlıysa her kişinin görevi seçilir (üyede, üye yazıldıysa zorunlu — sunucu denetler) %>

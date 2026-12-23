@@ -474,7 +474,7 @@ yöneticiler, denetmenler, ödül defteri ve form numaraları bulunuyordu.
 | **25 Kasım — kullanıcı adı girişi:** ön kontrol / yeni sürüm / geri dönüş / tekrar geçiş | `CHECKSUM` aynı, 41 kolon, verilecek adlar raporda (aynı ad çakışması `ali.yilmaz2`, "Admin" adlı hesap `admin2`); yeni sürüm aynı adları verdi, kullanıcı adı + eski şifreyle giriş, yalnız şifreyle giriş reddedildi; eski sürüm 6 hesaba yalnız şifreyle girdi; eski sürümde açılan hesap tekrar geçişte ad aldı |
 | **8 Aralık — kaizen mentoru:** ön kontrol / yeni sürüm / geri dönüş | `CHECKSUM` aynı, 42 kolon; yeni sürümde mentor listesi ve detay; eski sürüm mentorlu kaizenin detayını, listeyi, Excel'i açıyor |
 | **9 Aralık — değerlendirme rehberi + Karar kutusu** | Veritabanı değişmedi (42 kolon); geçiş denemesi gerekmedi |
-| Uçtan uca test paketi (`npm test`, ayrı test veritabanı) | **355/355** |
+| Uçtan uca test paketi (`npm test`, ayrı test veritabanı) | **363/363** |
 
 ---
 
