@@ -1472,6 +1472,26 @@ async function main() {
     ok("rehber yeniden açık: detayda rehber + Karar kutusu", (await rehberAyari()) === "acik"
       && html.includes('id="dgf"') && html.includes('id="karar"') && html.includes("detay-yan"));
 
+    // --- "Onaylandı · puan bekliyor" filtresi + Panel kutusu (puanlama yetkisi) + Red/Revize bağlantısı Karar kutusuna ---
+    for (const [no, durum, puan] of [["ÖSKFR9908-01", "Onaylandı", null], ["ÖSKFR9908-02", "Onaylandı", 70], ["ÖSKFR9908-03", "Değerlendiriliyor", null]]) {
+      await db.query("INSERT INTO kaizenler(`no`, baslangic, konu, bolum, lider, uyeler, sorumlular, onceki, sonraki, durum, puan, kayit_zamani) " +
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", [no, bugun, "Puan filtresi " + no, "Montaj", "Kaizen Lider", "[]", "Kaizen Lider", "Önce", "Sonra", durum, puan, "01.12.2026 10:00"]);
+    }
+    html = await getText("/liste?tip=kaizen&durum=puan&q=" + encodeURIComponent("ÖSKFR9908"));
+    ok("liste: 'puan bekliyor' yalnız onaylı ve puanı boş kaizeni gösterir", html.includes("ÖSKFR9908-01")
+      && !html.includes("ÖSKFR9908-02") && !html.includes("ÖSKFR9908-03") && html.includes('value="puan" selected'));
+    html = await getText("/liste?durum=bekle&q=" + encodeURIComponent("ÖSKFR9908"));
+    ok("liste: Red / Revize bağlantısı Karar kutusuna gider", html.includes("#karar\"") && !html.includes("#degerlendir\""));
+    // Sayım test veritabanından (uygulama modülü bu süreçte açılırsa varsayılan veritabanına bağlanır — kullanma)
+    const [[pbk]] = await db.query("SELECT COUNT(*) AS n FROM kaizenler WHERE durum = 'Onaylandı' AND puan IS NULL");
+    html = await getText("/panel");
+    ok("panel: puan bekleyen kutusu (ana yönetici) filtreyle aynı sayı", html.includes("Puan bekleyen")
+      && html.includes("/liste?tip=kaizen&amp;durum=puan") && html.includes(`Kaizen <strong>${pbk.n}</strong>`));
+    csrf = await girisYap("deniz123");
+    html = await getText("/panel");
+    ok("panel: denetmene puan bekleyen kutusu gösterilmez", !html.includes("Puan bekleyen"));
+    csrf = await girisYap("admin123");
+
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {
       const gorulen = new Set(), kuyruk = ["/"], sorun = [];

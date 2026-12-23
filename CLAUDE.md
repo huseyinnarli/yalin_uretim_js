@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 351 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 355 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
 npm run import   # eski Flask/JSON verisini aktarır: node scripts/import-json.js "<eski>/data"
@@ -280,6 +280,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     `POST /yonetici/rehber` (ana yönetici, `rotalar/ayarlar.js`), Yönetim'de `#degerlendirme` sekmesi (durum + soruların salt-okunur
     listesi). Kapalıyken detayda `.detay-yan` ızgarası yok, Karar kutusu tam genişlik (`rehberGoster = dgGoster && rehber_acik`).
     Kullanıcı soruları admin olarak düzenlemeyi düşündü, karar vermedi — şimdilik sorular kodda sabit (5S formu gibi). e2e 351/351.
+43. **Puan bekleyen** (23 Aralık): liste durumu `puan` (`kayitlar.puanBekliyor`; `filtrele` 7. parametre `kuralBul` — sabit kuralla
+    onaylanan öneri hariç), Panel'de "Puan bekleyen" kutusu (`puanla` yetkisi; `genel.js:puanBekleyenSayisi`); listedeki Red / Revize
+    bağlantısı `#karar`. ⚠ e2e içinde `require("../src/cekirdek")` ile VERİTABANI fonksiyonu çağırma — modül test DB'sine değil
+    varsayılan (geliştirme) veritabanına bağlanır; sayımı `db.query` ile test DB'sinden yap. DB değişmedi. e2e 355/355.
 
 ## Açık konular
 

@@ -26,6 +26,13 @@ module.exports = function register(app) {
     res.render("kullanim", { title: "Kullanım Kılavuzu", esik: odul.esik, odul, kural_metni: PK.kuralMetni(await C.guncelKural()) });
   }));
 
+  // Panel'deki "puan bekleyen" kutusu (yalnız puanlama yetkisi olana): listedeki "puan" filtresiyle aynı kural
+  async function puanBekleyenSayisi(req) {
+    if (!(req.yetkiler || []).includes("puanla")) return null;
+    const liste = C.filtrele(await C.combinedRecords(), "hepsi", "", "", "puan", "", await C.kuralCozucu());
+    return { kaizen: liste.filter((r) => r.tip === "kaizen").length, oneri: liste.filter((r) => r.tip === "oneri").length };
+  }
+
   // ----- Panel: istatistikler + 5S trendi (girişli herkes: denetmen ve tüm yöneticiler) -----
   app.get("/panel", girisRequired, sar(async (req, res) => {
     const [trendBasliklar, trendSatirlar] = await C.besSTrendTablo();
@@ -33,6 +40,7 @@ module.exports = function register(app) {
       title: "Panel",
       ist: await C.dashboardIstatistik(),
       havuz: await C.havuzOzeti(S.bugunIso()),
+      puan_bekleyen: await puanBekleyenSayisi(req),
       trend_basliklar: trendBasliklar, trend_satirlar: trendSatirlar,
     });
   }));
@@ -48,7 +56,8 @@ module.exports = function register(app) {
     if (durum === "havuz") return res.redirect("/havuz#beklemede");
     if (durum === "uygulanamadi") return res.redirect("/havuz#uygulanamadi");
     const bolum = typeof req.query.bolum === "string" ? req.query.bolum : "";
-    const liste = C.filtrele(records, tip, ay, q, durum, bolum);
+    const kuralBul = await C.kuralCozucu();
+    const liste = C.filtrele(records, tip, ay, q, durum, bolum, kuralBul);
     const sf = C.sayfala(liste, req.query.s);
     const filtre = { tip, ay, q, durum, bolum };
     const bolumSec = C.listeBolumleri(records, await C.bolumAdlari());
@@ -65,7 +74,7 @@ module.exports = function register(app) {
       toplam: records.filter((r) => r.durum !== "Reddedildi" && !r.uygulama_durumu).length,
       havuz: await C.havuzOzeti(S.bugunIso()),
       tam_yol: req.originalUrl,
-      kural_bul: await C.kuralCozucu(),
+      kural_bul: kuralBul,
     });
   }));
 

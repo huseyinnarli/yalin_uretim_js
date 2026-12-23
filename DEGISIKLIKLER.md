@@ -1,5 +1,14 @@
 # Sürüm Notları
 
+## 23 Aralık 2026 — Puan bekleyen kayıtlar
+
+- Öneri & Kaizen listesinde **Durum › "Onaylandı · puan bekliyor"**: onaylanmış ama puanı girilmemiş kayıtlar. Sabit puan
+  kuralıyla onaylanan öneriler (tablo puanı almaz) bu listeye girmez.
+- **Panel'de "Puan bekleyen" kutusu** (yalnız Puanlama yetkisi olana): kaç kaizen / öneri puan beklediğini gösterir,
+  tıklayınca filtrelenmiş listeye gider.
+- Düzeltme: listedeki "Red / Revize…" bağlantısı detayda Karar kutusuna kaydırır.
+- Veritabanı değişmedi.
+
 ## 9 Aralık 2026 — Değerlendirme rehberi ve Karar kutusu
 
 - **Karar kutusu:** öneri / kaizen detayında Onayla · Düzeltme iste · Reddet kartlarının yerine kaydın hemen altında tek kutu.

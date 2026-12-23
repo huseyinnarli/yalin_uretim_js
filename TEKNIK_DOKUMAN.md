@@ -266,7 +266,9 @@ aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü
   (`filtrele`); ayrı sayfa `GET /havuz` (`kayitlar.havuzKayitlari()`: beklemede gözden geçirme tarihine göre, uygulanamadı
   son kapatılana göre); eski `?durum=havuz|uygulanamadi` adresleri oraya yönlenir. Panel özeti `kayitlar.havuzOzeti(bugun)`,
   takip listesi `gorevler.acikAtamalar().gozden` (tarihi gelenler).
-- Liste: `filtrele` reddedilenleri çıkarır; tür / durum / dönem / arama / **bölüm** (`?bolum=` — `L.anahtar` ile harf
+- Liste: `filtrele` reddedilenleri çıkarır; durum `puan` = `kayitlar.puanBekliyor(r, kuralBul)` (Onaylandı + puan boş; o kaydın kuralında
+  öneri modu `sabit` ise hariç — 7. parametre `C.kuralCozucu()`); Panel'deki "Puan bekleyen" kutusu aynı filtreyle sayar
+  (`genel.js:puanBekleyenSayisi`, yalnız `puanla` yetkisi). Tür / durum / dönem / arama / **bölüm** (`?bolum=` — `L.anahtar` ile harf
   farkı önemsiz; `-` = bölümü boş kayıtlar; seçenekler `listeBolumleri`: ortak liste + kayıtlarda geçen adlar);
   `sayfala` 20'li (`S.SAYFA_BOYUTU`). Puanlama `geri` adresini taşır,
   kaydedince detaya döner.
@@ -449,5 +451,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 351 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 355 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

@@ -40,10 +40,16 @@ async function combinedRecords() {
 }
 
 // Liste filtresi. Reddedilen kayıtlar ana listede yer almaz ("Reddedilen & Silinen"
-// sayfasında toplanır). durum: "" (tümü) | "bekle" | "revize" | "onay" | "havuz" (onaylı–beklemede) | "uygulanamadi"
+// sayfasında toplanır). durum: "" (tümü) | "bekle" | "revize" | "onay" | "puan" (onaylı, puanı girilmemiş)
 // bolum: listedeki ad (büyük/küçük harf ve boşluk farkı önemsiz) · BOLUMSUZ = bölümü boş kayıtlar · "" = hepsi
+// kuralBul: C.kuralCozucu() sonucu — "puan" filtresinde sabit puan kuralıyla onaylanan öneriler (tablo puanı almaz) hariç tutulur
 const BOLUMSUZ = "-";
-function filtrele(records, tip, ay, q, durum = "", bolum = "") {
+const puanBos = (r) => r.puan === null || r.puan === undefined || r.puan === "";
+function puanBekliyor(r, kuralBul) {
+  if (r.durum !== "Onaylandı" || !puanBos(r)) return false;
+  return !(r.tip === "oneri" && kuralBul && kuralBul(r).oneri_mod === "sabit");
+}
+function filtrele(records, tip, ay, q, durum = "", bolum = "", kuralBul = null) {
   q = (q || "").trim().toLocaleLowerCase("tr");
   const bolumK = bolum && bolum !== BOLUMSUZ ? L.anahtar(bolum) : "";
   return records.filter((r) => {
@@ -56,6 +62,7 @@ function filtrele(records, tip, ay, q, durum = "", bolum = "") {
     if (durum === "bekle" && r.durum !== S.VARSAYILAN_DURUM) return false;
     if (durum === "revize" && r.durum !== "Düzeltme İsteniyor") return false;
     if (durum === "onay" && r.durum !== "Onaylandı") return false;
+    if (durum === "puan" && !puanBekliyor(r, kuralBul)) return false;
     if (q) {
       const hay = `${r.baslik || ""} ${r.kisi || ""} ${r.no || ""}`.toLocaleLowerCase("tr");
       if (!hay.includes(q)) return false;
@@ -145,6 +152,6 @@ async function havuzOzeti(bugun) {
 }
 
 module.exports = {
-  getRecord, updateRecord, combinedRecords, filtrele, BOLUMSUZ, listeBolumleri, sayfala, mevcutAylar, kayitDuzenleyebilir,
+  getRecord, updateRecord, combinedRecords, filtrele, puanBekliyor, BOLUMSUZ, listeBolumleri, sayfala, mevcutAylar, kayitDuzenleyebilir,
   kaizeneDonusturebilir, kaizenKaydetGorsel, havuzOzeti, havuzKayitlari,
 };

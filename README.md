@@ -66,7 +66,7 @@ Bölümler için ayrıca: 5S dışı bölüm (ör. ofis birimleri) yalnız forml
 saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden kalkmış eski ad korunur.
 
 ### Liste, Değerlendirme, Görev (giriş gerekir)
-- Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri.
+- Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri. Durumda **"Onaylandı · puan bekliyor"** (onaylı, puanı girilmemiş); Panel'de puanlama yetkilisine "Puan bekleyen" kutusu.
   Reddedilenler listede yer almaz.
 - **Detay sayfasında Karar kutusu + Değerlendirme rehberi** (Değerlendirme yetkisi, kayıt onaylanmamışken):
   - **Rehber (sağ panel):** öneride 9, kaizende 13 soru; her soruda kayıtta nereye bakılacağı, her seçenekte ölçülebilir

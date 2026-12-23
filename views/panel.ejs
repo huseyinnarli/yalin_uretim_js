@@ -48,6 +48,16 @@
 </table>
 </div>
 
+<% if (puan_bekleyen && (puan_bekleyen.kaizen || puan_bekleyen.oneri)) { %>
+<%# Onaylanmış ama puanı girilmemiş kayıtlar (yalnız puanlama yetkisi olana; liste filtresi durum=puan) %>
+<div class="havuz-ozet puan-bekleyen">
+    <a class="havuz-ozet-baslik" href="/liste?durum=puan">Puan bekleyen →</a>
+    <% if (puan_bekleyen.kaizen) { %><a href="/liste?tip=kaizen&amp;durum=puan"><%- ik('wrench') %> Kaizen <strong><%= puan_bekleyen.kaizen %></strong></a><% } %>
+    <% if (puan_bekleyen.oneri) { %><a href="/liste?tip=oneri&amp;durum=puan"><%- ik('lightbulb') %> Öneri <strong><%= puan_bekleyen.oneri %></strong></a><% } %>
+    <span class="bos-not">onaylandı, puanı henüz girilmedi</span>
+</div>
+<% } %>
+
 <% if (havuz.beklemede || havuz.uygulanamadi) { %>
 <div class="havuz-ozet">
     <a class="havuz-ozet-baslik" href="/havuz">Öneri Havuzu →</a>
