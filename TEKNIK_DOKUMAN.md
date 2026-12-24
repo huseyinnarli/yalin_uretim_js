@@ -272,6 +272,8 @@ aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü
   yok. Öneri: `oneri.js:formToDict` → `sahibiHata` (düzenlemede isim değişmediyse atlanır, `isimEsit`). Kaizen:
   `kaizen.js:ekipOku` → `isimHatalari`, `ekipHatasi(ekip, req, mevcut)` (düzenlemede kayıtta zaten olan isimler atlanır).
   Formlarda `minlength="2"`. Eski tek kutulu `sahibi` alanı da aynı denetimden geçer.
+- **Doğrulanan kazanç:** `POST /kaizen/dogrula` (`puanla`; Onaylandı + puan dolu) → `kaizenler.dogrulanan_kazanc` (DECIMAL), `dogrulama_notu`,
+  `dogrulayan`, `dogrulama_zamani`; ikisi boşsa hepsi NULL. Beyan (`onceki/sonraki_maliyet`) ve puan etkilenmez.
 - Liste: `filtrele` reddedilenleri çıkarır; durum `puan` = `kayitlar.puanBekliyor(r, kuralBul)` (Onaylandı + puan boş; o kaydın kuralında
   öneri modu `sabit` ise hariç — 7. parametre `C.kuralCozucu()`); Panel'deki "Puan bekleyen" kutusu aynı filtreyle sayar
   (`genel.js:puanBekleyenSayisi`, yalnız `puanla` yetkisi). Tür / durum / dönem / arama / **bölüm** (`?bolum=` — `L.anahtar` ile harf
@@ -457,5 +459,5 @@ Bu, uygulama içi bir güvence katmanıdır — tam sunucu yedeği için `mysqld
 - **Yeni rota/yetki:** rotayı `yetkiGerek(alan)` / `girisRequired` ile kapıla, şablonda `yetki('alan')` ile
   butonu gizle (ikisi birden). Dosya kabul eden rotada yetki middleware'i `dosyaYukleyici`'den ÖNCE gelir ve
   yol `web.js:DOSYA_YOLLARI`'na eklenir.
-- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 363 kontrollü uçtan uca
+- **Test:** `npm test` — ayrı veritabanı (`yalin_e2e`) ve geçici veri klasörüyle 369 kontrollü uçtan uca
   senaryo; canlı veriye dokunmaz.

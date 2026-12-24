@@ -249,6 +249,11 @@ const EK_KOLONLAR = [
   ["kaizenler", "sonraki_maliyet", "DECIMAL(14,2) NULL"],
   // Kaizen mentoru (müdür): Mentor listesinden (misafirler tablosu) seçilir, ADIYLA saklanır; ekip üyesi değildir, puan almaz
   ["kaizenler", "mentor", "VARCHAR(120)"],
+  // Doğrulanan (gerçekleşen) kazanç: onaylanıp puanlanan kaizende puanlama yetkilisi girer (POST /kaizen/dogrula)
+  ["kaizenler", "dogrulanan_kazanc", "DECIMAL(14,2) NULL"],
+  ["kaizenler", "dogrulama_notu", "TEXT"],
+  ["kaizenler", "dogrulayan", "VARCHAR(191)"],
+  ["kaizenler", "dogrulama_zamani", "VARCHAR(32)"],
   // Giriş kullanıcı adı (kullanıcı adı + şifre). Boş hesaplara açılışta addan otomatik verilir (hesaplar.kullaniciAdlariniTamamla)
   ["denetmenler", "kullanici_adi", "VARCHAR(64)"],
   ["yoneticiler", "kullanici_adi", "VARCHAR(64)"],
@@ -294,7 +299,7 @@ function kaizenRow(r) {
   // DECIMAL sürücüden metin gelir → sayı (yoksa / boşsa null)
   const para = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? null : Number(v));
   return { ...r, tip: "kaizen", uyeler: j(r.uyeler, []), uye_gorevleri: j(r.uye_gorevleri, []),
-    onceki_maliyet: para(r.onceki_maliyet), sonraki_maliyet: para(r.sonraki_maliyet),
+    onceki_maliyet: para(r.onceki_maliyet), sonraki_maliyet: para(r.sonraki_maliyet), dogrulanan_kazanc: para(r.dogrulanan_kazanc),
     kazanclar: j(r.kazanclar, []), puanlama: j(r.puanlama, null) };
 }
 function bolumRow(r) {

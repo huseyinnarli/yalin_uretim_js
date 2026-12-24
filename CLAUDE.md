@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 363 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 369 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
 npm run import   # eski Flask/JSON verisini aktarır: node scripts/import-json.js "<eski>/data"
@@ -288,6 +288,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     yazı (sesli harfsiz, aaa, lalala, 5+ sessiz, klavye dizisi, yer tutucu) yok; gerçek kısa adlar (Ay, Su, Ok) geçer. Öneri sahibi +
     kaizen lider/üyeler; düzenlemede yalnız değişen isim denetlenir. Formlarda `minlength="2"`. e2e'de form isimleri bu kurala
     uymalı (rakamlı test adı kullanma). DB değişmedi. e2e 363/363.
+45. **Doğrulanan kazanç** (24 Aralık): `POST /kaizen/dogrula` (`admin.js`, yetki `puanla`; yalnız Onaylandı + puanı dolu kaizen);
+    `kaizenler.dogrulanan_kazanc/dogrulama_notu/dogrulayan/dogrulama_zamani` (EK_KOLONLAR → 46); detayda `#dogrulama`; Excel'in son
+    iki sütunu. Formdaki maliyet beyanı DEĞİŞMEZ, puanı etkilemez. Eski DB ile geçiş + geri dönüş denendi. e2e 369/369.
+    Konuşulan, yapılmayan: formda kazanç türü/birim (süre, hurda, duruş…) — kullanıcı "kazanç kalsın o şekilde" dedi.
 
 ## Açık konular
 

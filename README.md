@@ -68,6 +68,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 ### Liste, Değerlendirme, Görev (giriş gerekir)
 - Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri. Durumda **"Onaylandı · puan bekliyor"** (onaylı, puanı girilmemiş); Panel'de puanlama yetkilisine "Puan bekleyen" kutusu.
   Reddedilenler listede yer almaz.
+- **Doğrulanan kazanç:** onaylanıp puanlanan kaizende puanlama yetkilisi gerçekleşen kazancı (€) ve notunu girer; beyan ayrı kalır.
 - **Detay sayfasında Karar kutusu + Değerlendirme rehberi** (Değerlendirme yetkisi, kayıt onaylanmamışken):
   - **Rehber (sağ panel):** öneride 9, kaizende 13 soru; her soruda kayıtta nereye bakılacağı, her seçenekte ölçülebilir
     tanım. Gösterge Reddet / Düzeltme iste / Onayla önerir; bağlayıcı değildir, cevaplar kaydedilmez. "Karar kutusuna aktar"

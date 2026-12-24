@@ -1341,8 +1341,8 @@ async function main() {
     let dkSatir = null;
     wsK.eachRow((row) => { if (row.getCell(1).value === dk.kaizen_no) dkSatir = row; });
     const mS = bK.indexOf("Önceki Maliyet (€)") + 1; // maliyet sütunları 23–25, ardından Mentor (26)
-    ok("kaizen Excel'inde maliyet (€) sütunları: önceki, sonraki, kazanç/zarar (sayı); en sonda Mentor",
-      mS === 23 && bK.slice(-4).join("|") === "Önceki Maliyet (€)|Sonraki Maliyet (€)|Kazanç (+) / Zarar (−) (€)|Mentor" && dkSatir
+    ok("kaizen Excel'inde maliyet (€) sütunları: önceki, sonraki, kazanç/zarar (sayı); ardından Mentor + doğrulama",
+      mS === 23 && bK.slice(-6).join("|") === "Önceki Maliyet (€)|Sonraki Maliyet (€)|Kazanç (+) / Zarar (−) (€)|Mentor|Doğrulanan Kazanç (€)|Doğrulama Notu" && dkSatir
       && dkSatir.getCell(mS).value === 400 && dkSatir.getCell(mS + 2).value === -250
       && kzSatir.getCell(mS + 2).value === 0 && /€/.test(dkSatir.getCell(mS + 2).numFmt || "")
       && !/€/.test(dkSatir.getCell(mS + 3).numFmt || ""));
@@ -1524,6 +1524,32 @@ async function main() {
     kt = await kzIsim({ lider_soyad: "Hjkl" }, "Kaizen isim lider");
     [kzs] = await db.query("SELECT `no` FROM kaizenler WHERE konu = ?", ["Kaizen isim lider"]);
     ok("kaizen: liderin anlamsız soyadı reddedilir", !kzs.length && kt.includes("Kaizen liderinin soyadı gerçek bir isim gibi görünmüyor"));
+
+    // --- Doğrulanan kazanç + not (onaylı ve puanlı kaizen; puanlama yetkisi) ---
+    csrf = await girisYap("admin123");
+    const dgk = async (no) => (await db.query("SELECT dogrulanan_kazanc AS k, dogrulama_notu AS n, dogrulayan AS d FROM kaizenler WHERE `no` = ?", [no]))[0][0];
+    const dgUrl = (no) => `/detay?tip=kaizen&no=${encodeURIComponent(no)}`;
+    const dgPost = (no, k, n) => post("/kaizen/dogrula", { csrf_token: csrf, no, dogrulanan_kazanc: k, dogrulama_notu: n });
+    ok("doğrulama formu yalnız puanlanmış kaizende", (await getText(dgUrl("ÖSKFR9908-02"))).includes('action="/kaizen/dogrula"')
+      && !(await getText(dgUrl("ÖSKFR9908-01"))).includes('action="/kaizen/dogrula"'));
+    await dgPost("ÖSKFR9908-01", "100", "x");
+    ok("puanlanmamış kaizene doğrulanan kazanç yazılamaz", (await dgk("ÖSKFR9908-01")).k === null && !(await dgk("ÖSKFR9908-01")).n);
+    await dgPost("ÖSKFR9908-02", "1.250,50", "Üç ay ölçüldü");
+    let dv = await dgk("ÖSKFR9908-02");
+    html = await getText(dgUrl("ÖSKFR9908-02"));
+    ok("doğrulanan kazanç + not kaydedildi ve detayda görünür", Number(dv.k) === 1250.5 && dv.n === "Üç ay ölçüldü" && !!dv.d
+      && html.includes("Gerçekleşen: 1.250,50 €") && html.includes("Üç ay ölçüldü"));
+    await dgPost("ÖSKFR9908-02", "çok", "bozuk");
+    ok("geçersiz tutar reddedilir, eski değer korunur", (await dgk("ÖSKFR9908-02")).n === "Üç ay ölçüldü");
+    csrf = await girisYap("deniz123");
+    await dgPost("ÖSKFR9908-02", "9", "yetkisiz");
+    html = await getText(dgUrl("ÖSKFR9908-02"));
+    ok("denetmen sonucu görür ama değiştiremez", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5
+      && html.includes("Gerçekleşen: 1.250,50 €") && !html.includes('action="/kaizen/dogrula"'));
+    csrf = await girisYap("admin123");
+    await dgPost("ÖSKFR9908-02", "", "");
+    dv = await dgk("ÖSKFR9908-02");
+    ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

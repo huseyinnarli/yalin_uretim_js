@@ -1,5 +1,14 @@
 # Sürüm Notları
 
+## 24 Aralık 2026 — Doğrulanan kazanç
+
+- Onaylanmış **ve puanlanmış** kaizenin detayında **Doğrulanan Kazanç** bölümü: gerçekleşen kazanç (€) ve not. Puanlama
+  yetkisi olan girer / düzenler; giriş yapan herkes sonucu, doğrulayanı ve zamanını görür. Formdaki beyan değişmez, yanında gösterilir.
+  İki alan boş kaydedilirse doğrulama kaldırılır. Puanı etkilemez.
+- Kaizen Excel'inin son iki sütunu: Doğrulanan Kazanç (€), Doğrulama Notu.
+- **Veritabanı (yalnız ekleme):** `kaizenler.dogrulanan_kazanc`, `dogrulama_notu`, `dogrulayan`, `dogrulama_zamani` → 46 kolon.
+  Eski şemadan geçiş ve eski sürüme dönüş denendi. e2e testi: **369/369**.
+
 ## 23 Aralık 2026 — Puan bekleyen kayıtlar
 
 - Öneri & Kaizen listesinde **Durum › "Onaylandı · puan bekliyor"**: onaylanmış ama puanı girilmemiş kayıtlar. Sabit puan

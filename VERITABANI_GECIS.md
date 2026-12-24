@@ -25,7 +25,7 @@ Sunucu her açılışta `src/db.js:init()` çalıştırır. Bu fonksiyon iki şe
 |---|---|---|
 | `oneriler` | `red_nedeni`, `revize_notu`, `revize_atanan_id`, `revize_atanan_ad`, `revize_isteyen`, `revize_zamani`, `revize_tamamlandi`, `gorev_atanan_id`, `gorev_atanan_ad`, `gorev_termin`, `gorev_notu`, `gorev_atayan`, `gorev_zamani`, `kaizen_no`, `onay_zamani`, `bolum`, `uygulama_durumu`, `bekleme_kategori`, `bekleme_nedeni`, `bekleme_gozden`, `uygulanamadi_nedeni`, `uygulama_isleyen`, `uygulama_zamani` (onaylı öneri havuzu) | boş (NULL) — eski onaylı öneriler normal (havuzda değil) sayılır |
 | `bolumler` | `bes_dahil` (bölüm 5S'e dahil mi) | **1** — bütün eski bölümler 5S'e dahil kalır |
-| `kaizenler` | `red_nedeni`, 6 adet `revize_*` kolonu, `kaynak_oneri_no`, `onay_zamani`, `lider_gorevi`, `uye_gorevleri`, `onceki_maliyet`, `sonraki_maliyet` (maliyet hesabı, €), `mentor` | boş (NULL) — eski kaizende maliyet "girilmemiş" görünür, düzenlerken istenir; mentor isteğe bağlı |
+| `kaizenler` | `red_nedeni`, 6 adet `revize_*` kolonu, `kaynak_oneri_no`, `onay_zamani`, `lider_gorevi`, `uye_gorevleri`, `onceki_maliyet`, `sonraki_maliyet` (maliyet hesabı, €), `mentor`, `dogrulanan_kazanc`, `dogrulama_notu`, `dogrulayan`, `dogrulama_zamani` | boş (NULL) — eski kaizende maliyet "girilmemiş" görünür, düzenlerken istenir; mentor isteğe bağlı |
 | `denetimler` | `revize_eden`, `revize_zamani` | boş (NULL) |
 | `denetmenler`, `yoneticiler` | `kullanici_adi` (giriş kullanıcı adı) | boş gelir, **aynı açılışta addan doldurulur** (`ali.yilmaz`, çakışırsa `ali.yilmaz2`) — eklenen kolona yapılan tek yazma budur; şifreler değişmez |
 | yeni tablo | `isim_eslestirme` — elle isim birleştirmeleri | boş |

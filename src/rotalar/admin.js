@@ -594,4 +594,25 @@ module.exports = function register(app) {
     flash(req, "success", `${no} puanlandı (Toplam: ${toplam}/100)`);
     res.redirect(detayUrl);
   }));
+
+  // Doğrulanan (gerçekleşen) kazanç + not: yalnız onaylanmış ve puanlanmış kaizende. İki alan da boşsa doğrulama kaldırılır.
+  app.post("/kaizen/dogrula", yetkiGerek("puanla"), sar(async (req, res) => {
+    const no = alan(req, "no");
+    const rec = await C.getRecord("kaizen", no);
+    if (!rec) return res.status(404).send("Kayıt bulunamadı.");
+    const don = guvenliYol(req.body.don, "/detay?tip=kaizen&no=" + encodeURIComponent(no)) + "#dogrulama";
+    const hata = (m) => { flash(req, "error", m); return res.redirect(don); };
+    if (rec.durum !== "Onaylandı" || rec.puan === null || rec.puan === undefined || rec.puan === "") {
+      return hata("Doğrulanan kazanç, kaizen onaylanıp puanlandıktan sonra girilir.");
+    }
+    const { deger, hata: paraHata } = C.paraOku(alan(req, "dogrulanan_kazanc"));
+    if (paraHata) return hata("Doğrulanan kazanç € cinsinden sayı olmalı (ör. 1250,50); kazanç yoksa 0 yazın.");
+    const notu = alan(req, "dogrulama_notu");
+    const bos = deger === null && !notu;
+    await C.updateRecord("kaizen", no, { dogrulanan_kazanc: deger, dogrulama_notu: notu || null,
+      dogrulayan: bos ? null : yapanAd(req), dogrulama_zamani: bos ? null : S.zamanTr() });
+    flash(req, "success", bos ? `${no} doğrulanan kazanç bilgisi kaldırıldı`
+      : `${no} doğrulanan kazanç: ${deger === null ? "tutar girilmedi, not kaydedildi" : C.paraFmt(deger)}`);
+    res.redirect(don);
+  }));
 };

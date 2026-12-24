@@ -1325,3 +1325,13 @@ div.hub-box { cursor: default; }
 .rehber-etki.e-ok, .rehber-etki.e-not { background: #e7f4ec; color: #1d5e3d; }
 .rehber-etki.e-duzelt { background: #fdf0dc; color: #7a4a00; }
 .rehber-etki.e-red { background: #fbe6e3; color: #8c241a; }
+
+/* ===== Doğrulanan kazanç (kaizen detayı) ===== */
+.dogrulama-not { white-space: pre-line; }
+.dogrulama-form { margin-top: 10px; }
+.dogrulama-form summary { cursor: pointer; font-weight: 700; }
+.dogrulama-form form { display: grid; gap: 10px; max-width: 560px; margin-top: 10px; }
+.dogrulama-form label { display: grid; gap: 5px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.dogrulama-form input, .dogrulama-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-weight: 400; color: var(--ink); background: #fff; }
+.dogrulama-form input { max-width: 220px; }
+.dogrulama-form .btn { justify-self: start; }
