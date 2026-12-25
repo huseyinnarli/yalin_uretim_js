@@ -93,7 +93,7 @@
                 <td data-label="Personel"><%= b._personel %></td>
                 <td data-label="Son Skor">
                     <% if (b._son && b._son.puan !== null) { %>
-                        <span class="skor-rozet <%= b._son.puan >= 80 ? 'iyi' : (b._son.puan >= 60 ? 'orta' : 'dusuk') %>"><%= b._son.puan %>/100</span>
+                        <span class="skor-rozet <%= besKat(b._son.puan).sinif %>"><%= b._son.puan %>/100</span>
                     <% } else if (b._son) { %><span class="skor-rozet bekle">Yapılacak</span>
                     <% } else { %><span class="skor-rozet yok">Denetim yok</span><% } %>
                 </td>
@@ -224,7 +224,7 @@
                 </td>
                 <td data-label="İşlem" class="nowrap">
                     <% if (p.yapildi) { %>
-                        <span class="skor-rozet <%= p.puan >= 80 ? 'iyi' : (p.puan >= 60 ? 'orta' : 'dusuk') %>"><%= p.puan %>/100</span>
+                        <span class="skor-rozet <%= besKat(p.puan).sinif %>"><%= p.puan %>/100</span>
                         <a class="btn-mini eval" href="/5s/denetim/<%= p.denetim_id %>?geri=%2F5s%23plan">Formu Gör</a>
                         <% if (yetki('bes_revize')) { %><a class="btn-mini revize" href="/5s/denetim/<%= p.denetim_id %>/revize"><%- ik('pencil') %> Revize</a><% } %>
                     <% } else if (yetki('bes_denetim') || p.benim) { %>

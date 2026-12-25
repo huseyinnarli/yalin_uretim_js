@@ -36,7 +36,7 @@
         <div><span class="dl">Bölüm</span><span class="dv"><%= b ? b.ad : '—' %></span></div>
         <div><span class="dl">Ekip Lideri</span><span class="dv"><%= (b && b.sorumlu) ? b.sorumlu : '—' %></span></div>
         <div><span class="dl">Tarih</span><span class="dv"><%= trdate(gosterilen_tarih || d.tarih) %></span></div>
-        <div><span class="dl">Skor</span><span class="dv"><span class="skor-rozet <%= d.puan >= 80 ? 'iyi' : (d.puan >= 60 ? 'orta' : 'dusuk') %>"><%= d.puan %>/100</span></span></div>
+        <div><span class="dl">Skor</span><span class="dv"><span class="skor-rozet <%= besKat(d.puan).sinif %>"><%= d.puan %>/100</span></span></div>
         <div><span class="dl">Denetmen</span><span class="dv"><%= d.denetmen || '—' %><% if (d.planlanan_denetmen && d.planlanan_denetmen != d.denetmen) { %> <small>(planlanan: <%= d.planlanan_denetmen %>)</small><% } %></span></div>
         <% if (d.misafir_denetmen) { %><div><span class="dl">Mentor</span><span class="dv"><%- ik('graduation-cap') %> <%= d.misafir_denetmen %></span></div><% } %>
         <div><span class="dl">Kayıt</span><span class="dv"><%= d.kayit_zamani %></span></div>

@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 387 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 389 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -308,10 +308,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 49. **Yöneticiler sekmesi** (25 Aralık): `details.ynt[name=yonetici]` (tek açık satır, betiksiz), en üstte `#yeni-yonetici`; hatalı kayıtta
     `/yonetici?ac=<id|yeni>#yoneticiler` (`yonetici_ac`). DB değişmedi. e2e 384/384.
 50. **Panel grafikleri** (25 Aralık): `partials/sutun_grafik.ejs` (HTML/CSS sütun; `ic: true` = koyu, açığın parçası; panel 12 ay + kazanç özeti),
-    `partials/skor_5s.ejs` (sütun = seçilen bölüm, çizgi = fabrika ortalaması, tek eksen 0–100; `.isi` renkli kıyas tablosu, renk sınırları
-    70/80/90 `renk()` içinde), veri `bes.js:besSkorOzeti` (saf). SVG'yi genişliğe göre büyütme (yazı kabalaşıyor) — HTML etiket kullan.
+    `partials/skor_5s.ejs` (sütun = seçilen bölüm, çizgi = fabrika ortalaması, tek eksen 0–100; `.isi` renkli kıyas tablosu, renk =
+    `puanlama.js:besKat` — kullanıcının verdiği sınırlar: 0–39 kırmızı, 40–59 turuncu, 60–79 sarı, 80–100 yeşil; 5S puanı renklenen her yerde bunu kullan), veri `bes.js:besSkorOzeti` (saf). SVG'yi genişliğe göre büyütme (yazı kabalaşıyor) — HTML etiket kullan.
     **Arşiv** `/arsiv?sekme=silinenler&tip=oneri|kaizen&s=` (sunucu tarafı sekme; `#silinenler` çapası kalktı; sayfa 10 kayıt, `.arsiv-tablo` kısa kart), `partials/sayfalama.ejs` ortak.
-    DB değişmedi. e2e 387/387.
+    DB değişmedi. e2e 389/389.
 
 ## Açık konular
 

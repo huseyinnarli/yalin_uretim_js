@@ -257,7 +257,17 @@ function puanlamaOzet(p) {
   return parts.join(" | ") + `  =  ${p.toplam || 0}/100`;
 }
 
+// 5S puan kategorileri (100 üzerinden) — renkler sitede her yerde buradan gelir (şablonda besKat(puan))
+const BESS_KATEGORILER = [
+  { alt: 80, ad: "Yeşil", aralik: "80–100", sinif: "k-yesil" },
+  { alt: 60, ad: "Sarı", aralik: "60–79", sinif: "k-sari" },
+  { alt: 40, ad: "Turuncu", aralik: "40–59", sinif: "k-turuncu" },
+  { alt: 0, ad: "Kırmızı", aralik: "0–39", sinif: "k-kirmizi" },
+];
+const besKat = (puan) => BESS_KATEGORILER.find((k) => puan >= k.alt) || BESS_KATEGORILER[3];
+
 module.exports = {
+  BESS_KATEGORILER, besKat,
   PUAN_TEMEL, PUAN_ETKI, PUAN_MALIYET, PUAN_YAYGIN, PUAN_EFOR, PUAN_MAX,
   BESS, BESS_KRITER_PUAN, BESS_TUM_KRITERLER, BESS_KRITER_MAX,
   bessKriterPuanla, bessKuralMetni, bessBulguTahmin, bessBolumToplamlari,

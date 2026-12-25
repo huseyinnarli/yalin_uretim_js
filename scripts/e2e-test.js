@@ -1163,8 +1163,13 @@ async function main() {
     html = await getText("/panel");
     ok("5S trendinde geçmişi olan 5S dışı bölüm görünür, hiç denetimi olmayan görünmez",
       html.includes("Kaynakhane") && !html.includes("İdari İşler"));
+    const { besKat } = require("../src/puanlama");
+    ok("5S puan kategorisi sınırları: 0–39 kırmızı, 40–59 turuncu, 60–79 sarı, 80–100 yeşil",
+      [0, 39, 40, 59, 60, 79, 80, 100].map((p) => besKat(p).ad[0]).join("") === "KKTTSSYY");
+    const stil = require("fs").readFileSync(require("path").join(__dirname, "../static/style.css"), "utf8");
+    ok("5S puan rozeti ve kategori renkleri stil dosyasında", [".skor-rozet {", ".skor-rozet.bekle", ".skor-rozet.yok", ".k-kirmizi", ".k-turuncu", ".k-sari", ".k-yesil"].every((c) => stil.includes(c)));
     ok("panel: 5S sütun + ortalama grafiği ve renkli kıyas tablosu", html.includes('id="skor5s"') && html.includes('class="isi"')
-      && /class="cg-sutun"/.test(html) && html.includes("Fabrika ortalaması"));
+      && /class="cg-sutun k-/.test(html) && html.includes("Fabrika ortalaması"));
     // Eski kayıttaki (listeden kalkmış) bölüm düzenlemede korunur
     const [[eskiKz]] = await db.query("SELECT `no` FROM kaizenler WHERE bolum = 'Kaynak' LIMIT 1");
     csrf = await girisYap("admin123");

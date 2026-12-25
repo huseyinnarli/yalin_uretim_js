@@ -957,7 +957,6 @@ div.hub-box { cursor: default; }
 .ok-etiket { color: var(--muted); font-size: .85rem; }
 .s-kirilim td { text-align: center; }
 .s-iyi { color: #1e6b43; font-weight: 600; }
-.s-orta { color: #8a6300; font-weight: 600; }
 .s-dusuk { color: #a4322a; font-weight: 600; }
 .s-ozet { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
 .s-ozet-kutu { border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: .88rem; background: #fafbfc; }
@@ -1452,23 +1451,28 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .cg { position: relative; padding-left: 30px; margin-top: 16px; }
 .cg-alan { position: relative; height: 240px; }
 .cg-alan svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cg polyline.ort { stroke: var(--veri-koyu); stroke-width: 2.5; }
+.cg polyline.ort { stroke: #26313d; stroke-width: 2.5; }
 .cg-izgara { stroke: #e9edf2; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .cg-y { position: absolute; left: 0; width: 24px; text-align: right; transform: translateY(-50%); font-size: .72rem; color: var(--muted); }
 .cg-eksen { position: absolute; left: 0; top: 0; height: 240px; width: 24px; }
-.cg-nokta { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 1.5px solid #fff; background: var(--veri-koyu); }
+.cg-nokta { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 1.5px solid #fff; background: #26313d; }
 .cg-x { display: flex; margin-top: 8px; }
 .cg-x span { flex: 1 1 0; min-width: 0; text-align: center; font-size: .72rem; color: var(--muted); }
 .cg-x small { display: block; font-size: .66rem; }
 .cg-l { width: 18px !important; height: 3px !important; border-radius: 2px !important; vertical-align: 3px !important; background: #cdd5dc; }
-.cg-l.ort { background: var(--veri-koyu); } .cg-l.sec { background: var(--seri-2); }
+.cg-l.ort { background: #26313d; } .cg-l.sec { background: var(--seri-2); }
 .cg-sec select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; max-width: 200px; }
 .cg polyline.ort { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
 .cg-ust { pointer-events: none; }
-.cg-sutun { position: absolute; bottom: 0; width: min(28px, 6%); transform: translateX(-50%); background: var(--veri-acik); border-radius: 4px 4px 0 0; }
-.cg-sutun b { position: absolute; left: -8px; right: -8px; bottom: 8px; text-align: center; font-size: .78rem; font-weight: 700; font-style: normal; color: #1f3508; }
+.cg-sutun { position: absolute; bottom: 0; width: min(28px, 6%); transform: translateX(-50%); border-radius: 4px 4px 0 0; }
+.cg-sutun b { position: absolute; left: -8px; right: -8px; bottom: 8px; text-align: center; font-size: .78rem; font-weight: 700; font-style: normal; color: var(--ink); }
 .cg-yok { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: .66rem; color: var(--muted); }
-.r1 { background: #f3b9b0; } .r2 { background: #fbe3b5; } .r3 { background: #dcebc6; } .r4 { background: #a9cb7c; }
+/* 5S puan kategorileri (src/puanlama.js:BESS_KATEGORILER) */
+.skor-rozet { font-weight: 700; font-size: .85rem; padding: 4px 11px; border-radius: 20px; white-space: nowrap; }
+.skor-rozet.bekle { background: #eef4fa; color: var(--primary); border: 1px dashed #9cbfe0; }
+.skor-rozet.yok { background: #eceff3; color: var(--muted); }
+.k-kirmizi { background: #ee9c92; } .k-turuncu { background: #f9bd7f; } .k-sari { background: #fbe58d; } .k-yesil { background: #a9d18a; }
+.s-pay { display: inline-block; min-width: 34px; text-align: center; padding: 2px 8px; border-radius: 5px; font-weight: 600; color: var(--ink); }
 .isi-kaydir { overflow-x: auto; margin-top: 10px; }
 .isi { width: 100%; border-collapse: separate; border-spacing: 2px; font-size: .86rem; }
 .isi th { font-weight: 600; color: var(--muted); font-size: .76rem; padding: 4px; }
@@ -1479,3 +1483,4 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .isi tr.secili button { color: var(--primary); font-weight: 700; }
 .isi-fark { white-space: nowrap; font-size: .8rem; } .isi-fark.artis { color: #1e6b43; } .isi-fark.dusus { color: #a4322a; }
 .isi tfoot td, .isi tfoot th { border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
+.skor-rozet[class*="k-"] { color: var(--ink); }

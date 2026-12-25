@@ -1,19 +1,19 @@
 <%# Panel 5S: seçilen bölümün tur skorları SÜTUN, fabrika ortalaması ÇİZGİ (tek eksen 0–100) + bölümleri kıyaslamak için renkli tablo.
     Değişken: skor (C.besSkorOzeti) — bolumler en düşük son skor üstte; ilk bölüm seçili gelir %>
 <% const n = skor.turlar.length, x = (i) => 100 * (i + .5) / n, kisa = (t) => t.ad.replace(/ Denetimi$/, '');
-   const seri = Object.fromEntries(skor.seriler.map((s) => [s.ad, s.puanlar])), renk = (v) => v >= 90 ? 'r4' : v >= 80 ? 'r3' : v >= 70 ? 'r2' : 'r1';
+   const seri = Object.fromEntries(skor.seriler.map((s) => [s.ad, s.puanlar])), renk = (v) => besKat(v).sinif;
    const adlar = skor.bolumler.map((b) => b.ad).sort((a, b) => a.localeCompare(b, 'tr')); %>
 <div class="grafik-kart" id="skor5s">
     <div class="pg-bas"><h3>Bölüm skoru ve fabrika ortalaması</h3>
         <label class="cg-sec">Bölüm <select id="skor-bolum"><% for (const ad of adlar) { %><option<%= ad === skor.bolumler[0].ad ? ' selected' : '' %>><%= ad %></option><% } %></select></label></div>
-    <div class="pg-lejant" style="margin-top:8px"><span><i style="background:var(--veri-acik)"></i><b id="skor-ad"><%= skor.bolumler[0].ad %></b></span><span><i class="cg-l ort"></i>Fabrika ortalaması</span></div>
+    <div class="pg-lejant" style="margin-top:8px"><span>Sütun: <b id="skor-ad"><%= skor.bolumler[0].ad %></b></span><span><i class="cg-l ort"></i>Fabrika ortalaması</span></div>
     <div class="cg">
         <div class="cg-eksen"><% for (const v of [0, 25, 50, 75, 100]) { %><span class="cg-y" style="top:<%= 100 - v %>%"><%= v %></span><% } %></div>
         <div class="cg-alan">
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><% for (const v of [0, 25, 50, 75, 100]) { %><line x1="0" x2="100" y1="<%= v %>" y2="<%= v %>" class="cg-izgara"/><% } %></svg>
             <% for (const b of skor.bolumler) { %>
             <div class="cg-grup" data-ad="<%= b.ad %>"<%= b === skor.bolumler[0] ? '' : ' hidden' %>><% seri[b.ad].forEach((v, i) => { if (v !== null) { %>
-                <i class="cg-sutun" style="left:<%= x(i) %>%;height:<%= v %>%" title="<%= b.ad %>, <%= skor.turlar[i].ad %>: <%= v %> (ortalama <%= skor.turlar[i].ort %>)"><b><%= v %></b></i><% } else { %><small class="cg-yok" style="left:<%= x(i) %>%">yok</small><% } }); %></div>
+                <i class="cg-sutun <%= renk(v) %>" style="left:<%= x(i) %>%;height:<%= v %>%" title="<%= b.ad %>, <%= skor.turlar[i].ad %>: <%= v %> (ortalama <%= skor.turlar[i].ort %>)"><b><%= v %></b></i><% } else { %><small class="cg-yok" style="left:<%= x(i) %>%">yok</small><% } }); %></div>
             <% } %>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cg-ust" role="img" aria-label="Fabrika ortalaması: <%= skor.turlar.map((t) => kisa(t) + ' ' + t.ort).join(', ') %>"><polyline class="ort" points="<%= skor.turlar.map((t, i) => x(i).toFixed(2) + ',' + (100 - t.ort)).join(' ') %>"/></svg>
             <% skor.turlar.forEach((t, i) => { %><i class="cg-nokta ort" style="left:<%= x(i) %>%;top:<%= 100 - t.ort %>%" title="<%= t.ad %>: ortalama <%= t.ort %> (<%= t.adet %> bölüm)"></i><% }); %>
@@ -25,7 +25,7 @@
 <div class="grafik-kart" style="margin-top:14px">
     <div class="pg-bas"><h3>Bölümleri kıyasla</h3>
         <label class="cg-sec">Sırala <select id="skor-sira"><option value="artan">En düşük üstte</option><option value="azalan">En yüksek üstte</option><option value="ad">Ada göre</option></select></label></div>
-    <div class="pg-lejant" style="margin-top:8px"><span><i class="r1"></i>70 altı</span><span><i class="r2"></i>70–79</span><span><i class="r3"></i>80–89</span><span><i class="r4"></i>90 ve üstü</span></div>
+    <div class="pg-lejant" style="margin-top:8px"><% for (const k of [...bes_kategoriler].reverse()) { %><span><i class="<%= k.sinif %>"></i><%= k.aralik %> <%= k.ad %></span><% } %></div>
     <div class="isi-kaydir"><table class="isi">
         <thead><tr><th>Bölüm</th><% for (const t of skor.turlar) { const p = kisa(t).split(' '); %><th title="<%= t.ad %>"><%= p[0].slice(0, 3) %><small><%= p.slice(1).join(' ') %></small></th><% } %><th>Değişim</th></tr></thead>
         <tbody><% for (const b of skor.bolumler) { %>

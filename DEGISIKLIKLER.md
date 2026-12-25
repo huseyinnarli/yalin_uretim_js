@@ -1,10 +1,15 @@
 # Sürüm Notları
 
+## 25 Aralık 2026 — 5S puan kategorileri
+
+- 5S puanları her yerde (Panel, 5S bölüm listesi ve sayfası, denetim) aynı renklerle: **0–39 kırmızı, 40–59 turuncu, 60–79 sarı,
+  80–100 yeşil**. S1–S5 kırılımı da aynı sınırları yüzde olarak kullanır. Puan hesabı ve veritabanı değişmedi. e2e: **389/389**.
+
 ## 25 Aralık 2026 — Panel grafikleri + Reddedilen & Silinen
 
 - **Panel › Son 12 ay:** öneri ve kaizen ayrı iki grafik; gelenler ve içindeki puan alanlar. Yazılar ekranla büyümez, telefonda okunur.
 - **Panel › Bölümlerin 5S Skorları:** seçilen bölümün tur puanları sütun, fabrika ortalaması çizgi (son 12 tur). Altında bütün bölümlerin
-  renkli kıyas tablosu (70 altı / 70–79 / 80–89 / 90 ve üstü); sıralanabilir, isme tıklayınca bölüm grafikte açılır.
+  renkli kıyas tablosu; sıralanabilir, isme tıklayınca bölüm grafikte açılır.
 - Yönetim › Özet kazanç grafiği aynı görünümde. Düzeltme: paneldeki öneri/kaizen tablosu telefonda ekran dışına taşmaz.
 - **Reddedilen & Silinen:** iki sekme, **Tümü / Öneri / Kaizen** süzgeci, sayfa başına 10 kayıt; telefonda kısa kart.
 - Veritabanı değişmedi. e2e: **387/387**.

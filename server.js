@@ -23,6 +23,8 @@ async function main() {
   app.set("view engine", "ejs");
   app.set("views", path.join(__dirname, "views"));
   app.locals.DG = require("./src/degerlendirme").DEGERLENDIRME; // değerlendirme formu soruları (detay sayfası)
+  const { besKat, BESS_KATEGORILER } = require("./src/puanlama"); // 5S puan renkleri
+  Object.assign(app.locals, { besKat, bes_kategoriler: BESS_KATEGORILER });
   app.locals.sv = web.statikSurum(); // /static adreslerine ?v= (güncellemeden sonra eski CSS/JS önbellekten gelmesin)
 
   // Dağıtım bayrakları (data/config.json veya YALIN_HTTPS / YALIN_PROXY):
