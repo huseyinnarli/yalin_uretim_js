@@ -16,7 +16,7 @@ fi
 mariadbd --user=root --datadir="$VERI" --socket="$SOKET" --pid-file="$VERI/mysqld.pid" \
   --port=3306 --bind-address=127.0.0.1 \
   --skip-name-resolve --skip-log-bin --performance-schema=OFF --innodb-buffer-pool-size=32M \
-  --innodb-log-file-size=16M --key-buffer-size=4M --max-connections=30 --table-open-cache=200 \
+  --innodb-log-file-size=16M --key-buffer-size=4M --innodb-flush-log-at-trx-commit=0 --max-connections=30 --table-open-cache=200 \
   >/tmp/demo-mariadb.log 2>&1 &
 
 i=0

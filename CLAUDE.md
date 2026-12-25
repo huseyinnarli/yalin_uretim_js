@@ -315,8 +315,16 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     DB değişmedi. e2e 391/391.
 51. **5S denetmen adı kilidi** (25 Aralık): `bes_s.js:sabitDenetmen` — yalnız ana yönetici / `bes_plan` formda denetmen adını yazabilir; diğerinde planlanan,
     plan yoksa kendi adı (formdan gelen ad yok sayılır). DB değişmedi. e2e 396/396.
+52. **Demo verisi dolu** (25 Aralık): `scripts/demo-veri.js` 28 + 2 bölüm, 12 5S turu (~300 denetim), 140 öneri, 60 kaizen (temsili önce / sonra çizimi),
+    kazanç durumlarının hepsi, havuz, silinen, ödül, günlük. Yalnız BOŞ veritabanına yazar; canlıyı etkilemez.
 
 ## Açık konular
+
+- **Veri dondurma öncesi inceleme** (25 Aralık; kullanıcı: "güncellemeden sonra yalnız tasarım / form / analiz değişsin, veri değişmesin"). Karar bekliyor:
+  1) 5S formu denetime kopyalanmıyor — soru silinince eski denetim yeni forma göre çiziliyor (denendi: skor 98 kalıyor, S2 35 → 25 görünüyor);
+  denetime form kopyası (ek kolon) gerekli, kontrol formu maddeleri de aynı. 2) Yedek 6 saatte bir / son 15 = ~4 gün geçmiş; günlük-haftalık-aylık
+  saklama + geri yükleme aracı. 3) Hız sınırları IP başına (30 öneri / 5 dk; 5S formunda taslak saklama yok) — fabrika tek IP. 4) Puan Listesi ve
+  İşlem Günlüğü telefonda çok uzun (28 bölümle ~46.000 px).
 
 - GUNCELLEME_REHBERI.md §6 (2 Kasım): Ö14 öneri/kaizen Excel'inde isimler ham (kişi bazlı sayım bölünür) ·
   Ö15 `npm test` koruması · Ö16 ZIP yedek geri yükleme aracı/artımlı foto · Ö17 bellekte yükleme · Ö18 IP'ye bağlı limitler.
