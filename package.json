@@ -8,7 +8,8 @@
     "test": "node scripts/e2e-test.js",
     "import": "node scripts/import-json.js",
     "migrate": "node scripts/sqlite-to-mysql.js",
-    "gecis-kontrol": "node scripts/gecis-kontrol.js"
+    "gecis-kontrol": "node scripts/gecis-kontrol.js",
+    "guncelle": "node scripts/guncelle.js"
   },
   "dependencies": {
     "archiver": "^7.0.1",

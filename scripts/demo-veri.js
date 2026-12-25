@@ -288,6 +288,14 @@ async function main() {
     }
   }
 
+  // Yönetim › Özet için: puanlanan kaizenlerin bir kısmının kazancı doğrulanmış olsun
+  const puanli = await db.sorgu("SELECT `no`, onceki_maliyet - sonraki_maliyet AS fark FROM kaizenler WHERE puan IS NOT NULL ORDER BY `no`");
+  for (const [i, k] of puanli.entries()) {
+    if (i % 3 === 2 || k.fark === null) continue;
+    await calistir("UPDATE kaizenler SET dogrulanan_kazanc = ?, dogrulama_notu = ?, dogrulayan = ?, dogrulama_zamani = ? WHERE `no` = ?",
+      [Math.max(0, Number(k.fark) * (i % 2 ? 0.7 : 0.95)), "Üç aylık ölçüme göre.", "Ana yönetici", S.zamanTr(), k.no]);
+  }
+
   console.log("Demo verisi yüklendi.");
 }
 

@@ -10,13 +10,10 @@
     </div>
 </div>
 
-<% if (!yetki('kullanici') && !yetki('bes_plan') && !ana_yonetici) { %>
-<div class="empty">Bu sayfada yönetebileceğiniz bir alan yok. İstatistikler için <a href="/panel">Panel</a>'e gidin.</div>
-<% } %>
-
-<%# Sekmeler: her bölüm ayrı sekmede; betik yoksa hepsi alt alta görünür. Adres #denetmenler / #misafirler /
+<%# Sekmeler: her bölüm ayrı sekmede; betik yoksa hepsi alt alta görünür. Adres #ozet / #denetmenler / #misafirler /
     #yoneticiler / #degerlendirme / #sifre ile istenen sekme açılır (işlem sonrası yönlendirmeler de bu çapaları kullanır). %>
 <% const sekmeler = [
+     ['ozet', 'euro', 'Özet'],
      yetki('kullanici') && ['denetmenler', 'users', 'Denetmenler'],
      yetki('bes_plan') && ['misafirler', 'graduation-cap', 'Mentorlar'],
      ana_yonetici && ['yoneticiler', 'user', 'Yöneticiler'],
@@ -30,6 +27,8 @@
     <% } %>
 </nav>
 <% } %>
+
+<section class="ysekme" data-sekme="ozet"><%- include('partials/kazanc_ozeti', { kz, ozet_sayi }) %></section>
 
 <% if (yetki('kullanici')) { %>
 <section class="ysekme" data-sekme="denetmenler">

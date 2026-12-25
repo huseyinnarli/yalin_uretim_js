@@ -13,6 +13,8 @@ fotoğraflar korunur, kullanıcıların oturumu düşmez, sorun çıkarsa dakika
 
 ---
 
+> Bu rehber eski sürümden **ilk** geçiş içindir. Sonraki güncellemeler tek komuttur: `npm run guncelle` (DAGITIM.md §8).
+
 ## 0. Bir bakışta
 
 **Ne değişiyor?**

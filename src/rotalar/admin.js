@@ -142,8 +142,15 @@ module.exports = function register(app) {
     const adaylar = (await C.denetmenAdaylari())
       .filter((ad) => !denetmenler.some((d) => I.isimEsit(d.ad, ad)));
     const liderler = await C.denetmenAdaylari();
+    // Özet sekmesi: seçilen yılın (?yil=) kaizen kazancı + bekleyen kararlar
+    const yil = /^20\d{2}$/.test(String(req.query.yil || "")) ? String(req.query.yil) : S.bugunIso().slice(0, 4);
+    const kayitlar = await C.combinedRecords();
+    const kuralBul = await C.kuralCozucu();
     res.render("dashboard", {
       title: "Yönetim",
+      kz: C.kazancOzeti(kayitlar.filter((r) => r.tip === "kaizen"), yil),
+      ozet_sayi: { karar: C.filtrele(kayitlar, "hepsi", "", "", "bekle").length,
+        puan: C.filtrele(kayitlar, "hepsi", "", "", "puan", "", kuralBul).length },
       denetmenler: denetmenler.map((d) => ({ ...d, lider: liderler.some((ad) => I.isimEsit(ad, d.ad)) })),
       lider_adaylari: adaylar,
       misafirler: await C.loadMisafirler(),

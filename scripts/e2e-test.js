@@ -1551,6 +1551,21 @@ async function main() {
     dv = await dgk("ÖSKFR9908-02");
     ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);
 
+    // --- Yönetim › Özet: kaizen kazancı ---
+    const { kazancOzeti } = require("../src/servis/kazanc");
+    const kzO = kazancOzeti([
+      { no: "1", durum: "Onaylandı", bitis: "2026-03-05", baslangic: "2026-01-01", bolum: "Montaj", puan: 60, onceki_maliyet: 500, sonraki_maliyet: 200, dogrulanan_kazanc: 250.5 },
+      { no: "2", durum: "Onaylandı", bitis: "", baslangic: "2026-03-20", bolum: "", puan: 60, onceki_maliyet: 100, sonraki_maliyet: 150, dogrulanan_kazanc: null },
+      { no: "3", durum: "Reddedildi", bitis: "2026-03-05", onceki_maliyet: 900, sonraki_maliyet: 0 },
+      { no: "4", durum: "Onaylandı", bitis: "2025-12-31", onceki_maliyet: 900, sonraki_maliyet: 0 }], "2026");
+    ok("kazanç özeti: yalnız onaylı, tamamlanma ayına, zarar düşülerek", kzO.toplam.adet === 2 && kzO.toplam.beyan === 250
+      && kzO.toplam.dogrulanan === 250.5 && kzO.aylar[2].adet === 2 && kzO.bekleyen.length === 1 && kzO.bekleyen[0].no === "2"
+      && kzO.yillar.join() === "2026,2025" && kzO.bolumler[0].ad === "Montaj" && kzO.bolumler[1].dogrulanan_adet === 0);
+    await dgPost("ÖSKFR9908-02", "4.321,75", "özet");
+    html = await getText("/yonetici?yil=" + bugun.slice(0, 4));
+    ok("Yönetim › Özet doğrulanan kazancı gösterir", html.includes('data-sekme="ozet"') && html.includes("4.321,75 €") && html.includes("Bölümlere göre"));
+    ok("Yönetim › Özet: geçersiz yıl bu yıla döner", (await getText("/yonetici?yil=%3Cb%3E")).includes("Kaizen Kazancı " + bugun.slice(0, 4)));
+
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {
       const gorulen = new Set(), kuyruk = ["/"], sorun = [];

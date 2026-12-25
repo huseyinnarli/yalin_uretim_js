@@ -1,5 +1,15 @@
 # Sürüm Notları
 
+## 25 Aralık 2026 — Tek komutla güncelleme + Yönetim'de kazanç özeti
+
+- **`npm run guncelle`:** sunucuda yalnız **kodu** yeniler; veritabanı, fotoğraflar ve ayarlar (`data/`) yerinde kalır. Önce yeni sürümü
+  ayrı klasörde kurup veritabanını salt-okunur denetler, yedek alır, sonra geçer; yeni sürüm açılmazsa kendiliğinden eskiye döner.
+  `-- --kontrol` yalnız bakar, `-- --geri` önceki koda döner. Ayrıntı: DAGITIM.md §8.
+- **Yönetim › Özet** sekmesi (tüm yöneticiler, yıl seçmeli): doğrulanan ve beyan edilen kaizen kazancı (€), onaylanan kaizen, karar ve
+  puan bekleyenler; aylık grafik, bölüm tablosu, kazancı doğrulanmayı bekleyen kaizenler. Kaizen tamamlandığı aya sayılır
+  (bitiş boşsa başlangıç). Denetmen bu sayfayı göremez.
+- Veritabanı değişmedi. e2e testi: **372/372**.
+
 ## 24 Aralık 2026 — Doğrulanan kazanç
 
 - Onaylanmış **ve puanlanmış** kaizenin detayında **Doğrulanan Kazanç** bölümü: gerçekleşen kazanç (€) ve not. Puanlama

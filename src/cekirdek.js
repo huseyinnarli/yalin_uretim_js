@@ -8,6 +8,7 @@
 //      gunluk        işlem günlüğü
 //      ayarlar       puan kuralı sürümleri + ödül ayarları (config; hesap kuralları src/puanKurallari.js)
 //      gorevTanimlari görev tanımları listesi (öneri/kaizen açılır listesi; config), seçim doğrulama
+//      kazanc        Yönetim › Özet: beyan edilen / doğrulanan kaizen kazancı (saf hesap)
 //   1  kayitlar      öneri/kaizen okuma-yazma, liste filtresi + sayfalama, düzenleme izni, kaizen görseli
 //      bolumler      ortak bölüm listesi (öneri/kaizen açılır listesi + 5S'e dahil bayrağı), seçim doğrulama
 //   2  bes           5S denetim/tur/ödül defteri/trend, denetim fotoğrafları, bölüm silme
@@ -19,7 +20,7 @@
 //      gorevler      düzeltme/görev atamaları, Görevlerim, menü rozeti
 //      panel         panel istatistikleri + 12 ay trendi
 const MODULLER = [
-  "guvenlik", "yardimci", "gunluk", "ayarlar", "gorevTanimlari",
+  "guvenlik", "yardimci", "gunluk", "ayarlar", "gorevTanimlari", "kazanc",
   "kayitlar", "bolumler",
   "bes", "hesaplar", "kontrolFormu",
   "isimler", "aksiyon",

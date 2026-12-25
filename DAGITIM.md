@@ -208,6 +208,27 @@ kanıtlanınca yedektir.
 > Eski sürümün veritabanıyla Ekim 2026 sürümüne geçiş (ön kontrol, prova, geri dönüş): **[VERITABANI_GECIS.md](VERITABANI_GECIS.md)**.
 > Canlıdaki eski sitenin üzerine kurulum için adım adım rehber ve tuzaklar: **[GUNCELLEME_REHBERI.md](GUNCELLEME_REHBERI.md)**.
 
+### Tek komut (önerilen)
+
+```bash
+npm run guncelle -- --kontrol   # yalnız bakar: ne gelecek, engel var mı
+npm run guncelle                # günceller
+npm run guncelle -- --geri      # önceki koda döner (veriler kalır)
+```
+
+Yalnız kod değişir; `data/` ve veritabanı yerinde kalır (eksik tablo / kolonlar açılışta eklenir). **Bir kez yapılacaklar:**
+
+1. Kod klasörü GitHub'dan `git clone` ile kurulmuş olmalı.
+2. `data/config.json` içine servis adını yazın: `"servis": "YalinUretim"` (Windows `net stop/start`, Linux `systemctl`). Servis yoksa
+   `"durdur_komutu"` ve `"baslat_komutu"`.
+3. Ana yönetici şifresi varsayılan (`admin123`) olmamalı; ön kontrol bu durumda güncellemeyi durdurur.
+4. Komutu servisi durdurma yetkisi olan kullanıcıyla (Windows'ta yönetici olarak açılmış terminal) ve uygulamanın kullandığı `PORT` /
+   `YALIN_*` ortam değişkenleriyle çalıştırın.
+
+Araç içermeyen eski kurulum için: `node <yeni kod>/scripts/guncelle.js --klasor <canlı klasör>`. Sunucudaki kod elle değiştirilmişse araç durur.
+
+### Elle
+
 ```bash
 cd /home/yalinapp/app
 sudo -u yalinapp git pull

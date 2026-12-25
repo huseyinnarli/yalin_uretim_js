@@ -1335,3 +1335,25 @@ div.hub-box { cursor: default; }
 .dogrulama-form input, .dogrulama-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-weight: 400; color: var(--ink); background: #fff; }
 .dogrulama-form input { max-width: 220px; }
 .dogrulama-form .btn { justify-self: start; }
+
+/* ===== Yönetim › Özet: kaizen kazancı (partials/kazanc_ozeti.ejs) ===== */
+.kz-yil select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+.kz-kartlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.kz-kart { display: block; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; color: var(--ink); }
+.kz-kart.ana { border-left: 4px solid var(--seri-2); }
+.kz-kart span, .kz-kart small { display: block; color: var(--muted); font-size: .8rem; }
+.kz-kart strong { display: block; font-size: 1.4rem; margin: 3px 0; white-space: nowrap; }
+.kz-iki { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; margin-top: 16px; }
+.kz-iki h3 { margin: 0 0 8px; font-size: 1rem; }
+.kz-tablo { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); font-size: .9rem; }
+.kz-tablo th, .kz-tablo td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.kz-tablo th { color: var(--muted); font-size: .8rem; }
+.kz-tablo th:first-child, .kz-tablo td:first-child { text-align: left; white-space: normal; }
+.kz-tablo tbody tr:last-child td { border-bottom: 0; }
+.kz-kaydir { overflow-x: auto; }
+.kz-bekleyen { list-style: none; margin: 0; padding: 4px 16px; background: var(--card); border-radius: 12px; box-shadow: var(--shadow); }
+.kz-bekleyen li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.kz-bekleyen li:last-child { border-bottom: 0; }
+.kz-bekleyen span { white-space: nowrap; font-weight: 600; }
+@media (max-width: 860px) { .kz-iki { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .kz-kaydir .trend-svg { width: 620px; max-width: none; } .kz-tablo th, .kz-tablo td { padding: 8px; font-size: .8rem; } .kz-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kz-kart.ana { grid-column: 1 / -1; } .kz-kart strong { font-size: 1.15rem; } }
