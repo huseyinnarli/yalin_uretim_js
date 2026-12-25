@@ -6,7 +6,7 @@
 - **Panel › Bölümlerin 5S Skorları:** seçilen bölümün tur puanları sütun, fabrika ortalaması çizgi (son 12 tur). Altında bütün bölümlerin
   renkli kıyas tablosu (70 altı / 70–79 / 80–89 / 90 ve üstü); sıralanabilir, isme tıklayınca bölüm grafikte açılır.
 - Yönetim › Özet kazanç grafiği aynı görünümde. Düzeltme: paneldeki öneri/kaizen tablosu telefonda ekran dışına taşmaz.
-- **Reddedilen & Silinen:** iki sekme, **Tümü / Öneri / Kaizen** süzgeci, sayfa başına 20 kayıt.
+- **Reddedilen & Silinen:** iki sekme, **Tümü / Öneri / Kaizen** süzgeci, sayfa başına 10 kayıt; telefonda kısa kart.
 - Veritabanı değişmedi. e2e: **387/387**.
 
 ## 25 Aralık 2026 — Yöneticiler sekmesi

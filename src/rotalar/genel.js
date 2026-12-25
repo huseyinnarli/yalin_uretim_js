@@ -118,11 +118,11 @@ module.exports = function register(app) {
         tarih: v.tarih || v.baslangic || "", durum: v.durum || "", puan: v.puan,
       };
     });
-    // İki sekme (reddedilenler | silinenler), tür süzgeci (oneri | kaizen) ve 20'li sayfa; hepsi adreste
+    // İki sekme (reddedilenler | silinenler), tür süzgeci (oneri | kaizen) ve 10'lu sayfa; hepsi adreste
     const sekme = req.query.sekme === "silinenler" ? "silinenler" : "reddedilenler";
     const tip = ["oneri", "kaizen"].includes(req.query.tip) ? req.query.tip : "";
     const hepsi = sekme === "silinenler" ? silinenler : reddedilenler;
-    const sf = C.sayfala(hepsi.filter((r) => !tip || r.tip === tip), req.query.s);
+    const sf = C.sayfala(hepsi.filter((r) => !tip || r.tip === tip), req.query.s, 10);
     const arsivUrl = (d) => "/arsiv?" + new URLSearchParams(
       Object.entries({ sekme, tip, ...d }).filter(([, v]) => v).map(([k, v]) => [k, String(v)])).toString();
     res.render("arsiv", { title: "Reddedilen & Silinen", sekme, tip, sf, arsivUrl,

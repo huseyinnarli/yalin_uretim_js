@@ -481,14 +481,14 @@ async function main() {
     ok("reddedilen ana listede yok", !html.includes("Toplu 1<"));
     html = await getText("/arsiv");
     ok("reddedilen arşivde gerekçesiyle", html.includes(redNo) && html.includes("Uygulanabilir değil"));
-    // Arşiv: tür süzgeci + 20'li sayfa (geçici 21 kaizen ile)
+    // Arşiv: tür süzgeci + 10'lu sayfa (geçici 21 kaizen ile)
     for (let i = 1; i <= 21; i++) {
       await db.query("INSERT INTO kaizenler(`no`, baslangic, konu, lider, durum) VALUES(?, '2020-01-01', 'Arşiv denemesi', 'Ali Kaya', 'Reddedildi')", [`ARSDENE-${String(i).padStart(2, "0")}`]);
     }
     const arsSay = (h) => new Set(h.match(/ARSDENE-\d\d/g) || []).size;
-    const ars1 = await getText("/arsiv?tip=kaizen"), ars2 = await getText("/arsiv?tip=kaizen&s=2"), arsO = await getText("/arsiv?tip=oneri");
+    const ars1 = await getText("/arsiv?tip=kaizen"), ars2 = await getText("/arsiv?tip=kaizen&s=2") + await getText("/arsiv?tip=kaizen&s=3"), arsO = await getText("/arsiv?tip=oneri");
     ok("arşiv: öneri / kaizen süzgeci", arsO.includes(redNo) && arsSay(arsO) === 0 && !ars1.includes(redNo));
-    ok("arşiv: 20'li sayfa, süzgeç sayfa bağlantısında korunur", (ars1.match(/title-link/g) || []).length === 20
+    ok("arşiv: 10'lu sayfa, süzgeç sayfa bağlantısında korunur", (ars1.match(/title-link/g) || []).length === 10
       && ars1.includes("tip=kaizen&amp;s=2") && arsSay(ars1 + ars2) === 21);
     await db.query("DELETE FROM kaizenler WHERE `no` LIKE 'ARSDENE-%'");
 

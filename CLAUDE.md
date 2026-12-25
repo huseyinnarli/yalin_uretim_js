@@ -310,7 +310,7 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 50. **Panel grafikleri** (25 Aralık): `partials/sutun_grafik.ejs` (HTML/CSS sütun; `ic: true` = koyu, açığın parçası; panel 12 ay + kazanç özeti),
     `partials/skor_5s.ejs` (sütun = seçilen bölüm, çizgi = fabrika ortalaması, tek eksen 0–100; `.isi` renkli kıyas tablosu, renk sınırları
     70/80/90 `renk()` içinde), veri `bes.js:besSkorOzeti` (saf). SVG'yi genişliğe göre büyütme (yazı kabalaşıyor) — HTML etiket kullan.
-    **Arşiv** `/arsiv?sekme=silinenler&tip=oneri|kaizen&s=` (sunucu tarafı sekme; `#silinenler` çapası kalktı), `partials/sayfalama.ejs` ortak.
+    **Arşiv** `/arsiv?sekme=silinenler&tip=oneri|kaizen&s=` (sunucu tarafı sekme; `#silinenler` çapası kalktı; sayfa 10 kayıt, `.arsiv-tablo` kısa kart), `partials/sayfalama.ejs` ortak.
     DB değişmedi. e2e 387/387.
 
 ## Açık konular
@@ -328,8 +328,8 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 - **Bekleyen görsel öneriler** (25 Kasım, kullanıcı "sakla" dedi — sırası gelince sorulacak; önerilen sıra 1+5, sonra 2+3):
   1) 5S denetim formu telefonda: soru metni dar sütunda (tam genişlik yapılmalı), her soruda 3 ham "Dosya Seç" (toplam 69) →
   tek "Fotoğraf ekle" düğmesi + küçük önizleme (DOSYA_YOLLARI / dosyaYukleyici sayısına dikkat — tuzak 3). 2) Puan listesi
-  telefonda kişi başı ~10 satırlık kart → kısa kart (sıra · ad · net; öneri/kaizen/5S tek satır). 3) Öneri Havuzu ve
-  Reddedilen & Silinen telefonda aynı uzun kart → kısa kart. 4) Kırmızı düğme kalabalığı: puan listesinde her satırda
+  telefonda kişi başı ~10 satırlık kart → kısa kart (sıra · ad · net; öneri/kaizen/5S tek satır). 3) Öneri Havuzu
+  telefonda aynı uzun kart → kısa kart (Reddedilen & Silinen yapıldı). 4) Kırmızı düğme kalabalığı: puan listesinde her satırda
   "Kaldır", 5S'te "Sil" "Formu Gör"ün yanında → satır ayrıntısına taşı. 5) Kaizen formu ve aksiyon kapatmada ham
   "Dosya Seç" kutuları (1 ile aynı düzeltme).
 - Karar bekliyor: ZIP/Excel dosya adındaki tarih tur başlangıç tarihi (`d.tarih`) —

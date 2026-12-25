@@ -736,6 +736,13 @@ a.durum-badge.kapali:hover { background: #e8eaed; }
         margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef1f5; }
     .liste-tablo .c-islem:empty { display: none; }
     .liste-tablo .c-islem .btn-mini { padding: 7px 12px; font-size: .86rem; margin: 0; }
+    /* Reddedilen & Silinen: aynı kısa kart + red nedeni / silen bilgisi */
+    .arsiv-tablo tr { grid-template-areas: "tur no tarih" "konu konu konu" "kisi kisi durum" "neden neden neden" "silen silen szaman" "islem islem islem"; }
+    .arsiv-tablo .c-durum { margin-top: 4px; text-align: right; }
+    .arsiv-tablo .c-neden { grid-area: neden; margin-top: 4px; font-size: .84rem; color: #a4322a; }
+    .arsiv-tablo .c-silen { grid-area: silen; margin-top: 4px; font-size: .8rem; color: var(--muted); }
+    .arsiv-tablo .c-silen::before { content: "Silen: "; font-weight: 400; }
+    .arsiv-tablo .c-szaman { grid-area: szaman; margin-top: 4px; font-size: .8rem; color: var(--muted); text-align: right; }
 }
 
 @media (max-width: 640px) {
