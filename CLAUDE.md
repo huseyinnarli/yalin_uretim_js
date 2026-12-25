@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 381 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 382 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -304,6 +304,7 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     `kazanc.js:kazancDurumu` (olcum | kontrol | kesin | surmuyor | parasal_degil), süreler `OLCUM_AY/KALICILIK_AY`; `kaizenler.kazanc_turu/
     kazanc_kontrol/kalicilik/kalicilik_zamani` (EK_KOLONLAR → 50). `paraOku` binlik noktayı kabul eder (2.400). Kullanıcı deneme amaçlı
     istedi ("olmadı geri alırız") — ayrı commit. e2e 381/381.
+    Devamı: `?bolum=`, `?sira=gercek|beyan` (`KAZANC_SIRALARI`; Excel aynı sırada). Listeye "Reddedildi" durumu önerildi, kullanıcı istemedi. e2e 382/382.
 
 ## Açık konular
 

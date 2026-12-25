@@ -4,11 +4,11 @@
 
 - **Yönetim › Kazanç Takibi:** onaylanıp puanlanan kaizenlerin kazancı tek listeden girilir ve izlenir. Onaydan 1 ay sonra **ölçüm**,
   3. ayda **kalıcılık kontrolü** (geç ölçümde ölçümden en az 2 ay sonra); zamanı gelenler üstte. "Sürüyor" denince kazanç kesinleşir.
-  Süzgeçler, yıl seçimi, Excel. Tüm yöneticiler görür, puanlama yetkisi olan girer; denetmen açamaz.
+  Süzgeçler, bölüm ve yıl seçimi, kontrol tarihi / gerçekleşen / beyan sıralaması, aynı sırayla Excel. Tüm yöneticiler görür, puanlama yetkisi olan girer; denetmen açamaz.
 - **Aylık kazançtan hesapla** (aylık × 12 − harcama; hesap nota yazılır) ve **"Parasal değil"** türü (iş güvenliği, ergonomi).
 - Kaizen detayındaki Doğrulanan Kazanç kutusu aynı formu kullanır; önceden girilen değerler olduğu gibi kalır.
 - Düzeltme: para kutularında **2.400** gibi binlik noktalı yazım artık kabul edilir (kaizen formu dahil).
-- **Veritabanı (yalnız ekleme):** `kaizenler.kazanc_turu`, `kazanc_kontrol`, `kalicilik`, `kalicilik_zamani` → 50 kolon. e2e testi: **381/381**.
+- **Veritabanı (yalnız ekleme):** `kaizenler.kazanc_turu`, `kazanc_kontrol`, `kalicilik`, `kalicilik_zamani` → 50 kolon. e2e testi: **382/382**.
 
 ## 25 Aralık 2026 — Tek komutla güncelleme + Yönetim'de kazanç özeti
 

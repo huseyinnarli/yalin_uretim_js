@@ -609,9 +609,12 @@ module.exports = function register(app) {
     const yil = /^20\d{2}$/.test(metin(req.query.yil)) ? req.query.yil : "";
     const kaizenler = (await C.combinedRecords()).filter((r) => r.tip === "kaizen");
     let durum = metin(req.query.durum);
-    let t = C.kazancTakibi(kaizenler, S.bugunIso(), yil, durum);
-    if (!t.suzgecler.some((s) => s.k === durum)) { durum = ""; t = C.kazancTakibi(kaizenler, S.bugunIso(), yil); }
-    return { ...t, yil, durum, kaizenler, sorguMetni: new URLSearchParams({ durum, yil }).toString() };
+    const sira = Object.hasOwn(C.KAZANC_SIRALARI, metin(req.query.sira)) ? metin(req.query.sira) : "";
+    const ek = { bolum: metin(req.query.bolum).trim(), sira };
+    let t = C.kazancTakibi(kaizenler, S.bugunIso(), yil, durum, ek);
+    if (!t.suzgecler.some((s) => s.k === durum)) { durum = ""; t = C.kazancTakibi(kaizenler, S.bugunIso(), yil, "", ek); }
+    const adres = (d) => new URLSearchParams({ durum: d, yil, ...ek }).toString();
+    return { ...t, yil, durum, ...ek, siralar: Object.entries(C.KAZANC_SIRALARI), kaizenler, adres, sorguMetni: adres(durum) };
   };
   app.get("/yonetici/kazanc", adminRequired, sar(async (req, res) => {
     const { kaizenler, ...t } = await kazancSayfasi(req);

@@ -1574,6 +1574,11 @@ async function main() {
     ok("kazanç durumu: onaydan 1 ay sonra ölçüm (ay sonu taşmaz), zamanı gelince işaretlenir", kD(kO, "2026-02-27").tarih === "2026-02-28"
       && !kD(kO, "2026-02-27").gecti && kD(kO, "2026-02-28").gecti && kD({ ...kO, puan: null }, "2026-02-28") === null);
     ok("kazanç durumu: 3. ay kontrolü, geç ölçümde en az 2 ay sonra", kT(kO, "2026-02-10") === "2026-04-30" && kT(kO, "2026-06-15") === "2026-08-15");
+    const kL = [["1", 100, 900, "Montaj"], ["2", 300, 100, "Boya"], ["3", null, 500, "montaj"]].map(([no, g, b, bolum]) =>
+      ({ ...kO, no, bolum, bitis: "2026-01-20", dogrulanan_kazanc: g, onceki_maliyet: b, sonraki_maliyet: 0 }));
+    const kS = (ek) => require("../src/servis/kazanc").kazancTakibi(kL, "2026-02-10", "", "", ek).satirlar.map((s) => s.k.no).join();
+    ok("Kazanç Takibi: tutara göre sıralama (tutarsız altta) + bölüm süzgeci", kS({ sira: "gercek" }) === "2,1,3" && kS({ sira: "beyan" }) === "1,3,2"
+      && kS({ bolum: "Montaj", sira: "beyan" }) === "1,3");
     const ktP = (f) => post("/kaizen/dogrula", { csrf_token: csrf, no: "ÖSKFR9908-02", don: "/yonetici/kazanc?durum=&yil=", ...f });
     const ktS = async () => (await db.query("SELECT dogrulanan_kazanc AS k, kazanc_turu AS t, kazanc_kontrol AS c, kalicilik AS s, dogrulama_notu AS n FROM kaizenler WHERE `no` = ?", ["ÖSKFR9908-02"]))[0][0];
     await ktP({ kazanc_turu: "parasal", dogrulanan_kazanc: "" });
@@ -1592,7 +1597,7 @@ async function main() {
     await ktP({ kazanc_turu: "parasal_degil", dogrulanan_kazanc: "500", dogrulama_notu: "Ergonomi" });
     ks = await ktS();
     ok("parasal değil: tutar, tarih ve kalıcılık temizlenir", ks.k === null && ks.t === "parasal_degil" && ks.c === null && ks.s === null && ks.n === "Ergonomi");
-    ok("Kazanç Takibi: geçersiz süzgeç hepsine döner", (await getText("/yonetici/kazanc?durum=xx&yil=ab")).includes("k-ÖSKFR9908-02"));
+    ok("Kazanç Takibi: geçersiz süzgeç hepsine döner", (await getText("/yonetici/kazanc?durum=xx&yil=ab&sira=toString")).includes("k-ÖSKFR9908-02"));
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

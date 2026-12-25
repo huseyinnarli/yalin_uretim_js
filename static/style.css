@@ -1362,7 +1362,8 @@ div.hub-box { cursor: default; }
 .kt-suz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
 .kt-suz .btn-mini { background: #fff; color: var(--ink); }
 .kt-suz .btn-mini.aktif { background: var(--primary); border-color: var(--primary); color: #fff; }
-.kt-suz form { margin-left: auto; }
+.kt-suz { margin-bottom: 8px; }
+.kt-secim { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; }
 .kt-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 110px 215px; gap: 12px; align-items: center; padding: 11px 16px; font-size: .9rem; }
 .kt-bas { color: var(--muted); font-size: .8rem; font-weight: 700; }
 .kt-satir { background: var(--card); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; }
@@ -1391,5 +1392,6 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
     .kt-izgara { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .kt-konu, .kt-izgara > span:last-child { grid-column: 1 / -1; }
     .kt-izgara [data-ad]::before { content: attr(data-ad); display: block; color: var(--muted); font-size: .72rem; }
-    .kt-suz form { margin-left: 0; }
+    .kt-secim label { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
+    .kt-secim select { width: 65%; }
 }

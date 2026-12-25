@@ -1,5 +1,6 @@
 // Kazanç Takibi (durum + kontrol tarihleri) ve Yönetim › Özet: onaylı kaizenlerin beyan edilen ve doğrulanan kazancı (€), yıl bazında. Saf hesap (katman 0; veritabanına dokunmaz).
 // Bir kaizen TAMAMLANMA ayına (bitis; boşsa başlangıç) sayılır. Beyan = önceki − sonraki maliyet (zarar eksi sayılır).
+const L = require("../liste");
 const { maliyetFarki } = require("./yardimci");
 
 const kurus = (n) => Math.round(n * 100) / 100;
@@ -40,25 +41,30 @@ function kazancDurumu(k, bugun) {
   return { durum, ad: DURUM_ADI[durum], tarih, gecti: !!tarih && tarih <= bugun };
 }
 
-// Takip listesi: zamanı gelenler ve en eski tarih üstte, tarihi olmayanlar (biten işler) altta
-function kazancTakibi(kaizenler, bugun, yil = "", durum = "") {
+// Takip listesi. Sıra: "" kontrol tarihi (en eski üstte, tarihi olmayan biten işler altta) | gercek | beyan (yüksekten düşüğe; tutarsızlar altta)
+const KAZANC_SIRALARI = { "": "Kontrol tarihi", gercek: "Gerçekleşen (yüksekten)", beyan: "Beyan (yüksekten)" };
+function kazancTakibi(kaizenler, bugun, yil = "", durum = "", { bolum = "", sira = "" } = {}) {
   const hepsi = kaizenler.filter(puanliMi).map((k) => {
     const f = maliyetFarki(k);
     return { k, kd: kazancDurumu(k, bugun), beyan: f ? f.fark : null, yil: String(k.bitis || k.baslangic || "").slice(0, 4) };
   });
   const yillar = [...new Set(hepsi.map((s) => s.yil).filter((y) => /^\d{4}$/.test(y)))].sort().reverse();
-  const yilda = hepsi.filter((s) => !yil || s.yil === yil);
+  const bolumler = [...new Map(hepsi.map((s) => String(s.k.bolum || "").trim()).filter(Boolean).map((b) => [L.anahtar(b), b])).values()]
+    .sort((a, b) => a.localeCompare(b, "tr"));
+  const bolumK = bolum ? L.anahtar(bolum) : "";
+  const yilda = hepsi.filter((s) => (!yil || s.yil === yil) && (!bolumK || L.anahtar(s.k.bolum || "") === bolumK));
   const uyar = (s, d) => !d || (d === "zamani" ? s.kd.gecti : s.kd.durum === d);
   const suzgecler = [["", "Hepsi"], ["zamani", "Zamanı gelen"], ...Object.entries(DURUM_ADI)]
     .map(([k, ad]) => ({ k, ad, adet: yilda.filter((s) => uyar(s, k)).length }));
+  const tutar = (s) => { const v = sira === "beyan" ? s.beyan : s.k.dogrulanan_kazanc; return v === null || v === undefined ? -1e15 : Number(v); };
   const satirlar = yilda.filter((s) => uyar(s, durum))
-    .sort((a, b) => (a.kd.tarih || "9999").localeCompare(b.kd.tarih || "9999") || String(b.k.no).localeCompare(String(a.k.no)));
+    .sort((a, b) => (sira ? tutar(b) - tutar(a) || 0 : 0) || (a.kd.tarih || "9999").localeCompare(b.kd.tarih || "9999") || String(b.k.no).localeCompare(String(a.k.no)));
   const toplam = { beyan: 0, gercek: 0 };
   for (const s of satirlar) {
     toplam.beyan = kurus(toplam.beyan + (s.beyan || 0));
     toplam.gercek = kurus(toplam.gercek + (Number(s.k.dogrulanan_kazanc) || 0));
   }
-  return { satirlar, suzgecler, yillar, toplam };
+  return { satirlar, suzgecler, yillar, bolumler, toplam };
 }
 
 function kazancOzeti(kaizenler, yil) {
@@ -92,4 +98,4 @@ function kazancOzeti(kaizenler, yil) {
     bolumler: [...bolumler.values()].sort((a, b) => b.dogrulanan - a.dogrulanan || b.beyan - a.beyan) };
 }
 
-module.exports = { kazancOzeti, kazancDurumu, kazancTakibi, kalicilikTarihi };
+module.exports = { kazancOzeti, kazancDurumu, kazancTakibi, kalicilikTarihi, KAZANC_SIRALARI };

@@ -11,12 +11,14 @@
 
 <nav class="kt-suz" aria-label="Durum">
     <% for (const s of suzgecler) { %>
-    <a class="btn-mini<%= s.k === durum ? ' aktif' : '' %>" href="/yonetici/kazanc?durum=<%= s.k %>&amp;yil=<%= yil %>"<%- s.k === durum ? ' aria-current="page"' : '' %>><%= s.ad %> <b><%= s.adet %></b></a>
+    <a class="btn-mini<%= s.k === durum ? ' aktif' : '' %>" href="/yonetici/kazanc?<%= adres(s.k) %>"<%- s.k === durum ? ' aria-current="page"' : '' %>><%= s.ad %> <b><%= s.adet %></b></a>
     <% } %>
-    <form method="get" action="/yonetici/kazanc" class="kz-yil"><input type="hidden" name="durum" value="<%= durum %>">
+</nav>
+    <form method="get" action="/yonetici/kazanc" class="kz-yil kt-secim"><input type="hidden" name="durum" value="<%= durum %>">
+        <label>Bölüm <select name="bolum" onchange="this.form.submit()"><option value="">Tümü</option><% for (const b of bolumler) { %><option<%= b === bolum ? ' selected' : '' %>><%= b %></option><% } %></select></label>
+        <label>Sırala <select name="sira" onchange="this.form.submit()"><% for (const [k, ad] of siralar) { %><option value="<%= k %>"<%= k === sira ? ' selected' : '' %>><%= ad %></option><% } %></select></label>
         <label>Tamamlanma yılı <select name="yil" onchange="this.form.submit()"><option value="">Tümü</option><% for (const y of yillar) { %><option<%= y === yil ? ' selected' : '' %>><%= y %></option><% } %></select></label>
         <noscript><button class="btn-mini">Göster</button></noscript></form>
-</nav>
 
 <% if (!satirlar.length) { %><div class="empty">Bu seçimde kaizen yok.</div><% } else { %>
 <div class="kt-liste">
