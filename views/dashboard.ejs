@@ -155,55 +155,59 @@
         alanlarını tek tek seçersiniz; ek yönetici yalnızca işaretlenen alanlarda işlem yapar. Her hesap kendi
         <strong>kullanıcı adı</strong> ve şifresiyle girer; ana yöneticinin kullanıcı adı <code>admin</code>'dir.</p>
 
+    <%# Hepsi kapalı gelir; aynı "name" sayesinde bir tanesi açılınca diğeri kapanır. ?ac=<id|yeni>: hatalı kayıttan sonra açık gelsin %>
+    <details class="ynt ynt-yeni" name="yonetici" id="yeni-yonetici"<%= yonetici_ac === 'yeni' || !yoneticiler.length ? ' open' : '' %>>
+        <summary><span class="btn primary"><%- ik('plus') %> Yeni yönetici ekle</span></summary>
+        <form method="post" action="/yonetici/yonetici/ekle" class="ynt-ic yetki-form" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+            <div class="row">
+                <div class="field"><label>Ad</label><input type="text" name="ad" required></div>
+                <div class="field"><label>Soyad</label><input type="text" name="soyad"></div>
+                <div class="field"><label>Kullanıcı adı <small>(boş = otomatik)</small></label>
+                    <input type="text" name="kullanici_adi" maxlength="32"
+                           autocapitalize="none" spellcheck="false" placeholder="ör. ayse.kaya"></div>
+                <div class="field"><label>Şifre <small>(en az 6 karakter)</small></label>
+                    <input type="password" name="sifre" minlength="6" required autocomplete="new-password"></div>
+            </div>
+            <label class="file-label">Yetki alanları</label>
+            <% yetkiKutulari([]) %>
+            <div class="ynt-alt"><button type="submit" class="btn primary">Yöneticiyi ekle</button></div>
+        </form>
+    </details>
+
     <% if (yoneticiler.length) { %>
-    <div class="denetmen-liste" style="margin-bottom:18px">
-        <% for (const y of yoneticiler) { %>
-        <form method="post" action="/yonetici/yonetici/guncelle" class="yonetici-satir yetki-form" autocomplete="off">
+    <p class="bos-not ynt-ipucu">Yetkilerini, şifresini değiştirmek veya silmek için isme tıklayın.</p>
+    <% const yetkiAd = Object.fromEntries(yetki_gruplari.flatMap((g) => g.yetkiler.map((t) => [t.k, t.ad])));
+       for (const y of yoneticiler) { const yl = (y.yetkiler || []).filter((k) => yetkiAd[k]); %>
+    <details class="ynt" name="yonetici" id="y-<%= y.id %>"<%= yonetici_ac === y.id ? ' open' : '' %>>
+        <summary>
+            <span class="ynt-ad"><%- ik('user') %> <strong><%= y.ad %></strong> <small><%= y.kullanici_adi || '' %></small></span>
+            <span class="ynt-ozet" title="<%= yl.map((k) => yetkiAd[k]).join(', ') %>"><b><%= yl.length %> yetki</b> <%= yl.map((k) => yetkiAd[k]).join(', ') %></span>
+        </summary>
+        <form method="post" action="/yonetici/yonetici/guncelle" class="ynt-ic yetki-form" autocomplete="off">
             <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
             <input type="hidden" name="id" value="<%= y.id %>">
-            <div class="yonetici-ust">
-                <span class="ds-ad"><%- ik('user') %> <strong><%= y.ad %></strong></span>
-                <div class="yonetici-islem">
-                    <label class="kullanici-kutu" title="Giriş kullanıcı adı"><span>Kullanıcı adı</span>
-                        <input type="text" name="kullanici_adi" value="<%= y.kullanici_adi || '' %>" required maxlength="32"
-                               autocapitalize="none" spellcheck="false"></label>
-                    <input type="password" name="sifre" placeholder="Yeni şifre (boş=değişmez)" minlength="6"
-                           class="yonetici-sifre" autocomplete="new-password">
-                    <button type="submit" class="btn-mini edit">Kaydet</button>
-                </div>
-            </div>
             <% yetkiKutulari(y.yetkiler) %>
-            <div class="yonetici-alt">
+            <div class="row">
+                <div class="field"><label>Kullanıcı adı</label>
+                    <input type="text" name="kullanici_adi" value="<%= y.kullanici_adi || '' %>" required maxlength="32"
+                           autocapitalize="none" spellcheck="false"></div>
+                <div class="field"><label>Yeni şifre <small>(boş = değişmez)</small></label>
+                    <input type="password" name="sifre" minlength="6" autocomplete="new-password"></div>
+            </div>
+            <div class="ynt-alt">
+                <button type="submit" class="btn primary">Kaydet</button>
                 <span class="bos-not">Oluşturma: <%= y.olusturma %></span>
                 <button type="submit" formaction="/yonetici/yonetici/sil" class="btn-mini del" formnovalidate
-                        onclick="return confirm('Bu yönetici silinsin mi?');">Sil</button>
+                        data-onay="<%= y.ad %> yöneticiliği silinsin mi? Bu hesapla artık giriş yapılamaz."
+                        onclick="return confirm(this.dataset.onay);"><%- ik('trash-2') %> Yöneticiyi sil</button>
             </div>
         </form>
-        <% } %>
-    </div>
-    <% } else { %>
-    <p class="bos-not" style="margin-bottom:18px">Henüz ek yönetici yok.</p>
+    </details>
     <% } %>
-
-    <form method="post" action="/yonetici/yonetici/ekle" class="yeni-yonetici yetki-form" autocomplete="off">
-        <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-        <div class="row">
-            <div class="field"><label>Ad</label><input type="text" name="ad" required></div>
-            <div class="field"><label>Soyad</label><input type="text" name="soyad"></div>
-            <div class="field"><label>Kullanıcı adı <small>(boş = otomatik)</small></label>
-                <input type="text" name="kullanici_adi" maxlength="32"
-                       autocapitalize="none" spellcheck="false" placeholder="ör. ayse.kaya"></div>
-            <div class="field">
-                <label>Şifre <small>(en az 6 karakter)</small></label>
-                <input type="password" name="sifre" minlength="6" required autocomplete="new-password">
-            </div>
-        </div>
-        <label class="file-label">Yetki alanları</label>
-        <% yetkiKutulari([]) %>
-        <div class="form-actions">
-            <button type="submit" class="btn primary">+ Yönetici Ekle</button>
-        </div>
-    </form>
+    <% } else { %>
+    <p class="bos-not">Henüz ek yönetici yok.</p>
+    <% } %>
 </div>
 </section>
 <% } %>

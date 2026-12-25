@@ -1,5 +1,10 @@
 # Sürüm Notları
 
+## 25 Aralık 2026 — Yöneticiler sekmesi
+
+- Yönetim › **Yöneticiler:** liste kapalı gelir (ad, kullanıcı adı, yetki özeti); isme tıklayınca yetkiler, şifre ve silme açılır, aynı anda
+  tek kişi açık kalır. **Yeni yönetici ekle** düğmesi en üstte. Silme onayında kişinin adı yazar. Veritabanı değişmedi. e2e: **384/384**.
+
 ## 25 Aralık 2026 — Kazanç Takibi
 
 - **Yönetim › Kazanç Takibi:** onaylanıp puanlanan kaizenlerin kazancı tek listeden girilir ve izlenir. Onaydan 1 ay sonra **ölçüm**,

@@ -159,6 +159,7 @@ module.exports = function register(app) {
         ? (await C.loadYoneticiler()).map((y) => ({ ...y, ...Y.yetkiGenislet(y.yetkiler) }))
         : [],
       yetki_gruplari: Y.YETKI_GRUPLARI,
+      yonetici_ac: String(req.query.ac || ""), // Yöneticiler sekmesinde açık gelecek satır (hatalı kayıttan dönüş)
       rehber_acik: req.anaYonetici ? await C.rehberAcik() : true,
     });
   }));
@@ -170,21 +171,21 @@ module.exports = function register(app) {
     const yetkiler = yetkileriOku(req);
     if (!ad) {
       flash(req, "error", "Yönetici adı gerekli.");
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect("/yonetici?ac=yeni#yoneticiler");
     }
     if (sifre.length < 6) {
       flash(req, "error", "Yönetici şifresi en az 6 karakter olmalı.");
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect("/yonetici?ac=yeni#yoneticiler");
     }
     if (!yetkiler.length) {
       flash(req, "error", "En az bir yetki alanı seçmelisiniz.");
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect("/yonetici?ac=yeni#yoneticiler");
     }
     // Kimlik kullanıcı adından belirlenir; şifrelerin farklı olması gerekmez (eskiden şifre = kimlikti)
     const ka = await kullaniciAdiAl(req, ad);
     if (ka.hata) {
       flash(req, "error", ka.hata);
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect("/yonetici?ac=yeni#yoneticiler");
     }
     await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma, kullanici_adi) VALUES(?,?,?,?,?,?)",
       [C.uid(), ad, C.hashPassword(sifre), js(yetkiler), S.zamanTr(), ka.k]);
@@ -203,19 +204,19 @@ module.exports = function register(app) {
     const yetkiler = yetkileriOku(req);
     if (!yetkiler.length) {
       flash(req, "error", "En az bir yetki alanı seçmelisiniz.");
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect(`/yonetici?ac=${encodeURIComponent(id)}#yoneticiler`);
     }
     const yeniSifre = String(req.body.sifre || "").trim();
     if (yeniSifre && yeniSifre.length < 6) {
       flash(req, "error", "Yönetici şifresi en az 6 karakter olmalı.");
-      return res.redirect("/yonetici#yoneticiler");
+      return res.redirect(`/yonetici?ac=${encodeURIComponent(id)}#yoneticiler`);
     }
     // Kullanıcı adı alanı formda varsa ve değiştiyse güncellenir (alan yoksa/boşsa dokunulmaz)
     const yeniK = I.kullaniciAdiAnahtar(req.body.kullanici_adi);
     const kDegisti = !!yeniK && yeniK !== I.kullaniciAdiAnahtar(y.kullanici_adi);
     if (kDegisti) {
       const hata = await C.kullaniciAdiHatasi(yeniK, { tablo: "yoneticiler", id });
-      if (hata) { flash(req, "error", hata); return res.redirect("/yonetici#yoneticiler"); }
+      if (hata) { flash(req, "error", hata); return res.redirect(`/yonetici?ac=${encodeURIComponent(id)}#yoneticiler`); }
     }
     await calistir("UPDATE yoneticiler SET yetkiler = ? WHERE id = ?", [js(yetkiler), id]);
     if (yeniSifre) await calistir("UPDATE yoneticiler SET sifre = ? WHERE id = ?", [C.hashPassword(yeniSifre), id]);

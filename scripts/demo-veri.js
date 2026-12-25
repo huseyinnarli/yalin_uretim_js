@@ -101,6 +101,8 @@ async function main() {
   }
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
     [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "odul", "bes_plan"]), S.zamanTr()]);
+  await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
+    [C.uid(), "Burak Demir", C.hashPassword(C.uid() + C.uid()), js(["bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
 
   // --- 5S: iki tamamlanmış (ödülleri işlenmiş) tur + bu ayın planı ---
   const turlar = [ayBasi(2), ayBasi(1), ayBasi(0)];

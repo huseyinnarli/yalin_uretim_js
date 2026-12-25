@@ -147,22 +147,12 @@ legend { font-weight: 700; padding: 0 8px; color: var(--primary); }
 /* Ek yönetici yetki kutuları + satırları */
 .yetki-kutulari { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; }
 .yetki-kutulari .chk { flex: 1 1 200px; }
-.yonetici-satir { display: block; border: 1px solid var(--line); border-radius: 10px;
-    padding: 12px 14px; margin-bottom: 12px; background: #fff; }
-.yonetici-ust { display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 10px; }
-.yonetici-islem { display: flex; gap: 8px; align-items: center; }
-.yonetici-sifre { max-width: 220px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; font-size: .85rem; }
-.yonetici-alt { display: flex; justify-content: space-between; align-items: center;
-    margin-top: 8px; gap: 10px; }
-.yeni-yonetici { border-top: 1px dashed var(--line); padding-top: 14px; }
 /* Hesap satırında kullanıcı adı kutusu: küçük etiket + kutu tek parça */
 .kullanici-kutu { display: inline-flex; align-items: stretch; gap: 0; margin: 0; font-weight: 400; }
 .kullanici-kutu span { display: flex; align-items: center; font-size: .74rem; color: var(--muted); background: #eef1f6;
     border: 1px solid var(--line); border-right: 0; border-radius: 7px 0 0 7px; padding: 0 7px; white-space: nowrap; }
 .kullanici-kutu input[type=text] { border-radius: 0 7px 7px 0 !important; font-family: ui-monospace, Consolas, monospace;
     font-size: .84rem !important; width: 150px; max-width: 150px; padding: 6px 8px; border: 1px solid var(--line); }
-.yonetici-islem { flex-wrap: wrap; }
 @media (max-width: 700px) {
     .denetmen-satir .hesap-form { flex-wrap: wrap; width: 100%; }
     .denetmen-satir .hesap-form .kullanici-kutu { flex: 1 1 100%; }
@@ -1395,3 +1385,31 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
     .kt-secim label { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; }
     .kt-secim select { width: 65%; }
 }
+
+/* ===== Yönetim › Yöneticiler: isme tıklayınca açılan satırlar ===== */
+.ynt { border: 1px solid var(--line); border-radius: 10px; background: #fff; margin-bottom: 8px; }
+.ynt > summary { display: flex; align-items: center; gap: 16px; padding: 12px 16px; cursor: pointer; list-style: none; }
+.ynt > summary::-webkit-details-marker { display: none; }
+.ynt:not(.ynt-yeni) > summary::after { content: "▾"; color: var(--muted); }
+.ynt:not(.ynt-yeni)[open] > summary::after { content: "▴"; }
+.ynt:not(.ynt-yeni) > summary:hover { background: #f7f9fb; border-radius: 10px; }
+.ynt-ad { flex: 0 0 auto; }
+.ynt-ad small { color: var(--muted); margin-left: 6px; }
+.ynt-ozet { flex: 1 1 0; min-width: 0; color: var(--muted); font-size: .84rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ynt-ozet b { color: var(--ink); margin-right: 6px; }
+.ynt-ic { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+.ynt-alt { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.ynt-alt .btn-mini.del { margin-left: auto; }
+.ynt-yeni { margin-bottom: 16px; }
+.ynt-yeni:not([open]) { border: 0; background: none; }
+.ynt-yeni:not([open]) > summary { padding: 0; }
+.ynt-ipucu { margin: 0 0 8px; }
+@media (max-width: 640px) {
+    .ynt > summary { flex-wrap: wrap; gap: 4px 12px; }
+    .ynt-ad { flex: 1 1 0; }
+    .ynt:not(.ynt-yeni) > summary::after { order: 2; }
+    .ynt-ozet { order: 3; flex: 1 1 100%; }
+}
+.ynt .yetki-kutulari { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.ynt .yetki-kutulari .chk { align-items: flex-start; }
+.ynt .yetki-kutulari input { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 4px; }

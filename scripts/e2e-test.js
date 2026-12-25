@@ -759,6 +759,12 @@ async function main() {
       await post("/yonetici/yonetici/guncelle", { csrf_token: csrf, id: py.id, yetkiler: "bes_plan", kullanici_adi: "plan.s", sifre: "" });
       const degisen = (await yK()).kullanici_adi;
       await post("/yonetici/yonetici/guncelle", { csrf_token: csrf, id: py.id, yetkiler: "bes_plan", kullanici_adi: "plan.sorumlu", sifre: "" });
+      const yh = await getText("/yonetici");
+      ok("Yöneticiler: satırlar ve ekleme formu kapalı gelir, silme onayında isim var", new RegExp(`id="y-${py.id}">`).test(yh)
+        && /id="yeni-yonetici">/.test(yh) && yh.includes('data-onay="Plan Sorumlu yöneticiliği silinsin mi?'));
+      const yr = await post("/yonetici/yonetici/guncelle", { csrf_token: csrf, id: py.id, kullanici_adi: "plan.sorumlu" });
+      ok("yetkisiz kayıt reddedilir, o yönetici açık döner", konum(yr) === `/yonetici?ac=${py.id}#yoneticiler`
+        && (await getText(`/yonetici?ac=${py.id}`)).includes(`id="y-${py.id}" open>`));
       ok("ek yönetici kullanıcı adı değiştirilebilir", degisen === "plan.s" && (await yK()).kullanici_adi === "plan.sorumlu");
     }
     const hp = require("../src/cekirdek").hashPassword;
