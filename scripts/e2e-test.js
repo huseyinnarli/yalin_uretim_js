@@ -414,7 +414,7 @@ async function main() {
     // --- Silinen kayıtlar + geri yükleme ---
     csrf = csrfFrom(await getText("/liste"));
     await post("/sil", { csrf_token: csrf, tip: "kaizen", no: kno });
-    let sil = await getText("/arsiv");
+    let sil = await getText("/arsiv?sekme=silinenler");
     ok("silinen kayıt arşivde", sil.includes(kno));
     html = await getText("/liste");
     ok("silinen kayıt ana listede yok", !html.includes(kno));
@@ -422,7 +422,7 @@ async function main() {
     await post("/silinenler/geri", { csrf_token: csrf, id: sid });
     html = await getText("/liste");
     ok("geri yüklenen kayıt listede", html.includes(kno));
-    sil = await getText("/arsiv");
+    sil = await getText("/arsiv?sekme=silinenler");
     ok("geri yüklenen kayıt arşivden çıktı", !sil.includes(kno));
 
     // =====================================================================
@@ -481,6 +481,16 @@ async function main() {
     ok("reddedilen ana listede yok", !html.includes("Toplu 1<"));
     html = await getText("/arsiv");
     ok("reddedilen arşivde gerekçesiyle", html.includes(redNo) && html.includes("Uygulanabilir değil"));
+    // Arşiv: tür süzgeci + 20'li sayfa (geçici 21 kaizen ile)
+    for (let i = 1; i <= 21; i++) {
+      await db.query("INSERT INTO kaizenler(`no`, baslangic, konu, lider, durum) VALUES(?, '2020-01-01', 'Arşiv denemesi', 'Ali Kaya', 'Reddedildi')", [`ARSDENE-${String(i).padStart(2, "0")}`]);
+    }
+    const arsSay = (h) => new Set(h.match(/ARSDENE-\d\d/g) || []).size;
+    const ars1 = await getText("/arsiv?tip=kaizen"), ars2 = await getText("/arsiv?tip=kaizen&s=2"), arsO = await getText("/arsiv?tip=oneri");
+    ok("arşiv: öneri / kaizen süzgeci", arsO.includes(redNo) && arsSay(arsO) === 0 && !ars1.includes(redNo));
+    ok("arşiv: 20'li sayfa, süzgeç sayfa bağlantısında korunur", (ars1.match(/title-link/g) || []).length === 20
+      && ars1.includes("tip=kaizen&amp;s=2") && arsSay(ars1 + ars2) === 21);
+    await db.query("DELETE FROM kaizenler WHERE `no` LIKE 'ARSDENE-%'");
 
     // --- Denetmen hesabı (bölüm lideri olmayan) + düzeltme ataması ---
     csrf = csrfFrom(await getText("/yonetici"));
@@ -575,7 +585,8 @@ async function main() {
     r = await get("/liste");
     ok("denetmen listeyi görüyor", r.status === 200);
     html = await getText("/arsiv");
-    ok("denetmen arşivi görüyor ama işlem butonu yok", html.includes(redNo) && !html.includes("Kalıcı Sil"));
+    ok("denetmen arşivi görüyor ama işlem butonu yok", html.includes(redNo) && !html.includes("Kalıcı Sil")
+      && !(await getText("/arsiv?sekme=silinenler")).includes("Kalıcı Sil"));
     r = await get(`/oneri/duzenle?no=${encodeURIComponent(digerNo)}`);
     ok("denetmen atanmamış kaydı düzenleyemez", r.status === 302 && konum(r).startsWith("/detay"));
     r = await post("/durum", { csrf_token: csrf, tip: "oneri", no: digerNo, durum: "Onaylandı" });
@@ -1152,6 +1163,8 @@ async function main() {
     html = await getText("/panel");
     ok("5S trendinde geçmişi olan 5S dışı bölüm görünür, hiç denetimi olmayan görünmez",
       html.includes("Kaynakhane") && !html.includes("İdari İşler"));
+    ok("panel: 5S sütun + ortalama grafiği ve renkli kıyas tablosu", html.includes('id="skor5s"') && html.includes('class="isi"')
+      && /class="cg-sutun"/.test(html) && html.includes("Fabrika ortalaması"));
     // Eski kayıttaki (listeden kalkmış) bölüm düzenlemede korunur
     const [[eskiKz]] = await db.query("SELECT `no` FROM kaizenler WHERE bolum = 'Kaynak' LIMIT 1");
     csrf = await girisYap("admin123");

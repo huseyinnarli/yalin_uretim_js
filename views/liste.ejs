@@ -135,17 +135,7 @@
 </table>
 </div>
 
-<% if (sf.sayfaSayisi > 1) { %>
-<nav class="sayfalama" aria-label="Sayfalar">
-    <% if (sf.sayfa > 1) { %><a class="btn-mini" href="<%= sayfaUrl(sf.sayfa - 1) %>">‹ Önceki</a><% } %>
-    <% for (let n = 1; n <= sf.sayfaSayisi; n++) {
-         if (n === 1 || n === sf.sayfaSayisi || Math.abs(n - sf.sayfa) <= 2) { %>
-        <% if (n === sf.sayfa) { %><span class="btn-mini aktif"><%= n %></span>
-        <% } else { %><a class="btn-mini" href="<%= sayfaUrl(n) %>"><%= n %></a><% } %>
-    <% } else if (Math.abs(n - sf.sayfa) === 3) { %><span class="sayfa-bosluk">…</span><% } } %>
-    <% if (sf.sayfa < sf.sayfaSayisi) { %><a class="btn-mini" href="<%= sayfaUrl(sf.sayfa + 1) %>">Sonraki ›</a><% } %>
-</nav>
-<% } %>
+<%- include('partials/sayfalama', { sf, sayfaUrl }) %>
 <% } else { %>
 <div class="empty">Filtreye uyan kayıt yok.</div>
 <% } %>

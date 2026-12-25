@@ -273,6 +273,26 @@ async function besSTrendTablo() {
   return [basliklar, satirlar];
 }
 
+// Panel 5S grafiği (saf): tur ortalamaları + her bölümün son skoru ve bir önceki denetimi; en düşük skor üstte (öncelik)
+function besSkorOzeti([basliklar, satirlar]) {
+  const turlar = basliklar.map((b, i) => {
+    const puanlar = satirlar.map((s) => s.hucreler[i]).filter(Boolean).map((h) => h.puan);
+    return { ad: b.ad, tarih: b.tarih, adet: puanlar.length, ort: puanlar.length ? Math.round(puanlar.reduce((a, x) => a + x, 0) / puanlar.length) : null };
+  });
+  const bolumler = [];
+  for (const s of satirlar) {
+    const son = s.hucreler.findLastIndex(Boolean);
+    if (son < 0) continue;
+    const { puan, fark } = s.hucreler[son];
+    bolumler.push({ ad: s.ad, puan, fark, onceki: fark === null ? null : puan - fark, tur: basliklar[son].ad, guncel: son === basliklar.length - 1 });
+  }
+  bolumler.sort((a, b) => a.puan - b.puan || a.ad.localeCompare(b.ad, "tr"));
+  const secili = turlar.map((t, i) => (t.adet ? i : -1)).filter((i) => i >= 0).slice(-12); // grafikte son 12 tur
+  const seriler = satirlar.map((s) => ({ ad: s.ad, puanlar: secili.map((i) => (s.hucreler[i] ? s.hucreler[i].puan : null)) }))
+    .filter((s) => s.puanlar.some((v) => v !== null));
+  return { turlar: secili.map((i) => turlar[i]), seriler, bolumler, denetimsiz: satirlar.length - bolumler.length };
+}
+
 // Bir 5S turunun ödülleri işlendi mi (işlendiyse o turdaki denetimler revize edilemez)
 async function turIslendi(tarih) {
   return Boolean(await tek("SELECT 1 FROM odul_islenen WHERE tarih = ?", [tarih || ""]));
@@ -305,5 +325,5 @@ module.exports = {
   bolumDenetimleri, sonDenetim, denetimKriterPuanlari, denetimTarihi, denetimFotolari,
   turAdiUret, besSTurAdi, besSTurlar, besSPlanTur, besSSonSonucTur, aksiyonSayilari, besSTurSiralama,
   besSTurTamam, besSTurEksikler, besSIsle, besSArsivAylar, besSGecmisTurlar,
-  besSPlanSatirlari, besSTrendTablo, turIslendi, saveDenetimFotolar,
+  besSPlanSatirlari, besSTrendTablo, besSkorOzeti, turIslendi, saveDenetimFotolar,
 };

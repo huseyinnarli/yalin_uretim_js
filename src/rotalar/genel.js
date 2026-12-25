@@ -41,7 +41,7 @@ module.exports = function register(app) {
       ist: await C.dashboardIstatistik(),
       havuz: await C.havuzOzeti(S.bugunIso()),
       puan_bekleyen: await puanBekleyenSayisi(req),
-      trend_basliklar: trendBasliklar, trend_satirlar: trendSatirlar,
+      skor: C.besSkorOzeti([trendBasliklar, trendSatirlar]),
     });
   }));
 
@@ -118,7 +118,17 @@ module.exports = function register(app) {
         tarih: v.tarih || v.baslangic || "", durum: v.durum || "", puan: v.puan,
       };
     });
-    res.render("arsiv", { title: "Reddedilen & Silinen", reddedilenler, silinenler, bu_sayfa: req.originalUrl });
+    // İki sekme (reddedilenler | silinenler), tür süzgeci (oneri | kaizen) ve 20'li sayfa; hepsi adreste
+    const sekme = req.query.sekme === "silinenler" ? "silinenler" : "reddedilenler";
+    const tip = ["oneri", "kaizen"].includes(req.query.tip) ? req.query.tip : "";
+    const hepsi = sekme === "silinenler" ? silinenler : reddedilenler;
+    const sf = C.sayfala(hepsi.filter((r) => !tip || r.tip === tip), req.query.s);
+    const arsivUrl = (d) => "/arsiv?" + new URLSearchParams(
+      Object.entries({ sekme, tip, ...d }).filter(([, v]) => v).map(([k, v]) => [k, String(v)])).toString();
+    res.render("arsiv", { title: "Reddedilen & Silinen", sekme, tip, sf, arsivUrl,
+      sekme_sayi: { reddedilenler: reddedilenler.length, silinenler: silinenler.length },
+      tip_sayi: { "": hepsi.length, oneri: hepsi.filter((r) => r.tip === "oneri").length, kaizen: hepsi.filter((r) => r.tip === "kaizen").length },
+      sayfaUrl: (n) => arsivUrl({ s: n }), bu_sayfa: req.originalUrl });
   }));
 
   app.get("/arsiv/silinen/:id", girisRequired, sar(async (req, res) => {
@@ -128,26 +138,26 @@ module.exports = function register(app) {
     res.render("detay", {
       title: `${rec.no} · Silinen Kayıt`, r: rec, tip: s.tip,
       kural: (await C.kuralCozucu())(rec), kazanc: {}, // silinen kayıt puan listesine yazılmaz
-      kazanc_basliklari: S.KAZANC_BASLIKLARI, geri: "/arsiv#silinenler", bu_sayfa: req.originalUrl,
+      kazanc_basliklari: S.KAZANC_BASLIKLARI, geri: "/arsiv?sekme=silinenler", bu_sayfa: req.originalUrl,
       denetmenler: [], duzenleyebilir: false, donusturebilir: false, rehber_acik: false,
       silinen: { id: s.id, silen: s.silen, silme_zamani: s.silme_zamani },
     });
   }));
 
   // Eski adres (yer imleri için)
-  app.get("/silinenler", girisRequired, (req, res) => res.redirect("/arsiv#silinenler"));
+  app.get("/silinenler", girisRequired, (req, res) => res.redirect("/arsiv?sekme=silinenler"));
 
   // Geri yükle: arşivdeki ham satırı ilgili tabloya yeniden ekler
   app.post("/silinenler/geri", yetkiGerek("kayit"), sar(async (req, res) => {
     const s = await tek("SELECT * FROM silinen_kayitlar WHERE id = ?", [req.body.id || ""]);
-    if (!s) { flash(req, "error", "Silinen kayıt bulunamadı."); return res.redirect("/arsiv#silinenler"); }
+    if (!s) { flash(req, "error", "Silinen kayıt bulunamadı."); return res.redirect("/arsiv?sekme=silinenler"); }
     const tablo = s.tip === "oneri" ? "oneriler" : "kaizenler";
     if (await tek(`SELECT 1 FROM ${tablo} WHERE \`no\` = ?`, [s.no])) {
       flash(req, "error", `Bu numara (${s.no}) şu an kullanımda — geri yüklenemedi.`);
-      return res.redirect("/arsiv#silinenler");
+      return res.redirect("/arsiv?sekme=silinenler");
     }
     const ham = j(s.veri, null);
-    if (!ham) { flash(req, "error", "Kayıt verisi okunamadı."); return res.redirect("/arsiv#silinenler"); }
+    if (!ham) { flash(req, "error", "Kayıt verisi okunamadı."); return res.redirect("/arsiv?sekme=silinenler"); }
     // Yalnızca tablonun bugünkü kolonları yazılır (arşiv eski/yabancı alan içerse de güvenli ve hatasız)
     const tabloKolonlari = new Set((await sorgu(`SHOW COLUMNS FROM ${tablo}`)).map((c) => c.Field));
     const kolonlar = Object.keys(ham).filter((k) => tabloKolonlari.has(k));
@@ -159,13 +169,13 @@ module.exports = function register(app) {
       await calistir("DELETE FROM silinen_kayitlar WHERE id = ?", [s.id], conn);
     });
     flash(req, "success", `${s.no} geri yüklendi.`);
-    res.redirect("/arsiv#silinenler");
+    res.redirect("/arsiv?sekme=silinenler");
   }));
 
   // Kalıcı sil: arşivden çıkar + kaizen görsellerini diskten temizle
   app.post("/silinenler/sil", yetkiGerek("kayit"), sar(async (req, res) => {
     const s = await tek("SELECT * FROM silinen_kayitlar WHERE id = ?", [req.body.id || ""]);
-    if (!s) { flash(req, "error", "Silinen kayıt bulunamadı."); return res.redirect("/arsiv#silinenler"); }
+    if (!s) { flash(req, "error", "Silinen kayıt bulunamadı."); return res.redirect("/arsiv?sekme=silinenler"); }
     if (s.tip === "kaizen") {
       const v = j(s.veri, {}) || {};
       for (const fld of ["onceki_gorsel", "sonraki_gorsel"]) {
@@ -174,7 +184,7 @@ module.exports = function register(app) {
     }
     await calistir("DELETE FROM silinen_kayitlar WHERE id = ?", [s.id]);
     flash(req, "success", `${s.no} kalıcı olarak silindi.`);
-    res.redirect("/arsiv#silinenler");
+    res.redirect("/arsiv?sekme=silinenler");
   }));
 
   // ----- Görevlerim: denetmene atanan düzeltmeler, kaizene dönüştürme görevleri, 5S işleri -----

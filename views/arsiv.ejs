@@ -10,18 +10,29 @@
 <p class="subtitle">Reddedilen ve silinen öneri/kaizenler ana listede görünmez; burada toplanır.
     <% if (!yetki('degerlendir') && !yetki('kayit')) { %>Bu sayfa sizin için yalnızca görüntüleme amaçlıdır.<% } %></p>
 
-<h2 class="bolum-baslik" id="reddedilenler">✕ Reddedilenler <span class="rozet-acik"><%= reddedilenler.length %></span></h2>
-<% if (reddedilenler.length) { %>
+<nav class="sekme-cubugu" aria-label="Kayıt türü">
+    <a href="/arsiv"<%- sekme === 'reddedilenler' ? ' class="aktif" aria-current="page"' : '' %>><%- ik('x') %> Reddedilenler <span class="sekme-sayi"><%= sekme_sayi.reddedilenler %></span></a>
+    <a href="/arsiv?sekme=silinenler"<%- sekme === 'silinenler' ? ' class="aktif" aria-current="page"' : '' %>><%- ik('trash-2') %> Silinenler <span class="sekme-sayi"><%= sekme_sayi.silinenler %></span></a>
+</nav>
+<div class="kt-suz">
+    <% for (const [k, ad] of [['', 'Tümü'], ['oneri', 'Öneri'], ['kaizen', 'Kaizen']]) { %>
+    <a class="btn-mini<%= k === tip ? ' aktif' : '' %>" href="<%= arsivUrl({ tip: k }) %>"><%= ad %> <b><%= tip_sayi[k] %></b></a>
+    <% } %>
+    <% if (sf.sayfaSayisi > 1) { %><span class="bos-not"><%= sf.bas %>–<%= sf.son %> / <%= sf.toplam %></span><% } %>
+</div>
+
+<% if (sekme === 'reddedilenler') { %>
+<% if (sf.kayitlar.length) { %>
 <div class="table-wrap">
 <table class="data-table">
     <thead><tr><th>Tür</th><th>No</th><th>Tarih</th><th>Konu</th><th>Kişi</th><th>Red Nedeni</th></tr></thead>
     <tbody>
-        <% for (const r of reddedilenler) { %>
+        <% for (const r of sf.kayitlar) { %>
         <tr>
             <td data-label="Tür"><% if (r.tip == 'kaizen') { %><span class="tip-badge kaizen">KAIZEN</span><% } else { %><span class="tip-badge oneri">ÖNERİ</span><% } %></td>
             <td class="mono nowrap" data-label="No"><%= r.no %></td>
             <td class="nowrap" data-label="Tarih"><%= trdate(r.sort_date) %></td>
-            <td data-label="Konu"><a class="title-link" href="/detay?tip=<%= r.tip %>&no=<%= encodeURIComponent(r.no) %>&geri=<%= encodeURIComponent('/arsiv') %>"><%= r.baslik || '(başlıksız)' %></a></td>
+            <td data-label="Konu"><a class="title-link" href="/detay?tip=<%= r.tip %>&no=<%= encodeURIComponent(r.no) %>&geri=<%= encodeURIComponent(bu_sayfa) %>"><%= r.baslik || '(başlıksız)' %></a></td>
             <td data-label="Kişi"><%= r.kisi %></td>
             <td data-label="Red Nedeni"><%= r.red_nedeni || '—' %></td>
         </tr>
@@ -30,11 +41,11 @@
 </table>
 </div>
 <% } else { %>
-<div class="empty">Reddedilmiş kayıt yok.</div>
+<div class="empty"><%= tip ? "Bu türde reddedilmiş" : "Reddedilmiş" %> kayıt yok.</div>
 <% } %>
 
-<h2 class="bolum-baslik" id="silinenler"><%- ik('trash-2') %> Silinenler <span class="rozet-kapali"><%= silinenler.length %></span></h2>
-<% if (silinenler.length) { %>
+<% } else { %>
+<% if (sf.kayitlar.length) { %>
 <div class="table-wrap">
 <table class="data-table">
     <thead>
@@ -42,7 +53,7 @@
             <% if (yetki('kayit')) { %><th>İşlem</th><% } %></tr>
     </thead>
     <tbody>
-        <% for (const k of silinenler) { %>
+        <% for (const k of sf.kayitlar) { %>
         <tr>
             <td data-label="Tür"><% if (k.tip == 'kaizen') { %><span class="tip-badge kaizen">KAIZEN</span><% } else { %><span class="tip-badge oneri">ÖNERİ</span><% } %></td>
             <td class="mono nowrap" data-label="No"><%= k.no %></td>
@@ -73,6 +84,8 @@
 </table>
 </div>
 <% } else { %>
-<div class="empty">Silinmiş kayıt yok.</div>
+<div class="empty"><%= tip ? "Bu türde silinmiş" : "Silinmiş" %> kayıt yok.</div>
 <% } %>
+<% } %>
+<%- include('partials/sayfalama', { sf, sayfaUrl }) %>
 <%- include('partials/footer') %>

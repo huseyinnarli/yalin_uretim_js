@@ -1,0 +1,15 @@
+<%# Sütun grafik (HTML/CSS — yazı boyu ekranla büyümez). Üzerine gelince / dokununca ayrıntı.
+    sutunlar: [{ ad, alt?, acik, koyu, etiket, ipucu }], ust (en büyük değer), ic: koyu sütun açığın İÇİNDE mi (parçası) yoksa yanında mı, aciklama %>
+<div class="sg<%= ic ? ' sg-ic' : '' %>" role="img" aria-label="<%= aciklama %>">
+    <% const yuzde = (v) => Math.max(0, Math.min(100, 100 * v / (ust || 1))).toFixed(1);
+       for (const s of sutunlar) { %>
+    <div class="sg-sutun" tabindex="0" data-ipucu="<%= s.ipucu %>">
+        <div class="sg-alan">
+            <% if (s.etiket !== '') { %><b style="bottom:<%= yuzde(Math.max(s.acik || 0, s.koyu || 0)) %>%"><%= s.etiket %></b><% } %>
+            <% if (s.acik > 0) { %><i class="sg-acik" style="height:<%= yuzde(s.acik) %>%"></i><% } else if (!ic && s.acik !== null) { %><i></i><% } %>
+            <% if (s.koyu > 0) { %><i class="sg-koyu" style="height:<%= yuzde(s.koyu) %>%"></i><% } else if (!ic && s.acik !== null) { %><i></i><% } %>
+        </div>
+        <span><%= s.ad %><% if (s.alt) { %><small><%= s.alt %></small><% } %></span>
+    </div>
+    <% } %>
+</div>

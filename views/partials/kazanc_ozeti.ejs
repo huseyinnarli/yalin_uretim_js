@@ -1,11 +1,7 @@
 <%# Yönetim › Özet sekmesi: kaizen kazancı (€) — kartlar, aylık grafik, bölüm tablosu, doğrulama bekleyenler.
     Değişken: kz (servis/kazanc.js:kazancOzeti), ozet_sayi { karar, puan } %>
-<% const enBuyuk = Math.max(0, ...kz.aylar.map((a) => Math.max(a.beyan, a.dogrulanan)));
-   const kuvvet = Math.pow(10, Math.floor(Math.log10(Math.max(1, enBuyuk / 4))));
-   const adim = [1, 2, 5, 10].map((c) => c * kuvvet).find((s) => s * 4 >= enBuyuk) || 1, yMax = adim * 4;
-   const W = 720, H = 230, SOL = 62, SAG = 8, UST = 12, ALT = 26, genis = (W - SOL - SAG) / 12, bar = 18;
-   const y = (v) => UST + (H - UST - ALT) * (1 - Math.max(0, v) / yMax);
-   const tam = (n) => Math.round(n).toLocaleString('tr-TR'); %>
+<% const enBuyuk = Math.max(1, ...kz.aylar.map((a) => Math.max(a.beyan, a.dogrulanan)));
+   const kisa = (n) => n >= 1000 ? (n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' bin' : n > 0 ? Math.round(n).toLocaleString('tr-TR') : ''; %>
 <div class="list-head" style="margin-bottom:10px">
     <h2 class="bolum-baslik" id="ozet" style="margin:0"><%- ik('euro') %> Kaizen Kazancı <%= kz.yil %></h2>
     <form method="get" action="/yonetici" class="kz-yil">
@@ -25,28 +21,10 @@
 <div class="empty"><%= kz.yil %> yılında tamamlanan onaylı kaizen yok.</div>
 <% } else { %>
 <div class="grafik-kart">
-    <div class="grafik-lejant">
-        <span><i class="lejant-renk" style="background:var(--seri-1)"></i>Beyan edilen (€)</span>
-        <span><i class="lejant-renk" style="background:var(--seri-2)"></i>Doğrulanan (€)</span>
-    </div>
-    <div class="kz-kaydir"><svg class="trend-svg" viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="<%= kz.yil %> aylara göre beyan edilen ve doğrulanan kaizen kazancı">
-        <% for (let i = 0; i <= 4; i++) { %>
-        <line x1="<%= SOL %>" x2="<%= W - SAG %>" y1="<%= y(i * adim) %>" y2="<%= y(i * adim) %>" class="<%= i ? 'grafik-grid' : 'grafik-taban' %>"/>
-        <text x="<%= SOL - 6 %>" y="<%= y(i * adim) + 4 %>" class="grafik-eksen" text-anchor="end"><%= tam(i * adim) %></text>
-        <% } %>
-        <% kz.aylar.forEach(function (a, i) { const x = SOL + i * genis + (genis - 2 * bar - 2) / 2; %>
-        <g class="grafik-ay">
-            <rect x="<%= SOL + i * genis %>" y="<%= UST %>" width="<%= genis %>" height="<%= H - UST - ALT %>" class="grafik-hedef"><title><%= a.ad %>: beyan <%= parafmt(a.beyan) %>, doğrulanan <%= parafmt(a.dogrulanan) %>, <%= a.adet %> kaizen</title></rect>
-            <rect x="<%= x %>" y="<%= y(a.beyan) %>" width="<%= bar %>" height="<%= y(0) - y(a.beyan) %>" fill="var(--seri-1)" pointer-events="none"/>
-            <rect x="<%= x + bar + 2 %>" y="<%= y(a.dogrulanan) %>" width="<%= bar %>" height="<%= y(0) - y(a.dogrulanan) %>" fill="var(--seri-2)" pointer-events="none"/>
-            <text x="<%= SOL + (i + .5) * genis %>" y="<%= H - 8 %>" class="grafik-eksen" text-anchor="middle"><%= a.ad %></text>
-        </g>
-        <% }); %>
-    </svg></div>
-    <script>(function () { // telefonda grafik yana kayar: bu yılda içinde bulunulan ay, geçmiş yılda yıl sonu görünür
-        var k = document.querySelector('.kz-kaydir'), ay = <%= kz.yil === bugun_iso.slice(0, 4) ? Number(bugun_iso.slice(5, 7)) : 12 %>;
-        k.scrollLeft = k.scrollWidth * (ay + 1.5) / 13.5 - k.clientWidth;
-    })();</script>
+    <div class="pg-lejant"><span><i style="background:var(--veri-acik)"></i>Beyan edilen (€)</span><span><i style="background:var(--veri-koyu)"></i>Doğrulanan (€)</span></div>
+    <%- include('sutun_grafik', { ic: false, ust: enBuyuk, aciklama: kz.yil + ' aylara göre beyan edilen ve doğrulanan kaizen kazancı',
+        sutunlar: kz.aylar.map((a) => ({ ad: a.ad, acik: a.beyan, koyu: a.dogrulanan, etiket: kisa(Math.max(a.beyan, a.dogrulanan)),
+            ipucu: a.ad + ' ' + kz.yil + ' · ' + a.adet + ' kaizen\nBeyan ' + parafmt(a.beyan) + '\nDoğrulanan ' + parafmt(a.dogrulanan) })) }) %>
     <p class="bos-not">Kaizen, tamamlandığı aya sayılır.</p>
 </div>
 <div class="kz-iki">

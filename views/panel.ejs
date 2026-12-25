@@ -69,49 +69,20 @@
 <% } %>
 
 <!-- Son 12 ay: gelen vs onaylanıp puan alan -->
-<% const tr = ist.trend;
-   const gelen = tr.map((t) => t.gelen_oneri + t.gelen_kaizen);
-   const puanli = tr.map((t) => t.puanli_oneri + t.puanli_kaizen);
-   const hamMax = Math.max(1, ...gelen);
-   const adim = hamMax <= 5 ? 1 : Math.ceil(hamMax / 4 / 5) * 5 || 1;
-   const yMax = Math.ceil(hamMax / adim) * adim;
-   const W = 720, H = 240, SOL = 34, SAG = 8, UST = 12, ALT = 26;
-   const genis = (W - SOL - SAG) / tr.length, bar = Math.min(18, genis / 2 - 4);
-   const y = (v) => UST + (H - UST - ALT) * (1 - v / yMax);
-   const cubuk = (x, v) => { const ust = y(v), taban = y(0), h = taban - ust;
-       if (h <= 0) return '';
-       const r = Math.min(4, h, bar / 2);
-       return 'M' + x + ',' + taban + 'V' + (ust + r) + 'Q' + x + ',' + ust + ' ' + (x + r) + ',' + ust +
-              'H' + (x + bar - r) + 'Q' + (x + bar) + ',' + ust + ' ' + (x + bar) + ',' + (ust + r) + 'V' + taban + 'Z'; };
-   const ticks = []; for (let v = 0; v <= yMax; v += adim) ticks.push(v); %>
+<% const tr = ist.trend, ayAdi = (t) => t.etiket.split(' ')[0], yil = (t, i) => i === 0 || t.ay.endsWith('-01') ? t.ay.slice(0, 4) : ''; %>
 <h2 class="bolum-baslik" style="margin-top:26px"><%- ik('trending-up') %> Son 12 Ay — Gelen ve Puan Alan</h2>
-<p class="bos-not" style="margin-top:-6px">Her ay o ay gelen öneri+kaizen ile bunlardan onaylanıp puan alanlar (gerçekleşen). Çubuğun üzerine gelince ayrıntı görünür.</p>
 <div class="grafik-kart">
-    <div class="grafik-lejant">
-        <span><i class="lejant-renk" style="background:var(--seri-1)"></i>Gelen</span>
-        <span><i class="lejant-renk" style="background:var(--seri-2)"></i>Puan alan (onaylı)</span>
-    </div>
-    <svg class="trend-svg" viewBox="0 0 <%= W %> <%= H %>" role="img" aria-label="Son 12 ay gelen ve puan alan öneri-kaizen sayıları">
-        <% for (const t of ticks) { %>
-        <line x1="<%= SOL %>" x2="<%= W - SAG %>" y1="<%= y(t) %>" y2="<%= y(t) %>" class="grafik-grid"/>
-        <text x="<%= SOL - 6 %>" y="<%= y(t) + 4 %>" class="grafik-eksen" text-anchor="end"><%= t %></text>
+    <div class="pg-lejant"><span><i style="background:var(--veri-acik)"></i>Gelen</span><span><i style="background:var(--veri-koyu)"></i>Bunlardan onaylanıp puan alan</span></div>
+    <div class="pg-iki">
+        <% for (const [ad, ikonAd, g, p] of [['Öneri', 'lightbulb', 'gelen_oneri', 'puanli_oneri'], ['Kaizen', 'wrench', 'gelen_kaizen', 'puanli_kaizen']]) {
+           const tg = tr.reduce((x, t) => x + t[g], 0), tp = tr.reduce((x, t) => x + t[p], 0); %>
+        <div>
+            <div class="pg-bas"><h3><%- ik(ikonAd) %> <%= ad %></h3><span><%= tg %> geldi, <%= tp %> puan aldı<%= tg ? ' (%' + Math.round(100 * tp / tg) + ')' : '' %></span></div>
+            <%- include('partials/sutun_grafik', { ic: true, ust: Math.max(4, ...tr.map((t) => t[g])), aciklama: 'Son 12 ay ' + ad.toLocaleLowerCase('tr') + ': ' + tg + ' geldi, ' + tp + ' puan aldı',
+                sutunlar: tr.map((t, i) => ({ ad: ayAdi(t), alt: yil(t, i), acik: t[g], koyu: t[p], etiket: t[g] || '', ipucu: t.etiket + '\n' + t[g] + ' geldi\n' + t[p] + ' puan aldı' })) }) %>
+        </div>
         <% } %>
-        <% tr.forEach(function (t, i) { const x0 = SOL + i * genis + (genis - (2 * bar + 2)) / 2; %>
-        <g class="grafik-ay">
-            <rect x="<%= SOL + i * genis %>" y="<%= UST %>" width="<%= genis %>" height="<%= H - UST - ALT %>" class="grafik-hedef">
-                <title><%= t.etiket %> — Gelen: <%= gelen[i] %> (<%= t.gelen_oneri %> öneri, <%= t.gelen_kaizen %> kaizen) · Puan alan: <%= puanli[i] %> (<%= t.puanli_oneri %> öneri, <%= t.puanli_kaizen %> kaizen)</title>
-            </rect>
-            <path d="<%= cubuk(x0, gelen[i]) %>" fill="var(--seri-1)"/>
-            <path d="<%= cubuk(x0 + bar + 2, puanli[i]) %>" fill="var(--seri-2)"/>
-            <% if (i === tr.length - 1) { %>
-            <text x="<%= x0 + bar / 2 %>" y="<%= y(gelen[i]) - 4 %>" class="grafik-deger" text-anchor="middle"><%= gelen[i] %></text>
-            <text x="<%= x0 + bar * 1.5 + 2 %>" y="<%= y(puanli[i]) - 4 %>" class="grafik-deger" text-anchor="middle"><%= puanli[i] %></text>
-            <% } %>
-            <text x="<%= SOL + i * genis + genis / 2 %>" y="<%= H - 8 %>" class="grafik-eksen" text-anchor="middle"><%= t.etiket %></text>
-        </g>
-        <% }); %>
-        <line x1="<%= SOL %>" x2="<%= W - SAG %>" y1="<%= y(0) %>" y2="<%= y(0) %>" class="grafik-taban"/>
-    </svg>
+    </div>
     <details class="grafik-tablo">
         <summary>Tablo olarak göster</summary>
         <div class="table-wrap">
@@ -131,43 +102,13 @@
 
 <!-- 5S trendi -->
 <div class="list-head" style="margin-top:26px">
-    <h2 class="bolum-baslik" style="margin:0"><%- ik('brush-cleaning') %> Bölümlerin 5S Trendi</h2>
-    <% if (trend_basliklar.length && yetki('bes_odul')) { %>
+    <h2 class="bolum-baslik" style="margin:0"><%- ik('brush-cleaning') %> Bölümlerin 5S Skorları</h2>
+    <% if (skor.bolumler.length && yetki('bes_odul')) { %>
     <a class="btn ghost" href="/yonetici/5s-trend/excel"><%- ik('download') %> Trend Excel</a>
     <% } %>
 </div>
-<% if (trend_basliklar.length) { %>
-<div class="table-wrap">
-<table class="data-table trend-tablo" style="min-width:0">
-    <thead>
-        <tr>
-            <th>Bölüm</th>
-            <% for (const b of trend_basliklar) { %>
-            <th><%= b.ad %><br><small><%= trdate(b.tarih) %></small></th>
-            <% } %>
-        </tr>
-    </thead>
-    <tbody>
-        <% for (const s of trend_satirlar) { %>
-        <tr>
-            <td data-label="Bölüm"><strong><%= s.ad %></strong></td>
-            <% s.hucreler.forEach(function (h, hi) { %>
-            <td data-label="<%= trend_basliklar[hi].ad %>" class="trend-hucre">
-                <% if (h) { %>
-                    <span class="trend-puan <%= (h.fark !== null && h.fark < 0) ? 'dusus' : ((h.fark !== null && h.fark > 0) ? 'artis' : '') %>">
-                        <%= h.puan %>
-                        <% if (h.fark !== null && h.fark < 0) { %><small>▼ <%= h.fark %></small>
-                        <% } else if (h.fark !== null && h.fark > 0) { %><small>▲ +<%= h.fark %></small>
-                        <% } else if (h.fark !== null) { %><small>—</small><% } %>
-                    </span>
-                <% } else { %><span class="trend-bos">—</span><% } %>
-            </td>
-            <% }); %>
-        </tr>
-        <% } %>
-    </tbody>
-</table>
-</div>
+<% if (skor.bolumler.length) { %>
+<%- include('partials/skor_5s', { skor }) %>
 <% } else { %>
 <div class="empty">Henüz puanlanmış 5S denetimi yok.</div>
 <% } %>
