@@ -1,5 +1,12 @@
 # Sürüm Notları
 
+## 25 Aralık 2026 — Küçük düzeltmeler
+
+- Panel 5S grafiğinde aya tıklayınca / üzerine gelince bilgi çıkar: bölümün puanı ve rengi, fabrika ortalaması, aradaki fark.
+- İsim Birleştirme sayfasına **← Yönetim** düğmesi (Puan Listesi düğmesi duruyor).
+- **5S denetmeni** yalnız ana yönetici ve denetim planı yetkisi olan yönetici değiştirebilir. "Denetim yapma" yetkili yöneticinin formunda
+  denetmen kutusu kilitli: planlanan denetmen, plan yoksa kendi adı yazılır. Veritabanı değişmedi. e2e: **396/396**.
+
 ## 25 Aralık 2026 — 5S puan kategorileri
 
 - 5S puanları her yerde (Panel, 5S bölüm listesi ve sayfası, denetim) aynı renklerle: **0–39 kırmızı, 40–59 turuncu, 60–79 sarı,

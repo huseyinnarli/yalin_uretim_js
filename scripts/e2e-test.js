@@ -745,6 +745,7 @@ async function main() {
     ok("ALİ TEST ve Ali Test tek satır", satirSay(html, "Ali Test") === 1, "satır: " + satirSay(html, "Ali Test"));
     ok("yazım hatalı isim ayrı satır (birleştirme öncesi)", satirSay(html, "Ali Tset") === 1);
     html = await getText("/isimler");
+    ok("İsim Birleştirme'de Yönetim'e dönüş düğmesi", html.includes('href="/yonetici">← Yönetim</a>'));
     ok("isim ekranı yazım hatasını öneriyor", html.includes("Olası yazım hataları") && html.includes("Ali Tset"));
     await post("/isimler/birlestir", { csrf_token: csrf, kaynak: I.isimAnahtar("Ali Tset"), hedef: I.isimAnahtar("Ali Test") });
     html = await getText("/puan-durumu");
@@ -838,6 +839,25 @@ async function main() {
     await post(`/5s/bolum/${bidler[0]}/denetim`, bagimsiz);
     const [[bd]] = await db.query("SELECT id, puan FROM denetimler WHERE tarih = '2025-12-01'");
     ok("bağımsız denetim 100", bd && bd.puan === 100);
+    // Denetmen adını yalnız ana yönetici / bes_plan değiştirebilir
+    ok("ana yönetici denetimi yapanı yazabilir", (await db.query("SELECT denetmen FROM denetimler WHERE id = ?", [bd.id]))[0][0].denetmen === "Test Denetmen");
+    await post("/yonetici/yonetici/ekle", { csrf_token: csrf, ad: "Denetim", soyad: "Yapan", sifre: "denetim12", yetkiler: "bes_denetim" });
+    csrf = await girisYap("denetim12", "denetim.yapan");
+    const sahte = { ...bagimsiz, csrf_token: csrf, tarih: "2025-12-03", denetmen: "Sahte Denetmen" };
+    html = await getText(`/5s/bolum/${bidler[0]}/denetim`);
+    ok("plan yetkisi yoksa denetmen kutusu kilitli", !html.includes('name="denetmen"') && html.includes("denetim planı yetkisi olan yönetici değiştirebilir"));
+    await post(`/5s/bolum/${bidler[0]}/denetim`, sahte);
+    const dAd = async () => (await db.query("SELECT denetmen FROM denetimler WHERE tarih = '2025-12-03'"))[0][0].denetmen;
+    ok("formdan gönderilen sahte denetmen yok sayılır (plansız → kendi adı)", (await dAd()) === "Denetim Yapan");
+    await db.query("UPDATE denetimler SET puan = NULL, durum = 'bekliyor', denetmen = '', planlanan_denetmen = 'Ali Test' WHERE tarih = '2025-12-03'");
+    await post(`/5s/bolum/${bidler[0]}/denetim`, sahte);
+    ok("planlı denetimde planlanan denetmen kalır", (await dAd()) === "Ali Test");
+    const [[pdd]] = await db.query("SELECT id FROM denetimler WHERE tarih = '2025-12-03'");
+    await post("/5s/plan/kaydet", { csrf_token: csrf, id: pdd.id, planlanan_denetmen: "Sahte Denetmen" });
+    ok("plan yetkisi yoksa planlanan denetmen değiştirilemez", (await db.query("SELECT planlanan_denetmen AS p FROM denetimler WHERE id = ?", [pdd.id]))[0][0].p === "Ali Test");
+    await db.query("DELETE FROM denetimler WHERE id = ?", [pdd.id]);
+    await db.query("DELETE FROM yoneticiler WHERE ad = 'Denetim Yapan'");
+    csrf = await girisYap("admin123");
     html = await getText(`/5s/denetim/${bd.id}/revize`);
     ok("revize formu ön-dolu açıldı", html.includes("Revize") && html.includes(`/5s/denetim/${bd.id}/revize`));
     const rev = { csrf_token: csrf, not: "revize edildi" };
@@ -1168,6 +1188,7 @@ async function main() {
       [0, 39, 40, 59, 60, 79, 80, 100].map((p) => besKat(p).ad[0]).join("") === "KKTTSSYY");
     const stil = require("fs").readFileSync(require("path").join(__dirname, "../static/style.css"), "utf8");
     ok("5S puan rozeti ve kategori renkleri stil dosyasında", [".skor-rozet {", ".skor-rozet.bekle", ".skor-rozet.yok", ".k-kirmizi", ".k-turuncu", ".k-sari", ".k-yesil"].every((c) => stil.includes(c)));
+    ok("panel: 5S grafiğinde tıklanınca bilgi (tur, bölüm puanı, ortalama)", /class="cg-hucre[^"]*" tabindex="0" data-ipucu="[^"]*(&#10;|\n)[^"]*Fabrika ortalaması: \d+/.test(html));
     ok("panel: 5S sütun + ortalama grafiği ve renkli kıyas tablosu", html.includes('id="skor5s"') && html.includes('class="isi"')
       && /class="cg-sutun k-/.test(html) && html.includes("Fabrika ortalaması"));
     // Eski kayıttaki (listeden kalkmış) bölüm düzenlemede korunur

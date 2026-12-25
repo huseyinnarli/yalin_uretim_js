@@ -13,10 +13,16 @@
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><% for (const v of [0, 25, 50, 75, 100]) { %><line x1="0" x2="100" y1="<%= v %>" y2="<%= v %>" class="cg-izgara"/><% } %></svg>
             <% for (const b of skor.bolumler) { %>
             <div class="cg-grup" data-ad="<%= b.ad %>"<%= b === skor.bolumler[0] ? '' : ' hidden' %>><% seri[b.ad].forEach((v, i) => { if (v !== null) { %>
-                <i class="cg-sutun <%= renk(v) %>" style="left:<%= x(i) %>%;height:<%= v %>%" title="<%= b.ad %>, <%= skor.turlar[i].ad %>: <%= v %> (ortalama <%= skor.turlar[i].ort %>)"><b><%= v %></b></i><% } else { %><small class="cg-yok" style="left:<%= x(i) %>%">yok</small><% } }); %></div>
+                <i class="cg-sutun <%= renk(v) %>" style="left:<%= x(i) %>%;height:<%= v %>%"><b><%= v %></b></i><% } else { %><small class="cg-yok" style="left:<%= x(i) %>%">yok</small><% } }); %>
+                <div class="cg-hucreler"><%# tıklama / üzerine gelme alanı: her tur için tam boy sütun (denetlenmeyen tur dahil) %>
+                    <% skor.turlar.forEach((t, i) => { const v = seri[b.ad][i], f = v === null ? 0 : v - t.ort; %>
+                    <span class="cg-hucre <%= x(i) < 34 ? 'sol' : x(i) > 66 ? 'sag' : '' %>" tabindex="0" data-ipucu="<%= kisa(t) %>
+<%= b.ad %>: <%= v === null ? 'denetlenmedi' : v + ' (' + besKat(v).ad.toLocaleLowerCase('tr') + ')' %>
+<%= 'Fabrika ortalaması: ' + t.ort + ' (' + t.adet + ' bölüm)' %><%= v === null ? '' : '\n' + (f ? 'Ortalamanın ' + Math.abs(f) + ' puan ' + (f > 0 ? 'üstünde' : 'altında') : 'Ortalamayla aynı') %>"></span><% }); %>
+                </div></div>
             <% } %>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="cg-ust" role="img" aria-label="Fabrika ortalaması: <%= skor.turlar.map((t) => kisa(t) + ' ' + t.ort).join(', ') %>"><polyline class="ort" points="<%= skor.turlar.map((t, i) => x(i).toFixed(2) + ',' + (100 - t.ort)).join(' ') %>"/></svg>
-            <% skor.turlar.forEach((t, i) => { %><i class="cg-nokta ort" style="left:<%= x(i) %>%;top:<%= 100 - t.ort %>%" title="<%= t.ad %>: ortalama <%= t.ort %> (<%= t.adet %> bölüm)"></i><% }); %>
+            <% skor.turlar.forEach((t, i) => { %><i class="cg-nokta ort" style="left:<%= x(i) %>%;top:<%= 100 - t.ort %>%"></i><% }); %>
         </div>
         <div class="cg-x"><% let once = ''; for (const t of skor.turlar) { const p = kisa(t).split(' '), alt = p.slice(1).join(' '); %><span><%= n > 6 ? p[0].slice(0, 3) : p[0] %><small><%= alt === once ? '' : alt %></small></span><% once = alt; } %></div>
     </div>

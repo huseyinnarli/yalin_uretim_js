@@ -43,9 +43,9 @@
             <label>Denetmen <% if (bekleyen && bekleyen.planlanan_denetmen) { %><small>(planlanan: <%= bekleyen.planlanan_denetmen %>)</small><% } %></label>
             <% if (rv) { %>
             <input type="text" value="<%= rv.d.denetmen || '—' %>" readonly tabindex="-1" class="otomatik-ad">
-            <% } else if (denetmen_adi) { %>
-            <input type="text" value="<%= denetmen_adi %>" readonly tabindex="-1" class="otomatik-ad"
-                   title="Denetmen adı oturumunuzdan otomatik alınır">
+            <% } else if (sabit_denetmen) { %>
+            <input type="text" value="<%= sabit_denetmen %>" readonly tabindex="-1" class="otomatik-ad">
+            <% if (!denetmen_adi) { %><small class="bos-not">Denetmeni yalnız ana yönetici veya denetim planı yetkisi olan yönetici değiştirebilir.</small><% } %>
             <% } else { %>
             <input type="text" name="denetmen"
                    value="<%= bekleyen ? (bekleyen.denetmen || bekleyen.planlanan_denetmen) : '' %>"

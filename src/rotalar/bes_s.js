@@ -458,6 +458,14 @@ module.exports = function register(app) {
     return null;
   }
 
+  // Denetimi yapan kişi formda değiştirilebilir mi? Yalnız ana yönetici ve denetim planı yetkisi (bes_plan) olan yönetici: null döner.
+  // Diğerlerinde sabit ad: denetmende oturumdaki ad; "Denetim yapma" yetkili yöneticide planlanan denetmen (plan yoksa kendi adı).
+  function sabitDenetmen(req, bekleyen) {
+    if (req.denetmen) return req.denetmen.ad;
+    if ((req.yetkiler || []).includes("bes_plan")) return null;
+    return ((bekleyen || {}).planlanan_denetmen || "").trim() || (req.yetkiBilgi && req.yetkiBilgi.ad) || "Yönetici";
+  }
+
   // Denetim formu (GET) + kaydet (POST)
   app.get("/5s/bolum/:bid/denetim", denetciRequired, sar(async (req, res) => {
     const b = await C.bolumById(req.params.bid);
@@ -469,7 +477,7 @@ module.exports = function register(app) {
     const denetimGunu = ((bekleyen && bekleyen.plan_gun) || "").trim() || bugun;
     res.render("5s_denetim", {
       title: `Denetim · ${b.ad}`, b, bess: P.BESS, bekleyen, bugun,
-      denetim_gunu: denetimGunu, kural_metni: P.bessKuralMetni,
+      denetim_gunu: denetimGunu, kural_metni: P.bessKuralMetni, sabit_denetmen: sabitDenetmen(req, bekleyen),
     });
   }));
 
@@ -489,9 +497,8 @@ module.exports = function register(app) {
     // Denetmen bulgu sayısı (veya Evet/Hayır) girer; puan form kurallarından hesaplanır
     // (ör. "her bulgu −3 puan; 5+ bulguda tamamı gider") — bkz. puanlama.js
     const { puanlar, bulgular, skor, aciklamalar, not_, checked, uygunsuz } = denetimFormuOku(req);
-    // Denetmen girişliyse adı OTOMATİK oturumdan (form değiştiremez)
-    const dHesap = req.denetmen;
-    const denetmen = dHesap ? dHesap.ad : alan(req, "denetmen");
+    // Plan yetkisi olmayanın formdan gönderdiği denetmen adı yok sayılır
+    const denetmen = sabitDenetmen(req, bekleyen) || alan(req, "denetmen");
     const now = S.zamanTr();
     const bugunIso = S.bugunIso();
     const did = bekleyen ? bekleyen.id : C.uid();

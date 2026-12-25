@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 389 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 396 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -310,8 +310,11 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 50. **Panel grafikleri** (25 Aralık): `partials/sutun_grafik.ejs` (HTML/CSS sütun; `ic: true` = koyu, açığın parçası; panel 12 ay + kazanç özeti),
     `partials/skor_5s.ejs` (sütun = seçilen bölüm, çizgi = fabrika ortalaması, tek eksen 0–100; `.isi` renkli kıyas tablosu, renk =
     `puanlama.js:besKat` — kullanıcının verdiği sınırlar: 0–39 kırmızı, 40–59 turuncu, 60–79 sarı, 80–100 yeşil; 5S puanı renklenen her yerde bunu kullan), veri `bes.js:besSkorOzeti` (saf). SVG'yi genişliğe göre büyütme (yazı kabalaşıyor) — HTML etiket kullan.
+    Grafik bilgisi `data-ipucu` + `tabindex="0"` ile verilir (`title` telefonda / tıklamada çalışmaz).
     **Arşiv** `/arsiv?sekme=silinenler&tip=oneri|kaizen&s=` (sunucu tarafı sekme; `#silinenler` çapası kalktı; sayfa 10 kayıt, `.arsiv-tablo` kısa kart), `partials/sayfalama.ejs` ortak.
-    DB değişmedi. e2e 389/389.
+    DB değişmedi. e2e 391/391.
+51. **5S denetmen adı kilidi** (25 Aralık): `bes_s.js:sabitDenetmen` — yalnız ana yönetici / `bes_plan` formda denetmen adını yazabilir; diğerinde planlanan,
+    plan yoksa kendi adı (formdan gelen ad yok sayılır). DB değişmedi. e2e 396/396.
 
 ## Açık konular
 

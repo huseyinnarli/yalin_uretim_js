@@ -1413,10 +1413,10 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .sg-alan b { position: absolute; left: -6px; right: -6px; text-align: center; font-size: .74rem; font-weight: 600; line-height: 1; padding-bottom: 4px; color: var(--ink); white-space: nowrap; }
 .sg-sutun > span { display: block; text-align: center; font-size: .72rem; color: var(--muted); padding: 5px 0 2px; line-height: 1.25; }
 .sg-sutun > span small { display: block; font-size: .66rem; }
-.sg-sutun:hover::after, .sg-sutun:focus::after { content: attr(data-ipucu); position: absolute; z-index: 5; bottom: calc(100% - 14px); left: 50%; transform: translateX(-50%);
+[data-ipucu]:hover::after, [data-ipucu]:focus::after { content: attr(data-ipucu); position: absolute; z-index: 5; bottom: calc(100% - 14px); left: 50%; transform: translateX(-50%);
     background: #26313d; color: #fff; font-size: .76rem; line-height: 1.4; padding: 6px 9px; border-radius: 6px; white-space: pre; pointer-events: none; }
-.sg-sutun:nth-last-child(-n+3)::after { left: auto !important; right: 0; transform: none !important; }
-.sg-sutun:nth-child(-n+3):not(:nth-last-child(-n+3))::after { left: 0 !important; transform: none !important; }
+[data-ipucu]:nth-last-child(-n+3)::after { left: auto !important; right: 0; transform: none !important; }
+[data-ipucu]:nth-child(-n+3):not(:nth-last-child(-n+3))::after { left: 0 !important; transform: none !important; }
 .pg-iki { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .pg-bas { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .pg-bas h3 { margin: 0; font-size: 1rem; }
@@ -1463,7 +1463,15 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .cg-l.ort { background: #26313d; } .cg-l.sec { background: var(--seri-2); }
 .cg-sec select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; max-width: 200px; }
 .cg polyline.ort { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.cg-ust { pointer-events: none; }
+.cg-ust, .cg-nokta { pointer-events: none; }
+.cg-hucreler { position: absolute; inset: 0; display: flex; z-index: 3; }
+.cg-hucre { flex: 1 1 0; min-width: 0; position: relative; outline: none; border-radius: 6px; cursor: pointer; }
+.cg-hucre:hover, .cg-hucre:focus { background: rgba(38, 49, 61, .06); }
+.cg-hucre:hover::after, .cg-hucre:focus::after { bottom: calc(100% + 4px); }
+.cg-hucreler .cg-hucre::after { left: 50% !important; right: auto; transform: translateX(-50%) !important; }
+.cg-hucreler .cg-hucre.sol::after { left: 0 !important; transform: none !important; }
+.cg-hucreler .cg-hucre.sag::after { left: auto !important; right: 0; transform: none !important; }
+[data-ipucu] { -webkit-tap-highlight-color: transparent; }
 .cg-sutun { position: absolute; bottom: 0; width: min(28px, 6%); transform: translateX(-50%); border-radius: 4px 4px 0 0; }
 .cg-sutun b { position: absolute; left: -8px; right: -8px; bottom: 8px; text-align: center; font-size: .78rem; font-weight: 700; font-style: normal; color: var(--ink); }
 .cg-yok { position: absolute; bottom: 4px; transform: translateX(-50%); font-size: .66rem; color: var(--muted); }
