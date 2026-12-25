@@ -133,6 +133,7 @@ const ortakLocals = sar(async (req, res, next) => {
   res.locals.ik = ik; // <%- ik('lucide-adı') %> — src/ikonlar.js
   res.locals.ikon = IKON_TAKMA; // eski takma adlar (havuz rozetleri)
   res.locals.maliyetFarki = C.maliyetFarki;
+  res.locals.kazancDurumu = C.kazancDurumu;
   res.locals.adBol = I.adBol;
   res.locals.mesajlar = req.session.flash || [];
   delete req.session.flash;

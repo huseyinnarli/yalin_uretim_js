@@ -149,6 +149,7 @@ module.exports = function register(app) {
     res.render("dashboard", {
       title: "Yönetim",
       kz: C.kazancOzeti(kayitlar.filter((r) => r.tip === "kaizen"), yil),
+      kz_zamani: C.kazancTakibi(kayitlar.filter((r) => r.tip === "kaizen"), S.bugunIso(), "", "zamani").satirlar.length,
       ozet_sayi: { karar: C.filtrele(kayitlar, "hepsi", "", "", "bekle").length,
         puan: C.filtrele(kayitlar, "hepsi", "", "", "puan", "", kuralBul).length },
       denetmenler: denetmenler.map((d) => ({ ...d, lider: liderler.some((ad) => I.isimEsit(ad, d.ad)) })),
@@ -602,24 +603,62 @@ module.exports = function register(app) {
     res.redirect(detayUrl);
   }));
 
+  // ----- Kazanç Takibi: onaylı + puanlı kaizenlerin ölçüm ve kalıcılık kontrolü (tüm yöneticiler görür, 'puanla' yetkisi girer) -----
+  const kazancSayfasi = async (req) => {
+    const metin = (v) => (typeof v === "string" ? v : "");
+    const yil = /^20\d{2}$/.test(metin(req.query.yil)) ? req.query.yil : "";
+    const kaizenler = (await C.combinedRecords()).filter((r) => r.tip === "kaizen");
+    let durum = metin(req.query.durum);
+    let t = C.kazancTakibi(kaizenler, S.bugunIso(), yil, durum);
+    if (!t.suzgecler.some((s) => s.k === durum)) { durum = ""; t = C.kazancTakibi(kaizenler, S.bugunIso(), yil); }
+    return { ...t, yil, durum, kaizenler, sorguMetni: new URLSearchParams({ durum, yil }).toString() };
+  };
+  app.get("/yonetici/kazanc", adminRequired, sar(async (req, res) => {
+    const { kaizenler, ...t } = await kazancSayfasi(req);
+    res.render("kazanc_takibi", { title: "Kazanç Takibi", ...t, puansiz: C.filtrele(kaizenler, "kaizen", "", "", "puan", "", await C.kuralCozucu()).length });
+  }));
+  app.get("/yonetici/kazanc/excel", adminRequired, sar(async (req, res) => {
+    xlsxGonder(res, await X.generateKazancExcel((await kazancSayfasi(req)).satirlar), `kazanc_takibi_${S.bugunIso()}.xlsx`);
+  }));
+
   // Doğrulanan (gerçekleşen) kazanç + not: yalnız onaylanmış ve puanlanmış kaizende. İki alan da boşsa doğrulama kaldırılır.
   app.post("/kaizen/dogrula", yetkiGerek("puanla"), sar(async (req, res) => {
     const no = alan(req, "no");
     const rec = await C.getRecord("kaizen", no);
     if (!rec) return res.status(404).send("Kayıt bulunamadı.");
-    const don = guvenliYol(req.body.don, "/detay?tip=kaizen&no=" + encodeURIComponent(no)) + "#dogrulama";
+    const don = guvenliYol(req.body.don, "/detay?tip=kaizen&no=" + encodeURIComponent(no))
+      + (String(req.body.don || "").startsWith("/yonetici/kazanc") ? "#k-" + encodeURIComponent(no) : "#dogrulama");
     const hata = (m) => { flash(req, "error", m); return res.redirect(don); };
     if (rec.durum !== "Onaylandı" || rec.puan === null || rec.puan === undefined || rec.puan === "") {
       return hata("Doğrulanan kazanç, kaizen onaylanıp puanlandıktan sonra girilir.");
     }
-    const { deger, hata: paraHata } = C.paraOku(alan(req, "dogrulanan_kazanc"));
-    if (paraHata) return hata("Doğrulanan kazanç € cinsinden sayı olmalı (ör. 1250,50); kazanç yoksa 0 yazın.");
+    const parasalDegil = alan(req, "kazanc_turu") === "parasal_degil";
+    const okunan = parasalDegil ? { deger: null } : C.paraOku(alan(req, "dogrulanan_kazanc"));
+    if (okunan.hata) return hata("Doğrulanan kazanç € cinsinden sayı olmalı (ör. 1250,50); kazanç yoksa 0 yazın.");
+    const deger = okunan.deger;
     const notu = alan(req, "dogrulama_notu");
-    const bos = deger === null && !notu;
+    // Kontrol tarihi: elle değiştirildiyse (erteleme) o; ilk ölçümde 3. ay kontrolü kendiliğinden yazılır
+    const bugun = S.bugunIso(), onceki = C.kazancDurumu(rec, bugun);
+    const ilkOlcum = deger !== null && (rec.dogrulanan_kazanc === null || rec.dogrulanan_kazanc === undefined);
+    const girilen = parasalDegil || ilkOlcum ? "" : alan(req, "kazanc_kontrol");
+    const degisti = !!girilen && girilen !== onceki.tarih;
+    if (degisti) {
+      const tHata = ileriTarihHatasi(girilen, onceki.tarih, "Kontrol tarihi");
+      if (tHata) return hata(tHata);
+    }
+    let kontrol = degisti ? girilen : rec.kazanc_kontrol || null;
+    if (parasalDegil || (deger === null && onceki.durum !== "olcum" && !degisti)) kontrol = null;
+    else if (ilkOlcum) kontrol = C.kalicilikTarihi(rec, bugun);
+    const kalicilik = deger !== null && !ilkOlcum && ["suruyor", "surmuyor"].includes(alan(req, "kalicilik")) ? alan(req, "kalicilik") : null;
+    const bos = deger === null && !notu && !parasalDegil;
     await C.updateRecord("kaizen", no, { dogrulanan_kazanc: deger, dogrulama_notu: notu || null,
-      dogrulayan: bos ? null : yapanAd(req), dogrulama_zamani: bos ? null : S.zamanTr() });
-    flash(req, "success", bos ? `${no} doğrulanan kazanç bilgisi kaldırıldı`
-      : `${no} doğrulanan kazanç: ${deger === null ? "tutar girilmedi, not kaydedildi" : C.paraFmt(deger)}`);
+      dogrulayan: bos ? null : yapanAd(req), dogrulama_zamani: bos ? null : S.zamanTr(),
+      kazanc_turu: parasalDegil ? "parasal_degil" : null, kazanc_kontrol: kontrol,
+      kalicilik, kalicilik_zamani: kalicilik ? (kalicilik === rec.kalicilik ? rec.kalicilik_zamani : S.zamanTr()) : null });
+    flash(req, "success", parasalDegil ? `${no} kazancı "parasal değil" olarak işaretlendi`
+      : bos ? (degisti ? `${no} ölçüm tarihi: ${C.trdate(kontrol)}` : `${no} doğrulanan kazanç bilgisi kaldırıldı`)
+        : `${no} doğrulanan kazanç: ${deger === null ? "tutar girilmedi, not kaydedildi" : C.paraFmt(deger)}`
+          + (kalicilik === "suruyor" ? ", kesinleşti" : kalicilik === "surmuyor" ? ", iyileştirme sürmüyor" : ilkOlcum ? `, kalıcılık kontrolü ${C.trdate(kontrol)}` : ""));
     res.redirect(don);
   }));
 };

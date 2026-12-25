@@ -292,8 +292,10 @@ async function main() {
   const puanli = await db.sorgu("SELECT `no`, onceki_maliyet - sonraki_maliyet AS fark FROM kaizenler WHERE puan IS NOT NULL ORDER BY `no`");
   for (const [i, k] of puanli.entries()) {
     if (i % 3 === 2 || k.fark === null) continue;
-    await calistir("UPDATE kaizenler SET dogrulanan_kazanc = ?, dogrulama_notu = ?, dogrulayan = ?, dogrulama_zamani = ? WHERE `no` = ?",
-      [Math.max(0, Number(k.fark) * (i % 2 ? 0.7 : 0.95)), "Üç aylık ölçüme göre.", "Ana yönetici", S.zamanTr(), k.no]);
+    const zarar = Number(k.fark) < 0; // zarar beyanı olan örnek: iş güvenliği kaizeni, parasal değil
+    await calistir(`UPDATE kaizenler SET dogrulanan_kazanc = ?, dogrulama_notu = ?, dogrulayan = ?, dogrulama_zamani = ?, kazanc_turu = ?,
+      kalicilik = ? WHERE \`no\` = ?`, [zarar ? null : Number(k.fark) * (i % 2 ? 0.7 : 0.95), zarar ? "İş güvenliği: el sıkışma riski kalktı." : "Üç aylık ölçüme göre.",
+      "Ana yönetici", S.zamanTr(), zarar ? "parasal_degil" : null, i === 0 ? "suruyor" : null, k.no]);
   }
 
   console.log("Demo verisi yüklendi.");

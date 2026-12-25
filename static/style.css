@@ -1357,3 +1357,39 @@ div.hub-box { cursor: default; }
 .kz-bekleyen span { white-space: nowrap; font-weight: 600; }
 @media (max-width: 860px) { .kz-iki { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .kz-kaydir .trend-svg { width: 620px; max-width: none; } .kz-tablo th, .kz-tablo td { padding: 8px; font-size: .8rem; } .kz-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kz-kart.ana { grid-column: 1 / -1; } .kz-kart strong { font-size: 1.15rem; } }
+
+/* ===== Kazanç Takibi (views/kazanc_takibi.ejs) + doğrulama formu (partials/dogrulama_formu.ejs) ===== */
+.kt-suz { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0; }
+.kt-suz .btn-mini { background: #fff; color: var(--ink); }
+.kt-suz .btn-mini.aktif { background: var(--primary); border-color: var(--primary); color: #fff; }
+.kt-suz form { margin-left: auto; }
+.kt-izgara { display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 110px 215px; gap: 12px; align-items: center; padding: 11px 16px; font-size: .9rem; }
+.kt-bas { color: var(--muted); font-size: .8rem; font-weight: 700; }
+.kt-satir { background: var(--card); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 8px; }
+.kt-satir:target { outline: 2px solid var(--primary); }
+summary.kt-izgara { cursor: pointer; list-style: none; }
+summary.kt-izgara::-webkit-details-marker { display: none; }
+summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration: underline; }
+.kt-konu strong, .kt-konu small { display: block; overflow-wrap: anywhere; }
+.kt-konu small { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.kt-izgara .durum-badge { font-style: normal; }
+.durum-badge.notr { background: #eef1f5; color: #4b5866; border: 1px solid #d5dce4; }
+.kt-ic { padding: 12px 16px 16px; border-top: 1px solid var(--line); }
+.kt-toplam { text-align: right; color: var(--muted); }
+.kd-durum { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.kd-form { display: grid; gap: 12px; max-width: 560px; margin: 12px 0; }
+.kd-form [hidden] { display: none; }
+.kd-form label { display: grid; gap: 5px; font-size: .82rem; font-weight: 700; color: var(--muted); }
+.kd-form input, .kd-form select, .kd-form textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-weight: 400; color: var(--ink); background: #fff; }
+.kd-tutar { max-width: 220px; }
+.kd-hesap { margin-top: 8px; font-size: .88rem; }
+.kd-hesap summary { cursor: pointer; color: var(--primary); }
+.kd-hesap div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.kd-form .btn { justify-self: start; }
+@media (max-width: 860px) {
+    .kt-bas { display: none; }
+    .kt-izgara { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .kt-konu, .kt-izgara > span:last-child { grid-column: 1 / -1; }
+    .kt-izgara [data-ad]::before { content: attr(data-ad); display: block; color: var(--muted); font-size: .72rem; }
+    .kt-suz form { margin-left: 0; }
+}

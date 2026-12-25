@@ -147,7 +147,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 - **📊 Panel** (denetmen + tüm yöneticiler): dönem butonlu (Bu Ay / Son 6 Ay / Bu Yıl / Tüm Zamanlar) tek tablo —
   öneri/kaizen × gelen / değerlendiriliyor / düzeltme / onaylandı / puan alan / reddedildi; altta sabit tüm
   zamanlar toplamı; **son 12 ay gelen vs. puan alan** grafiği; bölümlerin 5S trendi (Excel'e aktarılır).
-- **🛠 Yönetim:** **Özet** (yıllık doğrulanan / beyan edilen kaizen kazancı, aylık grafik, bölüm tablosu), denetmen hesapları, mentorlar (müdürler; kaizende isteğe bağlı mentor, 5S'te misafir denetmen), ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
+- **🛠 Yönetim:** **Özet** (yıllık doğrulanan / beyan edilen kaizen kazancı, aylık grafik, bölüm tablosu), **Kazanç Takibi** (1. ay ölçüm, 3. ay kalıcılık kontrolü, Excel), denetmen hesapları, mentorlar (müdürler; kaizende isteğe bağlı mentor, 5S'te misafir denetmen), ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
   ana yönetici şifresi, değerlendirme rehberini aç / kapat + soru listesi (ana yönetici), **🏭 Bölümler ve Görevler** (ortak listeler, personel) — her bölüm yalnızca yetkisi olana görünür.
 - **📋 Görevlerim:** atanan düzeltmeler, kaizene dönüştürme görevleri, planlanan 5S denetimleri, kapatılacak
   aksiyonlar, bugünkü kontrol formu. Değerlendirme yetkili yönetici tüm açık atamaları izler.

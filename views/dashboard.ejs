@@ -3,6 +3,7 @@
 <div class="list-head">
     <h1 class="page-title"><%- ik('settings') %> Yönetim</h1>
     <div class="list-actions">
+        <a class="btn ghost" href="/yonetici/kazanc"><%- ik('euro') %> Kazanç Takibi</a>
         <% if (yetki('bes_plan')) { %><a class="btn ghost" href="/yonetici/bolumler"><%- ik('factory') %> Bölümler ve Görevler</a><% } %>
         <% if (yetki('odul')) { %><a class="btn ghost" href="/isimler"><%- ik('link') %> İsim Birleştirme</a><% } %>
         <% if (ana_yonetici) { %><a class="btn ghost" href="/yonetici/puan-ayarlari"><%- ik('trophy') %> Puan ve Ödül Ayarları</a>
@@ -28,7 +29,7 @@
 </nav>
 <% } %>
 
-<section class="ysekme" data-sekme="ozet"><%- include('partials/kazanc_ozeti', { kz, ozet_sayi }) %></section>
+<section class="ysekme" data-sekme="ozet"><%- include('partials/kazanc_ozeti', { kz, ozet_sayi, kz_zamani }) %></section>
 
 <% if (yetki('kullanici')) { %>
 <section class="ysekme" data-sekme="denetmenler">

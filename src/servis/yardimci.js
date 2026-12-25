@@ -65,13 +65,14 @@ function puanfmt(v) {
   return s.replace(".", ",");
 }
 
-// Para (€) girişi: "1250", "1250,5", "1.250,50", "1250.50" kabul; eksi değer ve harf kabul edilmez.
+// Para (€) girişi: "1250", "1250,5", "1.250,50", "1250.50", "2.400" (binlik) kabul; eksi değer ve harf kabul edilmez.
 // Döner: { deger: number|null, hata: string|null } — boş girişte deger null, hata null (zorunluluğu çağıran denetler)
 const PARA_MAX = 999999999999.99;
 function paraOku(metin) {
   let s = String(metin ?? "").replace(/[\s€]/g, "");
   if (!s) return { deger: null, hata: null };
   if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); // Türkçe yazım: nokta binlik, virgül ondalık
+  else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); // 2.400 = iki bin dört yüz
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return { deger: null, hata: "Maliyet € cinsinden sayı olmalı (ör. 1250,50); eksi değer girilemez." };
   const n = Number(s);
   if (!(n <= PARA_MAX)) return { deger: null, hata: "Maliyet çok büyük." };

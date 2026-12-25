@@ -163,28 +163,24 @@
 
     <%# Doğrulanan (gerçekleşen) kazanç: onaylı + puanlı kaizende; puanlama yetkilisi girer, girişli herkes sonucu görür %>
     <% if (tip == 'kaizen' && d == 'Onaylandı' && r.puan !== null && r.puan !== undefined && r.puan !== '') {
-       const dgVar = r.dogrulanan_kazanc != null || !!r.dogrulama_notu, dgYaz = !silinen && yetki('puanla');
+       const dgDurum = kazancDurumu(r, bugun_iso), dgVar = r.dogrulanan_kazanc != null || !!r.dogrulama_notu || r.kazanc_turu === 'parasal_degil', dgYaz = !silinen && yetki('puanla');
        if (dgVar || dgYaz) { %>
     <div class="detail-block dogrulama" id="dogrulama">
         <h3><%- ik('euro') %> Doğrulanan Kazanç</h3>
+        <div class="kd-durum"><span class="durum-badge <%= dgDurum.durum === 'kesin' ? 'onay' : dgDurum.gecti ? 'red' : dgDurum.tarih ? 'bekle' : 'notr' %>"><%= dgDurum.ad %></span><% if (dgDurum.tarih) { %> <small class="bos-not"><%= dgDurum.durum === 'olcum' ? 'Ölçüm' : 'Kontrol' %>: <%= trdate(dgDurum.tarih) %></small><% } %>
+            <% if (admin) { %> <a href="/yonetici/kazanc">Kazanç Takibi →</a><% } %></div>
         <% if (dgVar) { %>
         <% if (r.dogrulanan_kazanc != null) { %><p class="maliyet-sonuc <%= r.dogrulanan_kazanc > 0 ? 'kazanc' : '' %>">Gerçekleşen: <%= parafmt(r.dogrulanan_kazanc) %><% if (maliyetFarki(r)) { %> <small>(formda beyan edilen fark: <%= parafmt(maliyetFarki(r).fark) %>)</small><% } %></p>
-        <% } else { %><p class="bos-not">Tutar henüz girilmedi.</p><% } %>
+        <% } else if (r.kazanc_turu !== 'parasal_degil') { %><p class="bos-not">Tutar henüz girilmedi.</p><% } %>
         <% if (r.dogrulama_notu) { %><p class="dogrulama-not"><%= r.dogrulama_notu %></p><% } %>
         <small class="bos-not">Doğrulayan: <%= r.dogrulayan || '—' %> · <%= r.dogrulama_zamani || '' %></small>
         <% } %>
         <% if (dgYaz) { %>
         <details class="dogrulama-form"<%= dgVar ? '' : ' open' %>>
             <summary><%= dgVar ? 'Düzenle' : 'Gerçekleşen kazancı gir' %></summary>
-            <form method="post" action="/kaizen/dogrula"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-                <input type="hidden" name="no" value="<%= r.no %>"><input type="hidden" name="don" value="<%= bu_sayfa %>">
-                <label>Gerçekleşen kazanç (€)
-                    <input type="text" inputmode="decimal" name="dogrulanan_kazanc" maxlength="20" placeholder="Örn. 1.250,50" value="<%= r.dogrulanan_kazanc != null ? parafmt(r.dogrulanan_kazanc).replace(' €', '') : '' %>"></label>
-                <label>Not
-                    <textarea name="dogrulama_notu" rows="3" maxlength="5000" placeholder="Örn. nasıl ölçüldü, hangi dönem, beyandan neden farklı"><%= r.dogrulama_notu || '' %></textarea></label>
-                <button type="submit" class="btn primary">Kaydet</button>
-            </form>
+            <%- include('partials/dogrulama_formu', { k: r, kd: dgDurum, don: bu_sayfa }) %>
         </details>
+        <script src="/static/kazanc.js?v=<%= sv %>" defer></script>
         <% } %>
     </div>
     <% } } %>

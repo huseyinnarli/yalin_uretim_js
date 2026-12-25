@@ -1543,6 +1543,8 @@ async function main() {
     ok("geçersiz tutar reddedilir, eski değer korunur", (await dgk("ÖSKFR9908-02")).n === "Üç ay ölçüldü");
     csrf = await girisYap("deniz123");
     await dgPost("ÖSKFR9908-02", "9", "yetkisiz");
+    r = await get("/yonetici/kazanc/excel");
+    ok("denetmen Kazanç Takibi'ni açamaz, Excel'ini indiremez", r.status === 302 && (await get("/yonetici/kazanc")).status === 302);
     html = await getText(dgUrl("ÖSKFR9908-02"));
     ok("denetmen sonucu görür ama değiştiremez", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5
       && html.includes("Gerçekleşen: 1.250,50 €") && !html.includes('action="/kaizen/dogrula"'));
@@ -1565,6 +1567,32 @@ async function main() {
     html = await getText("/yonetici?yil=" + bugun.slice(0, 4));
     ok("Yönetim › Özet doğrulanan kazancı gösterir", html.includes('data-sekme="ozet"') && html.includes("4.321,75 €") && html.includes("Bölümlere göre"));
     ok("Yönetim › Özet: geçersiz yıl bu yıla döner", (await getText("/yonetici?yil=%3Cb%3E")).includes("Kaizen Kazancı " + bugun.slice(0, 4)));
+
+    // --- Kazanç Takibi: ölçüm → kalıcılık → kesinleşme ---
+    const { kazancDurumu: kD, kalicilikTarihi: kT } = require("../src/servis/kazanc");
+    const kO = { durum: "Onaylandı", puan: 60, onay_zamani: "31.01.2026 09:00", dogrulanan_kazanc: null };
+    ok("kazanç durumu: onaydan 1 ay sonra ölçüm (ay sonu taşmaz), zamanı gelince işaretlenir", kD(kO, "2026-02-27").tarih === "2026-02-28"
+      && !kD(kO, "2026-02-27").gecti && kD(kO, "2026-02-28").gecti && kD({ ...kO, puan: null }, "2026-02-28") === null);
+    ok("kazanç durumu: 3. ay kontrolü, geç ölçümde en az 2 ay sonra", kT(kO, "2026-02-10") === "2026-04-30" && kT(kO, "2026-06-15") === "2026-08-15");
+    const ktP = (f) => post("/kaizen/dogrula", { csrf_token: csrf, no: "ÖSKFR9908-02", don: "/yonetici/kazanc?durum=&yil=", ...f });
+    const ktS = async () => (await db.query("SELECT dogrulanan_kazanc AS k, kazanc_turu AS t, kazanc_kontrol AS c, kalicilik AS s, dogrulama_notu AS n FROM kaizenler WHERE `no` = ?", ["ÖSKFR9908-02"]))[0][0];
+    await ktP({ kazanc_turu: "parasal", dogrulanan_kazanc: "" });
+    r = await ktP({ kazanc_turu: "parasal", dogrulanan_kazanc: "2.400", dogrulama_notu: "Hesap", kalicilik: "suruyor" });
+    let ks = await ktS();
+    ok("ilk ölçüm: kontrol tarihi yazılır, aynı anda kesinleştirilemez, satıra döner", Number(ks.k) === 2400 && ks.c > bugun && ks.s === null
+      && konum(r).startsWith("/yonetici/kazanc?") && konum(r).includes("#k-"));
+    await ktP({ dogrulanan_kazanc: "2.400", dogrulama_notu: "Hesap", kazanc_kontrol: "2020-01-01" });
+    ok("geçmişe kontrol tarihi verilemez", (await ktS()).c === ks.c);
+    await ktP({ dogrulanan_kazanc: "2.000", dogrulama_notu: "Hesap", kazanc_kontrol: ks.c, kalicilik: "suruyor" });
+    ks = await ktS();
+    ok("kalıcılık kontrolü: sürüyor → kesinleşti", ks.s === "suruyor" && Number(ks.k) === 2000
+      && (await getText("/yonetici/kazanc?durum=kesin")).includes("ÖSKFR9908-02") && !(await getText("/yonetici/kazanc?durum=olcum")).includes("k-ÖSKFR9908-02"));
+    r = await get("/yonetici/kazanc/excel?durum=kesin");
+    ok("Kazanç Takibi Excel'i iner", r.status === 200 && String(r.headers.get("content-type")).includes("spreadsheet"));
+    await ktP({ kazanc_turu: "parasal_degil", dogrulanan_kazanc: "500", dogrulama_notu: "Ergonomi" });
+    ks = await ktS();
+    ok("parasal değil: tutar, tarih ve kalıcılık temizlenir", ks.k === null && ks.t === "parasal_degil" && ks.c === null && ks.s === null && ks.n === "Ergonomi");
+    ok("Kazanç Takibi: geçersiz süzgeç hepsine döner", (await getText("/yonetici/kazanc?durum=xx&yil=ab")).includes("k-ÖSKFR9908-02"));
 
     // --- Site içi bağlantı taraması: bozuk href (ör. kaçışlanmış tırnak &#34;) ve 404/500 veren bağlantı olmasın ---
     const tara = async (etiket) => {

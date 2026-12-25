@@ -254,6 +254,11 @@ const EK_KOLONLAR = [
   ["kaizenler", "dogrulama_notu", "TEXT"],
   ["kaizenler", "dogrulayan", "VARCHAR(191)"],
   ["kaizenler", "dogrulama_zamani", "VARCHAR(32)"],
+  // Kazanç Takibi: tür ('parasal_degil' | NULL), sonraki kontrol tarihi (ISO), kalıcılık ('suruyor' | 'surmuyor' | NULL)
+  ["kaizenler", "kazanc_turu", "VARCHAR(20)"],
+  ["kaizenler", "kazanc_kontrol", "VARCHAR(10)"],
+  ["kaizenler", "kalicilik", "VARCHAR(20)"],
+  ["kaizenler", "kalicilik_zamani", "VARCHAR(32)"],
   // Giriş kullanıcı adı (kullanıcı adı + şifre). Boş hesaplara açılışta addan otomatik verilir (hesaplar.kullaniciAdlariniTamamla)
   ["denetmenler", "kullanici_adi", "VARCHAR(64)"],
   ["yoneticiler", "kullanici_adi", "VARCHAR(64)"],

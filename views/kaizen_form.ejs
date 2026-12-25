@@ -134,6 +134,7 @@
             var s = String(v || '').replace(/[\s€]/g, '');
             if (!s) return null;
             if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+            else if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
             return /^\d+(\.\d{1,2})?$/.test(s) ? Number(s) : NaN;
         }
         function fmt(n) { return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }

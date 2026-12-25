@@ -449,7 +449,28 @@ async function generateGunlukExcel(kayitlar) {
   return wb.xlsx.writeBuffer();
 }
 
+// Kazanç Takibi: ekrandaki süzgeçle aynı satırlar (servis/kazanc.js:kazancTakibi)
+async function generateKazancExcel(satirlar) {
+  const wb = new ExcelJS.Workbook();
+  const ws = wb.addWorksheet("Kazanç Takibi");
+  const headers = ["Kaizen No", "Konu", "Bölüm", "Lider", "Bitiş", "Beyan Edilen (€)", "Gerçekleşen, Yıllık (€)", "Nasıl Hesaplandı / Not",
+    "Durum", "Kontrol Tarihi", "Giren", "Giriş Zamanı"];
+  ws.addRow(headers);
+  styleHeader(ws, headers.length);
+  [18, 38, 20, 22, 12, 18, 20, 50, 22, 14, 22, 18].forEach((w, i) => { ws.getColumn(i + 1).width = w; });
+  for (const { k, kd, beyan } of satirlar) {
+    ws.addRow([k.no, k.konu, k.bolum || "", k.lider || "", C.trdate(k.bitis || k.baslangic), beyan ?? "", k.dogrulanan_kazanc ?? "", k.dogrulama_notu || "",
+      kd.ad, kd.tarih ? C.trdate(kd.tarih) : "", k.dogrulayan || "", k.dogrulama_zamani || ""]);
+  }
+  govdeStil(ws, headers.length);
+  for (const c of [6, 7]) ws.getColumn(c).eachCell((cell, satir) => { if (satir > 1) cell.numFmt = '#,##0.00 "€"'; });
+  ws.views = [{ state: "frozen", ySplit: 1 }];
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: headers.length } };
+  return wb.xlsx.writeBuffer();
+}
+
 module.exports = {
+  generateKazancExcel,
   generateGunlukExcel,
   generateOneriExcel, generateKaizenExcel, generate5sExcel, generate5sFormExcel,
   generateAksiyonExcel, generatePuanExcel, generateOdulExcel, generateTrendExcel, generateKontrolExcel,

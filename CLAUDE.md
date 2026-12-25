@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 372 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 381 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -299,6 +299,11 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     koda gömülü ayar veya elle SQL isteyen sürüm çıkarma** (şema: tuzak 6). 1d67cea'dan geçiş dahil 8 senaryo denendi.
 47. **Yönetim › Özet** (25 Aralık): `servis/kazanc.js:kazancOzeti` (saf), `partials/kazanc_ozeti.ejs`, `/yonetici?yil=`; tüm yöneticiler görür.
     DB değişmedi. e2e 372/372.
+48. **Kazanç Takibi** (25 Aralık): `GET /yonetici/kazanc` + `/excel` (`adminRequired`), `views/kazanc_takibi.ejs`; form tek yerde
+    `partials/dogrulama_formu.ejs` (detay + liste) + `static/kazanc.js`, tek uç `POST /kaizen/dogrula` (`puanla`). Durumlar saf
+    `kazanc.js:kazancDurumu` (olcum | kontrol | kesin | surmuyor | parasal_degil), süreler `OLCUM_AY/KALICILIK_AY`; `kaizenler.kazanc_turu/
+    kazanc_kontrol/kalicilik/kalicilik_zamani` (EK_KOLONLAR → 50). `paraOku` binlik noktayı kabul eder (2.400). Kullanıcı deneme amaçlı
+    istedi ("olmadı geri alırız") — ayrı commit. e2e 381/381.
 
 ## Açık konular
 

@@ -62,6 +62,7 @@
     </div>
     <div>
         <h3>Kazancı doğrulanmayı bekleyenler</h3>
+        <p><a href="/yonetici/kazanc?durum=zamani">Kontrol zamanı gelen: <%= kz_zamani %> kaizen →</a></p>
         <% if (!kz.bekleyen.length) { %><div class="empty">Bekleyen yok.</div><% } else { %>
         <ul class="kz-bekleyen"><% for (const k of kz.bekleyen.slice(0, 8)) { %>
             <li><a href="/detay?tip=kaizen&amp;no=<%= encodeURIComponent(k.no) %>#dogrulama"><%= k.konu %></a><span><%= parafmt(k.beyan) %></span></li>

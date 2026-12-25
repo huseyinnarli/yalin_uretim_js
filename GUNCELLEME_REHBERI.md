@@ -19,7 +19,7 @@ fotoğraflar korunur, kullanıcıların oturumu düşmez, sorun çıkarsa dakika
 
 **Ne değişiyor?**
 - **Kod:** yaklaşık 80 dosya değişti. Uygulama aynı: Node.js + Express + MySQL. Başlatma komutu (`node server.js`) ve port düzeni aynı.
-- **Veritabanı:** aynı veritabanı kullanılır. Yeni sürüm ilk açılışta **3 boş tablo ve 42 boş kolon ekler**. Var olan
+- **Veritabanı:** aynı veritabanı kullanılır. Yeni sürüm ilk açılışta **3 boş tablo ve 50 boş kolon ekler**. Var olan
   hiçbir satır, kolon veya isim değişmez ya da silinmez. Tek yazma: denetmen ve ek yönetici hesaplarının yeni
   `kullanici_adi` kolonu aynı açılışta addan doldurulur (şifreler değişmez).
 - **Giriş:** artık **kullanıcı adı + şifre**. Ana yönetici `admin`; diğer hesapların adını ön kontrol raporu (§5) önceden

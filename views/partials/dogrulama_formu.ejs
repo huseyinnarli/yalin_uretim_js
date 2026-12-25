@@ -1,0 +1,34 @@
+<%# Kazanç doğrulama formu — tek yer: kaizen detayı ve Kazanç Takibi satırı aynı formu kullanır (POST /kaizen/dogrula).
+    Değişken: k (kaizen), kd (C.kazancDurumu(k)), don (dönüş adresi) %>
+<form method="post" action="/kaizen/dogrula" class="kd-form"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+    <input type="hidden" name="no" value="<%= k.no %>"><input type="hidden" name="don" value="<%= don %>">
+    <label>Kazanç türü
+        <select name="kazanc_turu" class="kd-tur">
+            <option value="parasal">Parayla ölçülür (€)</option>
+            <option value="parasal_degil"<%= k.kazanc_turu === 'parasal_degil' ? ' selected' : '' %>>Parasal değil (iş güvenliği, ergonomi…)</option>
+        </select></label>
+    <div class="kd-para">
+        <label>Gerçekleşen kazanç, yıllık (€)
+            <input type="text" inputmode="decimal" name="dogrulanan_kazanc" class="kd-tutar" maxlength="20" placeholder="Örn. 1.250,50" value="<%= k.dogrulanan_kazanc != null ? parafmt(k.dogrulanan_kazanc).replace(' €', '') : '' %>"></label>
+        <details class="kd-hesap"><summary>Aylık kazançtan hesapla</summary>
+            <div><label>Aylık kazanç (€) <input type="text" inputmode="decimal" class="kd-aylik" maxlength="20"></label>
+            <label>Yapılan harcama (€) <input type="text" inputmode="decimal" class="kd-harcama" maxlength="20"></label></div>
+            <p class="bos-not">Aylık × 12 − harcama yukarıya yazılır, hesap nota eklenir.</p>
+        </details>
+    </div>
+    <label class="kd-not">Nasıl hesaplandı / not
+        <textarea name="dogrulama_notu" rows="3" maxlength="5000" placeholder="Örn. çevrim 95 sn'den 65 sn'ye indi, ayda 1.200 adet"><%= k.dogrulama_notu || '' %></textarea></label>
+    <% if (k.dogrulanan_kazanc != null) { %>
+    <label class="kd-kalici">İyileştirme hâlâ uygulanıyor mu?
+        <select name="kalicilik">
+            <option value="">Henüz bakılmadı</option>
+            <option value="suruyor"<%= k.kalicilik === 'suruyor' ? ' selected' : '' %>>Evet, sürüyor: kazanç kesinleşsin</option>
+            <option value="surmuyor"<%= k.kalicilik === 'surmuyor' ? ' selected' : '' %>>Hayır, sürmüyor (tutarı kalan kazanca düzeltin)</option>
+        </select></label>
+    <% } %>
+    <% if (kd.tarih) { %>
+    <label class="kd-kontrol"><%= kd.durum === 'olcum' ? 'Ölçüm günü (ertelemek için değiştirin)' : 'Sonraki kontrol (ertelemek için değiştirin)' %>
+        <input type="date" name="kazanc_kontrol" value="<%= kd.tarih %>"></label>
+    <% } %>
+    <button type="submit" class="btn primary">Kaydet</button>
+</form>

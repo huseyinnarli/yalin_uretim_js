@@ -1,0 +1,45 @@
+<%- include('partials/header') %>
+<div class="list-head">
+    <h1 class="page-title"><%- ik('euro') %> Kazanç Takibi</h1>
+    <div class="list-actions">
+        <a class="btn ghost" href="/yonetici">← Özet</a>
+        <a class="btn ghost" href="/yonetici/kazanc/excel?<%= sorguMetni %>"><%- ik('download') %> Excel</a>
+    </div>
+</div>
+<p class="subtitle">Onaylanıp puanlanan kaizenler. Onaydan 1 ay sonra gerçekleşen kazanç girilir, 3. ayda iyileştirmenin sürüp sürmediğine bakılır.
+    <% if (puansiz) { %><a href="/liste?tip=kaizen&amp;durum=puan"><%= puansiz %> kaizen daha puan bekliyor.</a><% } %></p>
+
+<nav class="kt-suz" aria-label="Durum">
+    <% for (const s of suzgecler) { %>
+    <a class="btn-mini<%= s.k === durum ? ' aktif' : '' %>" href="/yonetici/kazanc?durum=<%= s.k %>&amp;yil=<%= yil %>"<%- s.k === durum ? ' aria-current="page"' : '' %>><%= s.ad %> <b><%= s.adet %></b></a>
+    <% } %>
+    <form method="get" action="/yonetici/kazanc" class="kz-yil"><input type="hidden" name="durum" value="<%= durum %>">
+        <label>Tamamlanma yılı <select name="yil" onchange="this.form.submit()"><option value="">Tümü</option><% for (const y of yillar) { %><option<%= y === yil ? ' selected' : '' %>><%= y %></option><% } %></select></label>
+        <noscript><button class="btn-mini">Göster</button></noscript></form>
+</nav>
+
+<% if (!satirlar.length) { %><div class="empty">Bu seçimde kaizen yok.</div><% } else { %>
+<div class="kt-liste">
+    <div class="kt-bas kt-izgara"><span>Kaizen</span><span>Beyan</span><span>Gerçekleşen</span><span>Kontrol tarihi</span><span>Durum</span></div>
+    <% for (const { k, kd, beyan } of satirlar) { const etiket = yetki('puanla') ? 'details' : 'div', bas = yetki('puanla') ? 'summary' : 'div'; %>
+    <<%- etiket %> class="kt-satir" id="k-<%= k.no %>">
+        <<%- bas %> class="kt-izgara">
+            <span class="kt-konu"><strong><%= k.konu %></strong><small><%= k.no %> · <%= k.bolum || 'Bölüm yok' %> · <%= k.lider %></small></span>
+            <span data-ad="Beyan"><%= beyan === null ? '—' : parafmt(beyan) %></span>
+            <span data-ad="Gerçekleşen"><b><%= kd.durum === 'parasal_degil' || k.dogrulanan_kazanc == null ? '—' : parafmt(k.dogrulanan_kazanc) %></b></span>
+            <span data-ad="Kontrol"><%= kd.tarih ? trdate(kd.tarih) : '—' %></span>
+            <span><i class="durum-badge <%= kd.gecti ? 'red' : kd.durum === 'kesin' ? 'onay' : kd.durum === 'olcum' || kd.durum === 'kontrol' ? 'bekle' : 'notr' %>"><%= kd.ad %><%= kd.gecti ? ' · zamanı geldi' : '' %></i></span>
+        </<%- bas %>>
+        <div class="kt-ic">
+            <a href="/detay?tip=kaizen&amp;no=<%= encodeURIComponent(k.no) %>">Kaizeni aç →</a>
+            <% if (yetki('puanla')) { %><%- include('partials/dogrulama_formu', { k, kd, don: '/yonetici/kazanc?' + sorguMetni }) %>
+            <% } else if (k.dogrulama_notu) { %><p class="dogrulama-not"><%= k.dogrulama_notu %></p><% } %>
+            <% if (k.dogrulayan) { %><small class="bos-not">Son giren: <%= k.dogrulayan %> · <%= k.dogrulama_zamani %></small><% } %>
+        </div>
+    </<%- etiket %>>
+    <% } %>
+</div>
+<p class="kt-toplam"><%= satirlar.length %> kaizen · beyan <b><%= parafmt(toplam.beyan) %></b> · gerçekleşen <b><%= parafmt(toplam.gercek) %></b></p>
+<% } %>
+<script src="/static/kazanc.js?v=<%= sv %>"></script>
+<%- include('partials/footer') %>
