@@ -154,6 +154,8 @@ async function main() {
   console.log("Demo verisi yükleniyor…");
   S.ensureDirs();
 
+  await C.oneriSabitBaslat(); // öneriler sabit puanlı (boş veritabanında baştan geçerli)
+
   // --- Bölümler, denetmenler, ek yönetici ---
   const bolumler = [];
   for (const [ad, sorumlu, kisiler] of BOLUMLER) {
@@ -293,7 +295,7 @@ async function main() {
     const yeni = ADET - i; // 1 = en yeni
     const durum = yeni <= 16 ? (yeni % 6 === 2 ? "Düzeltme İsteniyor" : "Değerlendiriliyor") : i % 7 === 2 ? "Reddedildi" : "Onaylandı";
     const onay = new Date(Math.min(d.getTime() + (2 + (i % 9)) * 864e5, S.nowTr().getTime()));
-    const isi = durum !== "Onaylandı" ? "" : yeni < 50 && i % 8 === 1 ? "gorev" : yeni < 45 && i % 6 === 3 ? "puan_bekler" : "puanli";
+    const isi = durum !== "Onaylandı" ? "" : yeni < 50 && i % 8 === 1 ? "gorev" : "kabul";
     const r = { no, tarih: iso(d), sahibi, konu, durum, isi };
     const alan = {
       red_nedeni: durum === "Reddedildi" ? RED_NEDENLERI[i % RED_NEDENLERI.length] : null,
@@ -304,11 +306,6 @@ async function main() {
     if (durum === "Düzeltme İsteniyor") {
       Object.assign(alan, { revize_notu: "Maliyet ve kazanç hesabını ekleyin.", revize_atanan_id: denetmenId[denetmenAdlari[i % 3]],
         revize_atanan_ad: denetmenAdlari[i % 3], revize_isteyen: "Zeynep Aydın", revize_zamani: zaman(d) });
-    }
-    if (isi === "puanli") {
-      const { puanlama, toplam } = puanFormu();
-      alan.puanlama = js(puanlama);
-      alan.puan = toplam;
     }
     if (isi === "gorev") {
       const kime = denetmenAdlari[Math.floor(i / 8) % 5];
@@ -335,7 +332,7 @@ async function main() {
 
   // --- Kaizenler (birkaçı öneriden dönüştürülmüş): 60 kayıt, 12 ay ---
   const KAIZEN_LISTESI = doldur(KAIZENLER, KAIZEN_KALIPLARI, 60, (b, [konu, onceki, sonraki]) => [`${b}: ${konu}`, b, onceki, sonraki]);
-  const donusen = oneriler.filter((o) => o.isi === "puanli").filter((_, i) => i % 12 === 0).slice(0, 6);
+  const donusen = oneriler.filter((o) => o.isi === "kabul").filter((_, i) => i % 12 === 0).slice(0, 6);
   for (const [i, [konu, bolum, onceki, sonraki]] of KAIZEN_LISTESI.entries()) {
     const KADET = KAIZEN_LISTESI.length, yeni = KADET - i;
     const d = gunOnce(Math.floor((KADET - 1 - i) * 345 / KADET) + 14);
@@ -388,7 +385,7 @@ async function main() {
   }
 
   // --- Onaylı öneri havuzu: 6 beklemede (birkaçının gözden geçirme tarihi geldi), 5 uygulanamadı ---
-  const havuzAday = (await db.sorgu("SELECT `no` FROM oneriler WHERE durum = 'Onaylandı' AND puan IS NOT NULL AND kaizen_no IS NULL ORDER BY tarih"))
+  const havuzAday = (await db.sorgu("SELECT `no` FROM oneriler WHERE durum = 'Onaylandı' AND gorev_atanan_id IS NULL AND kaizen_no IS NULL ORDER BY tarih"))
     .filter((_, i) => i % 7 === 4).slice(0, 11);
   for (const [i, { no }] of havuzAday.entries()) {
     if (i < 6) {

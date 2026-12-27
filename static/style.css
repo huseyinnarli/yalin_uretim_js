@@ -1401,7 +1401,7 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .ynt .yetki-kutulari input { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 4px; }
 
 /* ===== Sütun grafik (partials/sutun_grafik.ejs) + panel 5S skorları ===== */
-:root { --veri-acik: #a3c178; --veri-koyu: #3f6d14; }
+:root { --veri-acik: #a3c178; --veri-koyu: #3f6d14; --veri-ret: #e5756a; --veri-bekler: #c9d1d9; }
 .sg { display: flex; gap: 2px; padding-top: 22px; }
 .sg-sutun { flex: 1 1 0; min-width: 0; position: relative; outline: none; border-radius: 6px; }
 .sg-sutun:hover, .sg-sutun:focus { background: #f3f6f9; }
@@ -1492,3 +1492,4 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .isi-fark { white-space: nowrap; font-size: .8rem; } .isi-fark.artis { color: #1e6b43; } .isi-fark.dusus { color: #a4322a; }
 .isi tfoot td, .isi tfoot th { border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
 .skor-rozet[class*="k-"] { color: var(--ink); }
+.sg-ic .sg-alan i[style*="bottom"] { border-radius: 2px; box-shadow: 0 1px 0 #fff, 0 -1px 0 #fff; }

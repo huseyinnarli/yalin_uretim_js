@@ -403,6 +403,8 @@ sürüme tekrar geçince yerindedir:
 
 ---
 
+> **Öneri puanı (27 Aralık):** yeni sürüm ilk açıldığında öneriler sabit puana (10) geçer; o günden önce onaylananların puanı değişmez.
+
 ## 5. İsim hataları ve kişi bazlı raporlar
 
 Formlar herkese açık olduğu için isimler serbest yazılır ve yazım farkları kaçınılmazdır. Uygulama bunu üç katmanda ele alır:

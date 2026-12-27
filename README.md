@@ -126,7 +126,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 
 | Kaynak | Dağıtım (varsayılan — ana yönetici değiştirebilir) |
 |---|---|
-| **Öneri** | sahibine, önerinin tablo puanının **%10**'u — veya **sabit puan modunda** onaylanınca sabit puan (ör. 10), puanlama tablosu kullanılmaz |
+| **Öneri** | onaylanınca sahibine **sabit puan** (varsayılan 10; puanlama tablosu kullanılmaz). Ayarlardan tablo puanının payına (%10) çevrilebilir |
 | **Kaizen** | **lider %50**, her üye **%25** (ekip en fazla 3 kişi) |
 | **5S** | turda 1./2./3. bölümün **tüm ekibine 100 / 75 / 50** |
 
@@ -145,8 +145,8 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 ## 4) Panel ve Yönetim
 
 - **📊 Panel** (denetmen + tüm yöneticiler): dönem butonlu (Bu Ay / Son 6 Ay / Bu Yıl / Tüm Zamanlar) tek tablo —
-  öneri/kaizen × gelen / değerlendiriliyor / düzeltme / onaylandı / puan alan / reddedildi; altta sabit tüm
-  zamanlar toplamı; **son 12 ay gelen vs. puan alan** grafiği; bölümlerin 5S trendi (Excel'e aktarılır).
+  öneri/kaizen × gelen / değerlendiriliyor / düzeltme / kabul edilen / reddedilen / puan alan kaizen; altta sabit tüm
+  zamanlar toplamı; **son 12 ay** grafikleri (öneri: kabul / ret, kaizen: gelen / puan alan); bölümlerin 5S trendi (Excel'e aktarılır).
 - **🛠 Yönetim:** **Özet** (yıllık doğrulanan / beyan edilen kaizen kazancı, aylık grafik, bölüm tablosu), **Kazanç Takibi** (1. ay ölçüm, 3. ay kalıcılık kontrolü, Excel), denetmen hesapları, mentorlar (müdürler; kaizende isteğe bağlı mentor, 5S'te misafir denetmen), ek yöneticiler (yetki kutucukları; yalnız ana yönetici),
   ana yönetici şifresi, değerlendirme rehberini aç / kapat + soru listesi (ana yönetici), **🏭 Bölümler ve Görevler** (ortak listeler, personel) — her bölüm yalnızca yetkisi olana görünür.
 - **📋 Görevlerim:** atanan düzeltmeler, kaizene dönüştürme görevleri, planlanan 5S denetimleri, kapatılacak

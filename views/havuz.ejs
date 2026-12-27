@@ -37,7 +37,7 @@
             <td class="nowrap" data-label="Gözden Geçirme">
                 <% if (r.bekleme_gozden) { %><span class="<%= geldi ? 'gozden-geldi' : '' %>"><%- ikon.takvim %> <%= trdate(r.bekleme_gozden) %></span>
                 <% if (geldi) { %><br><small class="gozden-geldi">tarihi geldi</small><% } %><% } else { %>—<% } %></td>
-            <td class="nowrap puan-cell" data-label="Puan"><%= (r.puan === null || r.puan === undefined || r.puan === '') ? '—' : r.puan %></td>
+            <td class="nowrap puan-cell" data-label="Puan"><% const kr = kural_bul(r); %><%= kr.oneri_mod === 'sabit' ? 'sabit +' + puanfmt(kr.oneri_sabit) : (r.puan === null || r.puan === undefined || r.puan === '') ? '—' : r.puan %></td>
         </tr>
         <% } %>
     </tbody>
@@ -62,7 +62,7 @@
             <td data-label="Bölüm"><%= r.bolum || '—' %></td>
             <td data-label="Neden Uygulanamadı"><%= r.uygulanamadi_nedeni || '—' %></td>
             <td data-label="Kapatan"><%= r.uygulama_isleyen || '—' %><% if (r.uygulama_zamani) { %><br><small class="bos-not"><%= r.uygulama_zamani %></small><% } %></td>
-            <td class="nowrap puan-cell" data-label="Puan"><%= (r.puan === null || r.puan === undefined || r.puan === '') ? '—' : r.puan %></td>
+            <td class="nowrap puan-cell" data-label="Puan"><% const kr = kural_bul(r); %><%= kr.oneri_mod === 'sabit' ? 'sabit +' + puanfmt(kr.oneri_sabit) : (r.puan === null || r.puan === undefined || r.puan === '') ? '—' : r.puan %></td>
         </tr>
         <% } %>
     </tbody>

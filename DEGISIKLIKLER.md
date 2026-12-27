@@ -1,5 +1,13 @@
 # Sürüm Notları
 
+## 27 Aralık 2026 — Öneride sabit puan + panelde kabul / ret
+
+- **Öneriler sabit puanlı:** öneri onaylanınca sahibine sabit puan yazılır (10; Yönetim › Puan ve Ödül Ayarları'ndan değişir), puanlama tablosu
+  kullanılmaz. Güncellemede eski önerilerin puanı **değişmez**: kural, yeni sürümün ilk açıldığı günden sonra onaylananlara uygulanır. Ana yönetici
+  daha önce puan kuralı kaydettiyse o ayar korunur.
+- **Panel:** öneriler **kabul edilen / reddedilen / karar bekleyen** olarak görünür (tablo ve son 12 ay grafiği); kaizende gelen / puan alan kaldı.
+- Şema değişmedi (yalnız `config.puan_kurallari` ayarı yazılır). e2e: **399/399**.
+
 ## 25 Aralık 2026 — Küçük düzeltmeler
 
 - Panel 5S grafiğinde aya tıklayınca / üzerine gelince bilgi çıkar: bölümün puanı ve rengi, fabrika ortalaması, aradaki fark.

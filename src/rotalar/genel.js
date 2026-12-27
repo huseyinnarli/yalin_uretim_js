@@ -104,7 +104,7 @@ module.exports = function register(app) {
   // ----- Öneri Havuzu: onaylı ama uygulanamayan öneriler (beklemede / uygulanamadı) — ana listede görünmez -----
   app.get("/havuz", girisRequired, sar(async (req, res) => {
     const h = await C.havuzKayitlari();
-    res.render("havuz", { title: "Öneri Havuzu", beklemede: h.beklemede, uygulanamadi: h.uygulanamadi });
+    res.render("havuz", { title: "Öneri Havuzu", beklemede: h.beklemede, uygulanamadi: h.uygulanamadi, kural_bul: await C.kuralCozucu() });
   }));
 
   // ----- Reddedilen & Silinen arşivi (girişli herkes görür; işlem yalnız yetkiliye) -----

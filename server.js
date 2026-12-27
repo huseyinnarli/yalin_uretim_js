@@ -17,6 +17,8 @@ async function main() {
   for (const v of await C.kullaniciAdlariniTamamla()) {
     console.log(`Kullanıcı adı verildi: ${v.ad} → ${v.kullanici_adi} (${v.tablo === "yoneticiler" ? "ek yönetici" : "denetmen"})`);
   }
+  const sabitTarih = await C.oneriSabitBaslat(); // öneriler sabit puanlı (yalnız kural hiç kaydedilmemişse)
+  if (sabitTarih) console.log(`Öneri puanı: onaylanınca sabit puan (geçerlilik: ${sabitTarih})`);
   const secretKey = await C.getSecretKey();
 
   const app = express();

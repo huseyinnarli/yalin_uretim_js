@@ -5,7 +5,7 @@
 // Kuralların anlamı ve hesap: src/puanKurallari.js (saf).
 const S = require("../sabitler");
 const PK = require("../puanKurallari");
-const { configGet, configSet, j } = require("../db");
+const { configGet, configSet, tek, j } = require("../db");
 
 async function puanKurallari() {
   return PK.kurallariTamamla(j(await configGet("puan_kurallari"), []));
@@ -33,6 +33,15 @@ async function puanKuralKaydet(kural, { geriyeDonuk, kim }) {
   await configSet("puan_kurallari", JSON.stringify(surumler));
   return surumler;
 }
+// Öneriler SABİT PUANLIDIR (kullanıcı kararı, 27 Aralık 2026). Puan kuralı hiç kaydedilmemişse açılışta bir kez yazılır:
+// onaylanmış önerisi olan (eski) kurulumda bugünden itibaren — eski önerilerin puanı değişmez —, yeni kurulumda baştan.
+// Ana yönetici kural kaydetmişse dokunulmaz. Dönen: yazıldıysa geçerlilik tarihi, yoksa null.
+async function oneriSabitBaslat() {
+  if ((await configGet("puan_kurallari")) !== null) return null;
+  const eski = await tek("SELECT 1 AS v FROM oneriler WHERE durum = 'Onaylandı' LIMIT 1");
+  const surumler = await puanKuralKaydet({ ...PK.VARSAYILAN_KURAL, oneri_mod: "sabit" }, { geriyeDonuk: !eski, kim: "Sistem (öneri sabit puan)" });
+  return surumler[surumler.length - 1].gecerlilik;
+}
 // Bir sürümü kaldırır (ilk/temel sürüm kaldırılamaz) — o dönemin kayıtlarına bir önceki sürüm uygulanır
 async function puanKuralSil(gecerlilik) {
   const surumler = await puanKurallari();
@@ -54,6 +63,6 @@ async function odulAyarKaydet(odul) {
 }
 
 module.exports = {
-  puanKurallari, odulAyarlari, guncelKural, kuralCozucu, puanKuralKaydet, puanKuralSil, odulAyarKaydet,
+  puanKurallari, odulAyarlari, guncelKural, kuralCozucu, puanKuralKaydet, puanKuralSil, odulAyarKaydet, oneriSabitBaslat,
   rehberAcik, rehberAyarla,
 };

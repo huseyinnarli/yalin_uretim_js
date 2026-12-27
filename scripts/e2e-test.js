@@ -134,6 +134,14 @@ async function main() {
   if (!hazir) { console.error("Sunucu açılamadı."); srv.kill(); process.exit(1); }
 
   try {
+    // Öneriler sabit puanlı: boş veritabanında kural baştan geçerli yazılır. Aşağıdaki eski testler tablo kuralıyla
+    // yazıldığı için kayıt silinir (kural yoksa varsayılan = tablo); sabit mod "Puan ve Ödül Ayarları" bölümünde de denenir.
+    const dbKural = await dbBaglan();
+    const ilkKural = JSON.parse(((await dbKural.query("SELECT deger FROM config WHERE anahtar = 'puan_kurallari'"))[0][0] || {}).deger || "null");
+    ok("yeni kurulumda öneri baştan sabit puan", !!ilkKural && ilkKural.length === 1 && ilkKural[0].oneri_mod === "sabit" && ilkKural[0].gecerlilik === "2000-01-01");
+    await dbKural.query("DELETE FROM config WHERE anahtar = 'puan_kurallari'");
+    await dbKural.end();
+
     // --- Giriş ---
     let html = await getText("/yonetici/giris");
     let csrf = csrfFrom(html);
@@ -612,6 +620,7 @@ async function main() {
     r = await get(`/kaizen/yeni?oneri=${encodeURIComponent(gorNo)}`);
     ok("ikinci dönüştürme engellendi", r.status === 302);
     html = await getText("/panel");
+    ok("panel: öneri kabul edilen / reddedilen olarak görünür", html.includes("Kabul Edilen") && html.includes("Reddedilen") && html.includes("reddedildi\n") && html.includes("Puan Alan Kaizen"));
     ok("denetmen paneli görüyor (trend + tablo)", html.includes("Son 12 Ay") && html.includes("Tüm zamanlar"));
     r = await get("/yonetici");
     ok("denetmen yönetim sayfasına giremez", r.status === 302);
@@ -1680,6 +1689,8 @@ async function main() {
   // --- HTTPS/proxy bayrakları (R3): HSTS + Secure çerez ---
   const BASE2 = "http://127.0.0.1:5002";
   const proxyBaslik = { "x-forwarded-proto": "https" }; // reverse proxy'yi taklit et
+  const dbEski = await dbBaglan();
+  await dbEski.query("DELETE FROM config WHERE anahtar = 'puan_kurallari'"); // eski kurulum gibi: kural kaydı yok, onaylı öneri var
   const srv2 = spawn(process.execPath, [path.join(PROJE, "server.js")], {
     env: { ...process.env, ...dbEnv, YALIN_DATA_DIR: DATA, PORT: "5002",
       YALIN_HTTPS: "1", YALIN_PROXY: "1" },
@@ -1693,9 +1704,12 @@ async function main() {
     }
     const r = await fetch(BASE2 + "/", { headers: proxyBaslik, redirect: "manual" });
     const sc = (r.headers.getSetCookie ? r.headers.getSetCookie() : []).join(" | ").toLowerCase();
+    const ks2 = JSON.parse((await dbEski.query("SELECT deger FROM config WHERE anahtar = 'puan_kurallari'"))[0][0].deger);
+    ok("eski kurulumda sabit puan bugünden başlar, eski önerilerin kuralı kalır", ks2.length === 2 && ks2[0].oneri_mod === "tablo" && ks2[1].oneri_mod === "sabit" && ks2[1].gecerlilik > "2026-01-01");
     ok("HSTS başlığı (https modu)", Boolean(r.headers.get("strict-transport-security")));
     ok("oturum çerezi Secure bayraklı (https modu)", sc.includes("secure"));
   } finally {
+    await dbEski.end();
     srv2.kill();
     await new Promise((r) => setTimeout(r, 300));
     try { fs.rmSync(DATA, { recursive: true, force: true }); } catch {}

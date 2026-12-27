@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 396 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 399 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -317,6 +317,9 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     plan yoksa kendi adı (formdan gelen ad yok sayılır). DB değişmedi. e2e 396/396.
 52. **Demo verisi dolu** (25 Aralık): `scripts/demo-veri.js` 28 + 2 bölüm, 12 5S turu (~300 denetim), 140 öneri, 60 kaizen (temsili önce / sonra çizimi),
     kazanç durumlarının hepsi, havuz, silinen, ödül, günlük. Yalnız BOŞ veritabanına yazar; canlıyı etkilemez.
+53. **Öneride sabit puan + panel kabul / ret** (27 Aralık): `ayarlar.oneriSabitBaslat()` (server.js açılışı): `puan_kurallari` yoksa bir kez yazar — onaylı önerisi
+    olan kurulumda bugünden, boş kurulumda baştan `oneri_mod: "sabit"` (`VARSAYILAN_KURAL` tablo kalır: eski kayıtların kuralı). Panelde öneri: kabul / ret / karar
+    bekleyen (`trend.kabul_oneri/red_oneri`; `sutun_grafik` `yigin`), kaizen: gelen / puan alan. e2e başında kural silinir (eski testler tablo ile). e2e 399/399.
 
 ## Açık konular
 

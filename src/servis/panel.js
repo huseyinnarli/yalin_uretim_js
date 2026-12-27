@@ -1,4 +1,4 @@
-// Panel istatistikleri: dönem tablosu (öneri/kaizen ayrı) + son 12 ay gelen / puan alan trendi.
+// Panel istatistikleri: dönem tablosu (öneri/kaizen ayrı) + son 12 ay trendi (öneri: kabul / ret, kaizen: puan alan).
 // "Puan alan": tablo puanı verilmiş onaylı kayıt; sabit puan kuralındaki öneride onaylanmış olması yeter.
 const S = require("../sabitler");
 const PK = require("../puanKurallari");
@@ -46,7 +46,7 @@ async function dashboardIstatistik() {
     donem("tum", "Tüm Zamanlar", () => true),
   ];
 
-  // Son 12 ay (bu ay dahil): o ay gelenler ve bunlardan onaylanıp puan alanlar
+  // Son 12 ay (bu ay dahil): o ay gelenler; önerilerden kabul ve reddedilenler, kaizenlerden puan alanlar
   const trend = [];
   for (let i = 11; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
@@ -57,7 +57,9 @@ async function dashboardIstatistik() {
       ay, etiket: `${_KISA_AY[d.getMonth()]} ${String(d.getFullYear()).slice(2)}`,
       gelen_oneri: rs.filter((r) => r.tip === "oneri").length,
       gelen_kaizen: rs.filter((r) => r.tip === "kaizen").length,
-      puanli_oneri: puanli("oneri"), puanli_kaizen: puanli("kaizen"),
+      kabul_oneri: rs.filter((r) => r.tip === "oneri" && r.durum === "Onaylandı").length,
+      red_oneri: rs.filter((r) => r.tip === "oneri" && r.durum === "Reddedildi").length,
+      puanli_kaizen: puanli("kaizen"),
     });
   }
   return { donemler, tum: donemler[3], trend };
