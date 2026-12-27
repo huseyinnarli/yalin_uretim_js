@@ -68,7 +68,7 @@ function aksiyonFotolari(a) {
 
 // Denetim formundaki 'Aksiyon Ata' alanlarından açık aksiyon kayıtları oluşturur.
 // Her kriter için EN FAZLA 2 açık aksiyon; aynı metinli mükerrer eklenmez.
-async function syncDenetimAksiyonlari(did, meta, form) {
+async function syncDenetimAksiyonlari(did, meta, form, bess) {
   const atananLider = (((await bolumById(meta.bolum_id)) || {}).sorumlu || "").trim();
   const mevcutlar = (await sorgu(
     "SELECT * FROM aksiyonlar WHERE denetim_id = ? AND durum = 'acik'", [did])).map(aksiyonRow);
@@ -78,7 +78,7 @@ async function syncDenetimAksiyonlari(did, meta, form) {
 
   const now = S.zamanTr();
   let eklendi = 0;
-  for (const s of P.BESS) {
+  for (const s of bess) {
     for (const kr of s.kriterler) {
       const k = kr.k;
       for (const slot of [1, 2]) {

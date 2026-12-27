@@ -1,5 +1,13 @@
 # Sürüm Notları
 
+## 27 Aralık 2026 — 5S denetim formu siteden değişir + kaizen grafiği
+
+- **Yönetim › 5S Denetim Formu** (yalnız ana yönetici): soru metni, puan ve puan kesme kuralı değişir; soru eklenir, çıkarılır, sırası değişir.
+  Toplam 100 olmadan kaydedilmez. Süren turda yapılmış denetim varsa sayfa uyarır.
+- **Geçmiş korunur:** her kayıt yeni sürümdür; yapılmış denetim kendi soruları, puanları ve revizesiyle kalır. Eski sürümler sayfanın altındadır.
+- **Panel kaizen grafiği** 4 renk: puan alan / onaylı, puan bekleyen / reddedilen / karar bekleyen. Kaizen puanlaması değişmedi.
+- **Veritabanı (yalnız ekleme):** `bes_formlari` tablosu, `denetimler.form_id` → 4 tablo, 51 kolon. e2e: **418/418**.
+
 ## 27 Aralık 2026 — Öneride sabit puan + panelde kabul / ret
 
 - **Öneriler sabit puanlı:** öneri onaylanınca sahibine sabit puan yazılır (10; Yönetim › Puan ve Ödül Ayarları'ndan değişir), puanlama tablosu

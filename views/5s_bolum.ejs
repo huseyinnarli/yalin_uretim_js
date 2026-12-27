@@ -93,8 +93,8 @@
         <tr>
             <td class="nowrap" data-label="Tarih"><%= trdate(t.tarih) %></td>
             <td data-label="Denetim"><%= t.tur_adi || '—' %></td>
-            <% for (const s of bess) { const v = t.s[s.kod]; const oran = v / s.puan; %>
-            <td data-label="<%= s.kod.toUpperCase() %>"><span class="s-pay <%= besKat(oran * 100).sinif %>"><%= v %></span></td>
+            <% for (const s of bess) { const v = t.s[s.kod]; const smax = t.smax[s.kod]; const oran = v / smax; %>
+            <td data-label="<%= s.kod.toUpperCase() %>"><span class="s-pay <%= besKat(oran * 100).sinif %>"><%= v %><% if (smax !== s.puan) { %><small>/<%= smax %></small><% } %></span></td>
             <% } %>
             <td data-label="Toplam"><span class="skor-rozet <%= besKat(t.puan).sinif %>"><%= t.puan %></span></td>
             <td data-label=""><a class="btn-mini eval" href="/5s/denetim/<%= t.id %>">Formu Gör</a></td>

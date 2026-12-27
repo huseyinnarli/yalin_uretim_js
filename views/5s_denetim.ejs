@@ -22,6 +22,7 @@
 </p>
 
 <form method="post" action="<%= rv ? '/5s/denetim/' + rv.d.id + '/revize' : '/5s/bolum/' + b.id + '/denetim' %>" enctype="multipart/form-data" id="denetimForm"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+    <% if (!rv) { %><input type="hidden" name="form_id" value="<%= form_id %>"><% } %>
     <div class="row">
         <div class="field small" style="max-width:240px">
             <label>Ekip Lideri</label>

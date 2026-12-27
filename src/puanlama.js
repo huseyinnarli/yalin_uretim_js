@@ -138,43 +138,82 @@ const BESS = [
       m: "5) Takım panoları güncel ve düzenli gözden geçiriliyor mu? (denetim tarihinde doldurulmuş mu?)" },
   ]},
 ];
-const BESS_TUM_KRITERLER = BESS.flatMap((s) => s.kriterler.map((k) => k.k));
-// k -> maksimum puan haritası (form işleme ve doğrulama için)
-const BESS_KRITER_MAX = Object.fromEntries(
-  BESS.flatMap((s) => s.kriterler.map((kr) => [kr.k, kr.puan])));
-const _BESS_KRITERLER = Object.fromEntries(
-  BESS.flatMap((s) => s.kriterler.map((kr) => [kr.k, kr])));
 
-// Bulgu sayısından kriter puanını hesaplar (form kuralları).
-function bessKriterPuanla(k, bulgu) {
-  const kr = _BESS_KRITERLER[k];
-  if (!kr) return 0;
-  bulgu = Math.max(0, parseInt(bulgu, 10) || 0);
-  const ku = kr.kural;
-  if (ku.tip === "evet_hayir") return bulgu > 0 ? 0 : kr.puan;
-  if (bulgu >= ku.sifir) return 0;
-  return Math.max(0, kr.puan - ku.dusus * bulgu);
+// Bir form tanımından (BESS düzeni) hesap nesnesi. Form siteden değiştirilebildiği için puan hesabı ve gösterim
+// HER ZAMAN denetimin kendi formuyla yapılır (servis/besForm.js); id null = sitenin ilk formu (aşağıdaki BESS_FORM).
+function bessForm(bess, id = null) {
+  const kriterler = Object.fromEntries(bess.flatMap((s) => s.kriterler.map((kr) => [kr.k, kr])));
+  const kriterKodlari = Object.keys(kriterler);
+  return {
+    id, bess, kriterKodlari,
+    max: (k) => kriterler[k].puan,
+    // Bulgu sayısından kriter puanı (form kuralları)
+    puanla(k, bulgu) {
+      const kr = kriterler[k];
+      if (!kr) return 0;
+      bulgu = Math.max(0, parseInt(bulgu, 10) || 0);
+      const ku = kr.kural;
+      if (ku.tip === "evet_hayir") return bulgu > 0 ? 0 : kr.puan;
+      if (bulgu >= ku.sifir) return 0;
+      return Math.max(0, kr.puan - ku.dusus * bulgu);
+    },
+    // Bulgu sayısı kaydı olmayan eski denetimlerde puandan geri tahmin (revize formunu ön-doldurmak için)
+    bulguTahmin(k, puan) {
+      const kr = kriterler[k];
+      if (!kr) return 0;
+      puan = parseInt(puan, 10);
+      if (Number.isNaN(puan) || puan >= kr.puan) return 0;
+      const ku = kr.kural;
+      if (ku.tip === "evet_hayir") return 1;
+      if (puan <= 0 || !ku.dusus) return ku.sifir;
+      return Math.min(ku.sifir, Math.round((kr.puan - puan) / ku.dusus));
+    },
+    // Kriter puanlarından S bölümü toplamları: { s1: 22, s2: 35, … }
+    toplamlar: (kp) => Object.fromEntries(bess.map((s) => [s.kod, s.kriterler.reduce((t, kr) => t + (parseInt((kp || {})[kr.k], 10) || 0), 0)])),
+    bolumMax: Object.fromEntries(bess.map((s) => [s.kod, s.puan])),
+  };
 }
+// İlk form. BESS İÇERİĞİ ARTIK DEĞİŞTİRİLMEZ: form_id'si boş bütün eski denetimler buna göre gösterilir. Soru / puan
+// değişikliği siteden yapılır (Yönetim › 5S Denetim Formu).
+const BESS_FORM = bessForm(BESS);
+const BESS_TUM_KRITERLER = BESS_FORM.kriterKodlari;
+const BESS_KRITER_MAX = Object.fromEntries(BESS_TUM_KRITERLER.map((k) => [k, BESS_FORM.max(k)]));
+const bessKriterPuanla = BESS_FORM.puanla;
 
-// Bulgu sayısı kaydı olmayan eski denetimlerde puandan geri tahmin (revize formunu ön-doldurmak için)
-function bessBulguTahmin(k, puan) {
-  const kr = _BESS_KRITERLER[k];
-  if (!kr) return 0;
-  puan = parseInt(puan, 10);
-  if (Number.isNaN(puan) || puan >= kr.puan) return 0;
-  const ku = kr.kural;
-  if (ku.tip === "evet_hayir") return 1;
-  if (puan <= 0 || !ku.dusus) return ku.sifir;
-  return Math.min(ku.sifir, Math.round((kr.puan - puan) / ku.dusus));
-}
+const BESS_SORU_MAX = 40; // denetim formundaki dosya kutusu sınırı da buna göre (soru × 3)
 
-// Kriter puanlarından S bölümü toplamları: { s1: 22, s2: 35, s3: 20, s4: 4, s5: 16 }
-function bessBolumToplamlari(kriterPuanlari) {
-  const out = {};
-  for (const s of BESS) {
-    out[s.kod] = s.kriterler.reduce((t, kr) => t + (parseInt((kriterPuanlari || {})[kr.k], 10) || 0), 0);
-  }
-  return out;
+// Düzenleme ekranından gelen soru satırlarını doğrular → { bess, hatalar[] }. bilinenKodlar: bugüne kadarki bütün sürümlerin
+// soru kodları — yeni soruya hiç kullanılmamış kod verilir, eski kod başka soruya geçmez.
+function bessFormDogrula(satirlar, bilinenKodlar) {
+  const hatalar = [], bilinen = new Set(bilinenKodlar), kullanilan = new Set();
+  const tam = (v) => (/^\d{1,3}$/.test(String(v ?? "").trim()) ? parseInt(v, 10) : null);
+  let sira = Math.max(0, ...[...bilinen].map((k) => parseInt((/_y(\d+)$/.exec(k) || [])[1], 10) || 0));
+  const bess = BESS.map(({ kod, ad, aciklama }) => {
+    const kisa = kod.toUpperCase();
+    const kriterler = satirlar.filter((x) => x.s === kod).map((x, i) => {
+      const yer = `${kisa} ${i + 1}. soru:`;
+      const m = String(x.m || "").replace(/\s+/g, " ").trim();
+      let puan = tam(x.puan), dusus = tam(x.dusus), sifir = tam(x.sifir);
+      if (m.length < 5 || m.length > 500) hatalar.push(`${yer} soru metni 5–500 harf olmalı.`);
+      if (puan === null || puan < 1 || puan > 100) { hatalar.push(`${yer} puan 1–100 arası tam sayı olmalı.`); puan = puan || 0; }
+      const kural = { tip: x.tip === "bulgu" ? "bulgu" : "evet_hayir" };
+      if (kural.tip === "bulgu") {
+        if (dusus === null || dusus > 100) { hatalar.push(`${yer} her bulguda düşecek puan 0–100 olmalı.`); dusus = 0; }
+        if (sifir === null || sifir < 1 || sifir > 20) { hatalar.push(`${yer} puanı sıfırlayan bulgu sayısı 1–20 olmalı.`); sifir = 1; }
+        Object.assign(kural, { dusus, sifir });
+      }
+      const eski = bilinen.has(x.k) && x.k.startsWith(kod + "_") && !kullanilan.has(x.k);
+      const k = eski ? x.k : `${kod}_y${++sira}`;
+      kullanilan.add(k);
+      return { k, puan, kural, m };
+    });
+    if (!kriterler.length) hatalar.push(`${kisa} bölümünde en az bir soru olmalı.`);
+    return { kod, ad, puan: kriterler.reduce((t, kr) => t + kr.puan, 0), aciklama, kriterler };
+  });
+  const adet = bess.reduce((t, s) => t + s.kriterler.length, 0), toplam = bess.reduce((t, s) => t + s.puan, 0);
+  if (adet > BESS_SORU_MAX) hatalar.push(`En çok ${BESS_SORU_MAX} soru olabilir.`);
+  if (toplam !== 100) hatalar.push(`Puanların toplamı 100 olmalı (şu an ${toplam}).`);
+  return { bess, hatalar };
 }
 
 // Kuralın kullanıcıya gösterilecek kısa açıklaması.
@@ -270,6 +309,6 @@ module.exports = {
   BESS_KATEGORILER, besKat,
   PUAN_TEMEL, PUAN_ETKI, PUAN_MALIYET, PUAN_YAYGIN, PUAN_EFOR, PUAN_MAX,
   BESS, BESS_KRITER_PUAN, BESS_TUM_KRITERLER, BESS_KRITER_MAX,
-  bessKriterPuanla, bessKuralMetni, bessBulguTahmin, bessBolumToplamlari,
+  bessKriterPuanla, bessKuralMetni, bessForm, BESS_FORM, bessFormDogrula, BESS_SORU_MAX,
   hesaplaPuanlama, puanlamaOzet,
 };

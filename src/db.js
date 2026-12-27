@@ -177,6 +177,11 @@ CREATE TABLE IF NOT EXISTS kontrol_onaylari (
   UNIQUE KEY uq_kontrol_onay (bolum_id, ay, tip, sira)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
+CREATE TABLE IF NOT EXISTS bes_formlari (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  form MEDIUMTEXT, kaydeden VARCHAR(191), zaman VARCHAR(20)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
 CREATE TABLE IF NOT EXISTS isim_eslestirme (
   kaynak VARCHAR(191) PRIMARY KEY,
   hedef  VARCHAR(191) NOT NULL,
@@ -230,6 +235,8 @@ const EK_KOLONLAR = [
   ["kaizenler", "onay_zamani", "VARCHAR(20)"],
   ["denetimler", "revize_eden", "VARCHAR(191)"],
   ["denetimler", "revize_zamani", "VARCHAR(20)"],
+  // Denetimin yapıldığı 5S formu sürümü (bes_formlari.id); boş = sitenin ilk formu
+  ["denetimler", "form_id", "INT NULL"],
   // Kasım 2026: ortak bölüm listesi — bölüm 5S'e dahil mi (eski bölümler dahil kalır); öneride bölüm (açılır liste)
   ["bolumler", "bes_dahil", "TINYINT(1) NOT NULL DEFAULT 1"],
   ["oneriler", "bolum", "TEXT"],
@@ -338,7 +345,7 @@ function yoneticiRow(r) {
 const _YEDEK_TABLOLAR = ["config", "oneriler", "kaizenler", "bolumler", "denetimler",
   "aksiyonlar", "odul_islenen", "odul_kayitlari", "odul_arsiv", "silinen_kisiler",
   "denetmenler", "misafirler", "yoneticiler", "sayaclar", "islem_gunlugu",
-  "silinen_kayitlar", "isim_eslestirme", "kontrol_kayitlari", "kontrol_onaylari"];
+  "silinen_kayitlar", "isim_eslestirme", "kontrol_kayitlari", "kontrol_onaylari", "bes_formlari"];
 const _YEDEK_GORSEL_DIRLER = [
   ["kaizen_gorseller", S.KAIZEN_IMG_DIR],
   ["bes_s_gorseller", S.BESS_FOTO_DIR],

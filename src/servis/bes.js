@@ -10,6 +10,7 @@ const { sorgu, tek, calistir, transaction, js, denetimRow, aksiyonRow } = requir
 const { uid, allowedFile, gorselKaydet } = require("./yardimci");
 const { odulAyarlari } = require("./ayarlar");
 const { loadBolumler, bolumMap } = require("./bolumler");
+const { formlariEkle } = require("./besForm");
 
 // Bölümü siler. 5S geçmişi de gider: denetimleri ve fotoğrafları (eski sürümdeki davranış). Aksiyonlar ve ödül
 // kayıtları bölüm adını kendileri sakladığı için kalır. Öneri/kaizen kayıtlarındaki bölüm adı değişmez.
@@ -26,11 +27,11 @@ async function bolumSil(bid) {
 }
 
 async function loadDenetimler() {
-  return (await sorgu("SELECT * FROM denetimler")).map(denetimRow);
+  return formlariEkle((await sorgu("SELECT * FROM denetimler")).map(denetimRow));
 }
 
 async function denetimById(did) {
-  return denetimRow(await tek("SELECT * FROM denetimler WHERE id = ?", [did]));
+  return (await formlariEkle([denetimRow(await tek("SELECT * FROM denetimler WHERE id = ?", [did]))]))[0];
 }
 
 async function loadAksiyonlar() {
@@ -46,7 +47,7 @@ async function odulIslenenler() {
 }
 
 async function bolumDenetimleri(bid) {
-  const ds = (await sorgu("SELECT * FROM denetimler WHERE bolum_id = ?", [bid])).map(denetimRow);
+  const ds = await formlariEkle((await sorgu("SELECT * FROM denetimler WHERE bolum_id = ?", [bid])).map(denetimRow));
   ds.sort((a, b) => ((b.tarih || "") + (b.kayit_zamani || ""))
     .localeCompare((a.tarih || "") + (a.kayit_zamani || "")));
   return ds;
@@ -56,17 +57,10 @@ async function sonDenetim(bid) {
   return (await bolumDenetimleri(bid))[0] || null;
 }
 
-// Bir denetimin kriter bazlı puanları (0-5). Eski 'checked' formatıyla uyumlu.
+// Bir denetimin kriter bazlı puanları — kendi formunun sorularıyla (d.form). Eski 'checked' formatıyla uyumlu.
 function denetimKriterPuanlari(d) {
-  if (d.puanlar) {
-    const out = {};
-    for (const k of P.BESS_TUM_KRITERLER) out[k] = parseInt(d.puanlar[k], 10) || 0;
-    return out;
-  }
   const ch = new Set(d.checked || []);
-  const out = {};
-  for (const k of P.BESS_TUM_KRITERLER) out[k] = ch.has(k) ? P.BESS_KRITER_PUAN : 0;
-  return out;
+  return Object.fromEntries(d.form.kriterKodlari.map((k) => [k, d.puanlar ? parseInt(d.puanlar[k], 10) || 0 : ch.has(k) ? P.BESS_KRITER_PUAN : 0]));
 }
 
 function denetimTarihi(d) {
@@ -299,13 +293,13 @@ async function turIslendi(tarih) {
 }
 
 // Her kriter için en fazla 3 foto kaydeder (mevcutları korur). files: multer dizisi.
-async function saveDenetimFotolar(did, mevcut, files) {
+async function saveDenetimFotolar(did, mevcut, files, form) {
   const fotolar = { ...(mevcut || {}) };
   const grup = {};
   for (const f of files || []) {
     (grup[f.fieldname] = grup[f.fieldname] || []).push(f);
   }
-  for (const k of P.BESS_TUM_KRITERLER) {
+  for (const k of form.kriterKodlari) {
     const varolan = [...(fotolar[k] || [])];
     for (const f of grup[`foto_${k}`] || []) {
       if (varolan.length >= 3) break;

@@ -1401,7 +1401,7 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .ynt .yetki-kutulari input { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 4px; }
 
 /* ===== Sütun grafik (partials/sutun_grafik.ejs) + panel 5S skorları ===== */
-:root { --veri-acik: #a3c178; --veri-koyu: #3f6d14; --veri-ret: #e5756a; --veri-bekler: #c9d1d9; }
+:root { --veri-acik: #a3c178; --veri-koyu: #3f6d14; --veri-ret: #e5756a; --veri-sira: #e0a92e; --veri-bekler: #c9d1d9; }
 .sg { display: flex; gap: 2px; padding-top: 22px; }
 .sg-sutun { flex: 1 1 0; min-width: 0; position: relative; outline: none; border-radius: 6px; }
 .sg-sutun:hover, .sg-sutun:focus { background: #f3f6f9; }
@@ -1493,3 +1493,17 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 .isi tfoot td, .isi tfoot th { border-top: 1px solid var(--line); font-weight: 700; color: var(--ink); }
 .skor-rozet[class*="k-"] { color: var(--ink); }
 .sg-ic .sg-alan i[style*="bottom"] { border-radius: 2px; box-shadow: 0 1px 0 #fff, 0 -1px 0 #fff; }
+
+/* ===== Yönetim › 5S Denetim Formu (views/5s_form_duzenle.ejs) ===== */
+.fd-soru { padding: 12px 0; border-top: 1px solid var(--line); }
+.fd-soru:first-child { border-top: 0; }
+.fd-soru textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; resize: vertical; }
+.fd-alt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 8px; font-size: .88rem; }
+.fd-alt input[type=number] { width: 64px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.fd-alt select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+.fd-bulgu { display: flex; flex-wrap: wrap; gap: 8px 18px; } .fd-bulgu[hidden] { display: none; }
+.fd-dugme { margin-left: auto; display: flex; gap: 6px; }
+.fd-ekle { margin-top: 8px; }
+#fdUyari { color: #ffe9a8; font-weight: 600; margin-left: 12px; }
+#fdUyari:empty { display: none; }
+#formDuzenle [type=submit]:disabled { opacity: .5; cursor: not-allowed; }

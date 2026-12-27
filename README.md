@@ -108,6 +108,8 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 - **Denetim formu (şirket 5S Denetim Raporu):** 5 bölüm / 23 soru / 100 puan — S1 Ayıklama 25 · S2 Düzenleme 35 ·
   S3 Temizlik 20 · S4 Standartlaştırma 4 · S5 Eğitim-Disiplin 16. Denetmen **bulgu sayısı** (veya Evet/Hayır)
   girer, puan kuraldan hesaplanır. Soru başına 3 fotoğraf + açıklama + en fazla 2 düzeltici aksiyon.
+- **5S Denetim Formu düzenleme** (ana yönetici, `/yonetici/5s-formu`): sorular, puanlar ve kurallar siteden değişir (toplam 100). Yapılmış
+  denetimler kullandıkları form sürümüyle kalır.
 - **Denetim revize:** yetkili yönetici yapılmış denetimi düzeltir (skor yeniden hesaplanır, fotoğraf ekle/sil,
   yeni aksiyon). **Ödülleri işlenmiş turda revize kapalıdır.**
 - **Ödüllendirme:** tur tamamlanınca **"Ödülleri İşle"** → 1./2./3. bölüm ekibine **100 / 75 / 50 puan**.

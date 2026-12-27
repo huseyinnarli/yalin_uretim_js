@@ -11,6 +11,7 @@
 //      kazanc        Yönetim › Özet: beyan edilen / doğrulanan kaizen kazancı (saf hesap)
 //   1  kayitlar      öneri/kaizen okuma-yazma, liste filtresi + sayfalama, düzenleme izni, kaizen görseli
 //      bolumler      ortak bölüm listesi (öneri/kaizen açılır listesi + 5S'e dahil bayrağı), seçim doğrulama
+//      besForm       5S denetim formu sürümleri (siteden değiştirilen sorular; denetim kendi sürümünü taşır)
 //   2  bes           5S denetim/tur/ödül defteri/trend, denetim fotoğrafları, bölüm silme
 //      hesaplar      denetmen + misafir + ek yönetici hesapları, oturum yetkileri, şifre çakışması
 //      kontrolFormu  5S periyodik kontrol formu (işaret + imza + aylık özet)
@@ -21,7 +22,7 @@
 //      panel         panel istatistikleri + 12 ay trendi
 const MODULLER = [
   "guvenlik", "yardimci", "gunluk", "ayarlar", "gorevTanimlari", "kazanc",
-  "kayitlar", "bolumler",
+  "kayitlar", "bolumler", "besForm",
   "bes", "hesaplar", "kontrolFormu",
   "isimler", "aksiyon",
   "puan", "gorevler", "panel",

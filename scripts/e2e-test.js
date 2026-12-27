@@ -884,6 +884,77 @@ async function main() {
     await post(`/5s/denetim/${sd.id}/sil`, { csrf_token: csrf, geri: "/5s" });
     ok("ana yönetici denetimi sildi", (await db.query("SELECT COUNT(*) AS n FROM denetimler WHERE id = ?", [sd.id]))[0][0].n === 0);
 
+    // --- 5S denetim formunu siteden değiştirme (sürümler) ---
+    const PF = require("../src/puanlama");
+    const FY = "/yonetici/5s-formu";
+    const formGovde = (bess) => {
+      const p = new URLSearchParams({ csrf_token: csrf });
+      for (const s of bess) for (const kr of s.kriterler) {
+        p.append("k", kr.k); p.append("s", s.kod); p.append("m", kr.m); p.append("puan", String(kr.puan)); p.append("tip", kr.kural.tip);
+        p.append("dusus", String(kr.kural.dusus ?? 1)); p.append("sifir", String(kr.kural.sifir ?? 5));
+      }
+      return Object.fromEntries([...new Set(p.keys())].map((k) => [k, k === "csrf_token" ? csrf : p.getAll(k)]));
+    };
+    const formYolla = async (bess) => {
+      const g = formGovde(bess), p = new URLSearchParams();
+      for (const [k, v] of Object.entries(g)) for (const x of [].concat(v)) p.append(k, x);
+      return post(FY, p);
+    };
+    const formSay = async () => Number((await db.query("SELECT COUNT(*) AS n FROM bes_formlari"))[0][0].n);
+    html = await getText(FY);
+    ok("5S formu düzenleme sayfası bugünkü soruları gösteriyor", html.includes(PF.BESS[0].kriterler[0].m.slice(0, 20).replace(/"/g, "&#34;")) && html.includes("Sitenin ilk formu"));
+    ok("Yönetim'de 5S Denetim Formu bağlantısı", (await getText("/yonetici")).includes(FY));
+    const kopya = () => JSON.parse(JSON.stringify(PF.BESS));
+    let yeniF = kopya(); yeniF[0].kriterler[0].puan += 1;
+    r = await formYolla(yeniF);
+    ok("toplamı 100 olmayan form kaydedilmez", r.status === 400 && (await formSay()) === 0, String(r.status));
+    await formYolla(kopya());
+    ok("değişiklik yoksa yeni sürüm açılmaz", (await formSay()) === 0);
+    await getText(`/5s/denetim/${bd.id}`); // bekleyen bildirim burada gösterilip bitsin
+    const eskiGoster = await getText(`/5s/denetim/${bd.id}`);
+    // Bir soru çıkar (S2'nin ilki), puanını yeni bir S2 sorusuna ver; S1 ilk sorusunun metnini değiştir
+    yeniF = kopya();
+    const cikan = yeniF[1].kriterler.shift();
+    yeniF[1].kriterler.push({ k: "", m: "Yeni eklenen deneme sorusu", puan: cikan.puan, kural: { tip: "evet_hayir" } });
+    yeniF[0].kriterler[0].m = "Değişmiş ilk soru metni";
+    const eskiSayfa = await getText(`/5s/bolum/${bidler[0]}/denetim`); // form değişmeden açılmış ekran
+    ok("denetim ekranı form sürümünü taşır", eskiSayfa.includes('name="form_id" value="0"'));
+    await formYolla(yeniF);
+    const [[fs1]] = await db.query("SELECT id, form FROM bes_formlari ORDER BY id DESC LIMIT 1");
+    ok("yeni form sürümü kaydedildi, yeni soruya yeni kod verildi", fs1 && fs1.form.includes('"s2_y1"') && !fs1.form.includes(`"${cikan.k}"`));
+    await getText("/5s");
+    ok("eski denetim yeni formdan etkilenmedi", (await getText(`/5s/denetim/${bd.id}`)) === eskiGoster);
+    html = await getText(`/5s/bolum/${bidler[0]}/denetim`);
+    ok("yeni denetim yeni soruları soruyor", html.includes("Yeni eklenen deneme sorusu") && html.includes("Değişmiş ilk soru metni") && html.includes(`name="form_id" value="${fs1.id}"`));
+    const yd = { csrf_token: csrf, tarih: "2025-11-04", denetmen: "Ali Test", not: "", form_id: String(fs1.id), bulgu_s2_y1: "1" };
+    r = await postMultipart(`/5s/bolum/${bidler[0]}/denetim`, yd, { foto_s2_y1: ["y.png", MINI_PNG] });
+    const [[yk]] = await db.query("SELECT * FROM denetimler WHERE tarih = '2025-11-04'");
+    ok("yeni formla denetim: puan ve fotoğraf yeni soruya işlendi", yk && yk.form_id === fs1.id && yk.puan === 100 - cikan.puan && (yk.fotolar || "").includes("s2_y1"), JSON.stringify(yk && [yk.form_id, yk.puan]));
+    ok("denetim sayfası yeni soruyu gösteriyor", (await getText(`/5s/denetim/${yk.id}`)).includes("Yeni eklenen deneme sorusu"));
+    await post(`/5s/bolum/${bidler[0]}/denetim`, { csrf_token: csrf, tarih: "2025-11-05", denetmen: "Ali Test", not: "", form_id: "0", ["bulgu_" + cikan.k]: "50" });
+    const [[ek]] = await db.query("SELECT form_id, puan FROM denetimler WHERE tarih = '2025-11-05'");
+    ok("form değişmeden açılmış ekran eski formla kaydolur", ek && ek.form_id === null && ek.puan === 100 - cikan.puan, JSON.stringify(ek));
+    const revEski = await getText(`/5s/denetim/${bd.id}/revize`);
+    ok("eski denetimin revizesi eski sorularla açılır", revEski.includes(`bulgu_${cikan.k}"`) && !revEski.includes("Yeni eklenen deneme sorusu"));
+    await post(`/5s/denetim/${bd.id}/revize`, { ...rev, csrf_token: csrf });
+    ok("eski denetimin revizesi eski kurallarla puanlanır", (await db.query("SELECT puan FROM denetimler WHERE id = ?", [bd.id]))[0][0].puan === 94);
+    const ExcelF = require("exceljs"), wbF = new ExcelF.Workbook();
+    await wbF.xlsx.load(Buffer.from(await (await get("/5s/denetim-excel")).arrayBuffer()));
+    const basF = wbF.worksheets[0].getRow(1).values;
+    ok("toplu 5S Excel'inde hem çıkan hem yeni soru sütunu var", basF.includes("S2_Y1") && basF.includes(cikan.k.toUpperCase()));
+    ok("bölüm sayfası iki formla da açılıyor", (await get(`/5s/bolum/${bidler[0]}`)).status === 200);
+    // Eski sürüme dönüş: yeni sürüm olarak kaydolur, kod tekrar kullanılmaz
+    ok("eski sürüm düzenleme ekranında açılır", (await getText(FY + "?surum=0")).includes("Eski bir sürüme bakıyorsunuz"));
+    const ucuncu = kopya(); const c3 = ucuncu[1].kriterler.shift();
+    ucuncu[1].kriterler.push({ k: "", m: "Başka bir yeni soru", puan: c3.puan, kural: { tip: "bulgu", dusus: 1, sifir: 3 } });
+    await formYolla(ucuncu);
+    ok("soru kodu bir daha başka soruya verilmez", (await db.query("SELECT form FROM bes_formlari ORDER BY id DESC LIMIT 1"))[0][0].form.includes('"s2_y2"'));
+    csrf = await girisYap("deniz123");
+    ok("denetmen 5S formunu değiştiremez", (await get(FY)).status !== 200 && (await formYolla(kopya())).status !== 400 && !(await db.query("SELECT form FROM bes_formlari ORDER BY id DESC LIMIT 1"))[0][0].form.includes(`"${c3.k}"`));
+    csrf = await girisYap("admin123");
+    await db.query("DELETE FROM denetimler WHERE tarih IN ('2025-11-04', '2025-11-05')");
+    await formYolla(kopya()); // sonraki testler ilk formun soru kodlarını kullanır
+
     // --- 5S bölümler listesi + bölüm trendi ---
     html = await getText("/5s");
     ok("bölümler tablo görünümü (personel, açık aksiyon)", html.includes("bolum-tablo") && html.includes("Açık Aksiyon"));
@@ -1543,7 +1614,8 @@ async function main() {
       && html.includes("/liste?tip=kaizen&amp;durum=puan") && html.includes(`Kaizen <strong>${pbk.n}</strong>`));
     csrf = await girisYap("deniz123");
     html = await getText("/panel");
-    ok("panel: denetmene puan bekleyen kutusu gösterilmez", !html.includes("Puan bekleyen"));
+    ok("panel: denetmene puan bekleyen kutusu gösterilmez", !html.includes("/liste?durum=puan"));
+    ok("panel: kaizen grafiği 4 aşamalı", html.includes("Onaylı, puan bekleyen") && html.includes("var(--veri-sira)"));
     csrf = await girisYap("admin123");
 
     // --- Ad / soyad anlamlılığı (öneri + kaizen formu): en az 2 harf, harf dışı karakter yok, gelişigüzel yazı yok ---

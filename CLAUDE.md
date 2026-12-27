@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 399 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 418 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -82,10 +82,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 6. **Şema değişikliği:** tablolar `CREATE TABLE IF NOT EXISTS` ile kurulur; mevcut kuruluma kolon
    eklemek için kolonu `db.js` → `EK_KOLONLAR` listesine yaz (init() ve `scripts/gecis-kontrol.js` aynı listeyi
    kullanır). YALNIZ EKLEME — kolon silme/yeniden adlandırma/tip değişikliği yapma (eski sürüme dönüşü bozar).
-7. **5S formu** (sorular + puan kesme kuralları) tek yerde: `src/puanlama.js` → `BESS`.
-   Denetmen puan girmez; **bulgu sayısı / Evet-Hayır** girer, puan `bessKriterPuanla` ile
-   hesaplanır (sunucu bağlayıcı; istemcideki canlı hesap yalnız gösterim). e2e testi kriter
-   listesini buradan okur — form değişince test kendiliğinden uyar.
+7. **5S formu sürümlüdür** (`servis/besForm.js`, `bes_formlari`, `denetimler.form_id`): soru/puan siteden değişir. `src/puanlama.js` → `BESS`
+   yalnız İLK formdur ve **bir daha değiştirilmez** (form_id'si boş eski denetimler ona göre çizilir). Denetimle ilgili her yerde `P.BESS` değil
+   `d.form` (`bess`, `puanla`, `toplamlar`, `kriterKodlari`) kullan; yeni denetimde `C.guncelBesForm()`. Denetmen puan girmez; **bulgu sayısı /
+   Evet-Hayır** girer (sunucu bağlayıcı; istemcideki canlı hesap yalnız gösterim).
 8. **Kişi 5S puanlarının tek kaynağı `odul_kayitlari`** tablosudur; denetim silinince ödül
    kaydı da transaction içinde geri alınır (puan otomatik düşer). Bu kuralı bozma.
 8a. **Giriş = kullanıcı adı + şifre** (`hesaplar.girisHesabi`): ana yönetici `admin` (sabit, `ANA_YONETICI_KULLANICI`), ek yönetici
@@ -320,12 +320,14 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 53. **Öneride sabit puan + panel kabul / ret** (27 Aralık): `ayarlar.oneriSabitBaslat()` (server.js açılışı): `puan_kurallari` yoksa bir kez yazar — onaylı önerisi
     olan kurulumda bugünden, boş kurulumda baştan `oneri_mod: "sabit"` (`VARSAYILAN_KURAL` tablo kalır: eski kayıtların kuralı). Panelde öneri: kabul / ret / karar
     bekleyen (`trend.kabul_oneri/red_oneri`; `sutun_grafik` `yigin`), kaizen: gelen / puan alan. e2e başında kural silinir (eski testler tablo ile). e2e 399/399.
+54. **5S formu siteden düzenlenir + kaizen grafiği 4 renk** (27 Aralık): `/yonetici/5s-formu` (`rotalar/besForm.js`, ana yönetici, toplam 100, 5 S bölümü
+    sabit, en çok 40 soru); sürümler değişmez; yeni soru kodu `s2_y1` bir daha kullanılmaz; denetim ekranında gizli `form_id`. Yeni tablo
+    `bes_formlari`, EK_KOLONLAR → 51. Panel kaizen: puan alan / puan bekleyen / ret / karar bekleyen. e2e 418/418.
 
 ## Açık konular
 
 - **Veri dondurma öncesi inceleme** (25 Aralık; kullanıcı: "güncellemeden sonra yalnız tasarım / form / analiz değişsin, veri değişmesin"). Karar bekliyor:
-  1) 5S formu denetime kopyalanmıyor — soru silinince eski denetim yeni forma göre çiziliyor (denendi: skor 98 kalıyor, S2 35 → 25 görünüyor);
-  denetime form kopyası (ek kolon) gerekli, kontrol formu maddeleri de aynı. 2) Yedek 6 saatte bir / son 15 = ~4 gün geçmiş; günlük-haftalık-aylık
+  1) 5S formu çözüldü (madde 54); kontrol formu maddeleri hâlâ kodda ve sürümsüz. 2) Yedek 6 saatte bir / son 15 = ~4 gün geçmiş; günlük-haftalık-aylık
   saklama + geri yükleme aracı. 3) Hız sınırları IP başına (30 öneri / 5 dk; 5S formunda taslak saklama yok) — fabrika tek IP. 4) Puan Listesi ve
   İşlem Günlüğü telefonda çok uzun (28 bölümle ~46.000 px).
 

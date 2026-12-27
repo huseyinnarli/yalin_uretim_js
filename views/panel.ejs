@@ -68,10 +68,11 @@
 </div>
 <% } %>
 
-<!-- Son 12 ay: öneri kabul / ret, kaizen gelen / puan alan (öneriler sabit puanlı: kabul edilen puanını alır) -->
+<!-- Son 12 ay: öneri kabul / ret; kaizen puan alan / puan bekleyen / ret (kalanı karar veya düzeltme bekliyor) (öneriler sabit puanlı: kabul edilen puanını alır) -->
 <% const tr = ist.trend, ayAdi = (t) => t.etiket.split(' ')[0], yil = (t, i) => i === 0 || t.ay.endsWith('-01') ? t.ay.slice(0, 4) : '',
    topla = (a) => tr.reduce((x, t) => x + t[a], 0), oG = topla('gelen_oneri'), oK = topla('kabul_oneri'), oR = topla('red_oneri'),
-   kG = topla('gelen_kaizen'), kP = topla('puanli_kaizen'), bekler = (t) => t.gelen_oneri - t.kabul_oneri - t.red_oneri; %>
+   kG = topla('gelen_kaizen'), kP = topla('puanli_kaizen'), kB = topla('onayli_kaizen') - kP, kR = topla('red_kaizen'),
+   kSira = (t) => t.onayli_kaizen - t.puanli_kaizen, kBekler = (t) => t.gelen_kaizen - t.onayli_kaizen - t.red_kaizen, bekler = (t) => t.gelen_oneri - t.kabul_oneri - t.red_oneri; %>
 <h2 class="bolum-baslik" style="margin-top:26px"><%- ik('trending-up') %> Son 12 Ay</h2>
 <div class="grafik-kart">
     <div class="pg-iki">
@@ -84,22 +85,24 @@
                     ipucu: t.etiket + ': ' + t.gelen_oneri + ' öneri\n' + t.kabul_oneri + ' kabul edildi\n' + t.red_oneri + ' reddedildi\n' + bekler(t) + ' karar bekliyor' })) }) %>
         </div>
         <div>
-            <div class="pg-bas"><h3><%- ik('wrench') %> Kaizen</h3><span><%= kG %> geldi, <%= kP %> puan aldı</span></div>
-            <div class="pg-lejant" style="margin:6px 0 0"><span><i style="background:var(--veri-acik)"></i>Gelen</span><span><i style="background:var(--veri-koyu)"></i>Bunlardan puan alan</span></div>
-            <%- include('partials/sutun_grafik', { ic: true, ust: Math.max(4, ...tr.map((t) => t.gelen_kaizen)), aciklama: 'Son 12 ay kaizen: ' + kG + ' geldi, ' + kP + ' puan aldı',
-                sutunlar: tr.map((t, i) => ({ ad: ayAdi(t), alt: yil(t, i), acik: t.gelen_kaizen, koyu: t.puanli_kaizen, etiket: t.gelen_kaizen || '', ipucu: t.etiket + '\n' + t.gelen_kaizen + ' geldi\n' + t.puanli_kaizen + ' puan aldı' })) }) %>
+            <div class="pg-bas"><h3><%- ik('wrench') %> Kaizen</h3><span><%= kG %> geldi: <%= kP %> puan aldı, <%= kB %> puan bekliyor, <%= kR %> ret, <%= kG - kP - kB - kR %> karar bekliyor</span></div>
+            <div class="pg-lejant" style="margin:6px 0 0"><span><i style="background:var(--veri-koyu)"></i>Puan alan</span><span><i style="background:var(--veri-sira)"></i>Onaylı, puan bekleyen</span><span><i style="background:var(--veri-ret)"></i>Reddedilen</span><span><i style="background:var(--veri-bekler)"></i>Karar bekleyen</span></div>
+            <%- include('partials/sutun_grafik', { ic: true, ust: Math.max(4, ...tr.map((t) => t.gelen_kaizen)), aciklama: 'Son 12 ay kaizen: ' + kP + ' puan aldı, ' + kB + ' puan bekliyor, ' + kR + ' ret, ' + (kG - kP - kB - kR) + ' karar bekliyor',
+                sutunlar: tr.map((t, i) => ({ ad: ayAdi(t), alt: yil(t, i), etiket: t.gelen_kaizen || '',
+                    yigin: [[t.puanli_kaizen, 'var(--veri-koyu)'], [kSira(t), 'var(--veri-sira)'], [t.red_kaizen, 'var(--veri-ret)'], [kBekler(t), 'var(--veri-bekler)']],
+                    ipucu: t.etiket + ': ' + t.gelen_kaizen + ' kaizen\n' + t.puanli_kaizen + ' puan aldı\n' + kSira(t) + ' onaylı, puan bekliyor\n' + t.red_kaizen + ' reddedildi\n' + kBekler(t) + ' karar bekliyor' })) }) %>
         </div>
     </div>
     <details class="grafik-tablo">
         <summary>Tablo olarak göster</summary>
         <div class="table-wrap">
         <table class="data-table mini-tablo">
-            <thead><tr><th>Ay</th><th>Gelen öneri</th><th>Kabul edilen</th><th>Reddedilen</th><th>Gelen kaizen</th><th>Puan alan kaizen</th></tr></thead>
+            <thead><tr><th>Ay</th><th>Gelen öneri</th><th>Kabul edilen</th><th>Reddedilen</th><th>Gelen kaizen</th><th>Puan alan kaizen</th><th>Puan bekleyen</th><th>Reddedilen kaizen</th></tr></thead>
             <tbody>
                 <% for (const t of tr) { %>
                 <tr><td data-label="Ay"><%= t.etiket %></td><td data-label="Gelen öneri"><%= t.gelen_oneri %></td>
                     <td data-label="Kabul edilen"><%= t.kabul_oneri %></td><td data-label="Reddedilen"><%= t.red_oneri %></td>
-                    <td data-label="Gelen kaizen"><%= t.gelen_kaizen %></td><td data-label="Puan alan kaizen"><%= t.puanli_kaizen %></td></tr>
+                    <td data-label="Gelen kaizen"><%= t.gelen_kaizen %></td><td data-label="Puan alan kaizen"><%= t.puanli_kaizen %></td><td data-label="Puan bekleyen"><%= kSira(t) %></td><td data-label="Reddedilen kaizen"><%= t.red_kaizen %></td></tr>
                 <% } %>
             </tbody>
         </table>

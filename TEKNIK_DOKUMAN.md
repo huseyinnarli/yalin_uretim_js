@@ -215,8 +215,14 @@ tablo puanının %10'u · kaizen → lider %50, üye başına %25 (max 2 üye) �
   kümesiyle **kesişmeyecek** (kimse kendi/ortak-lider olduğu bölüme denk gelmez).
 - **misafirler:** karıştırılmış bloklar hâlinde dağıtılır — kişi başına denetim sayısı farkı en fazla 1.
 
+### 5S form sürümleri (`servis/besForm.js`, `/yonetici/5s-formu`)
+Form siteden değişir; her kayıt `bes_formlari`'na değişmez yeni satırdır, en büyük id bugünkü formdur. Denetim yapıldığı sürümü
+`denetimler.form_id`'de taşır (boş = koddaki ilk form, `puanlama.js:BESS`). Denetim okunurken `d.form` eklenir (`bessForm`: `puanla`,
+`toplamlar`, `bess`); gösterim, revize, aksiyon ve Excel bunu kullanır. Denetim ekranı `form_id`'yi gizli alanda taşır, form o sırada
+değişse de görülen sürüm uygulanır. Yeni soruya hiç kullanılmamış kod verilir (`s2_y1`).
+
 ### Denetim kaydetme (`POST /5s/bolum/:bid/denetim`)
-Denetmen 23 soru için **bulgu sayısı** (veya Evet/Hayır) girer; puan `puanlama.js`'teki
+Denetmen sorular (ilk form: 23) için **bulgu sayısı** (veya Evet/Hayır) girer; puan `puanlama.js`'teki
 kuraldan hesaplanır (`bessKriterPuanla`: bulgu tipi → eşikte 0, yoksa max − düşüş×bulgu;
 evet_hayir → ya tam puan ya 0). Bölüm dağılımı S1:25 · S2:35 · S3:20 · S4:4 · S5:16 = 100.
 Bulgu sayıları `bulgular` JSON kolonunda saklanır (Excel'de "Bulgu Sayısı" sütunu);

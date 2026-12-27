@@ -136,21 +136,23 @@ async function generateKaizenExcel() {
 async function generate5sExcel() {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("5S Denetimler");
-  const kritKodlar = P.BESS.flatMap((s) => s.kriterler.map((kr) => kr.k.toUpperCase()));
+  const bolumlar = await C.bolumMap();
+  const denetimler = (await C.loadDenetimler()).filter((d) => d.puan !== null)
+    .sort((a, b) => ((b.tarih || "") + (b.kayit_zamani || "")).localeCompare((a.tarih || "") + (a.kayit_zamani || "")));
+  // Sütunlar: bugünkü formun soruları + eski denetimlerde geçen diğer sorular, S bölümü sırasıyla. Formunda olmayan soru boş kalır.
+  const formlar = [await C.guncelBesForm(), ...new Set(denetimler.map((d) => d.form))];
+  const kriterler = [...new Set(P.BESS.flatMap((s) => formlar.flatMap((f) => f.kriterKodlari.filter((k) => k.startsWith(s.kod + "_")))))];
+  const kritKodlar = kriterler.map((k) => k.toUpperCase());
   const headers = ["Bölüm", "Tarih", "Skor", "Durum", ...kritKodlar, "Foto Sayısı", "Not"];
   ws.addRow(headers);
   styleHeader(ws, headers.length);
   [22, 12, 8, 12, ...kritKodlar.map(() => 7), 11, 40]
     .forEach((w, i) => { ws.getColumn(i + 1).width = w; });
-  const bolumlar = await C.bolumMap();
-  const denetimler = (await C.loadDenetimler())
-    .sort((a, b) => ((b.tarih || "") + (b.kayit_zamani || "")).localeCompare((a.tarih || "") + (a.kayit_zamani || "")));
   for (const d of denetimler) {
-    if (d.puan === null) continue;
     const b = bolumlar[d.bolum_id];
     const kp = C.denetimKriterPuanlari(d);
     const row = [b ? b.ad : "?", d.tarih || "", d.puan, "Yapıldı"];
-    for (const s of P.BESS) for (const kr of s.kriterler) row.push(kp[kr.k] || 0);
+    for (const k of kriterler) row.push(k in kp ? kp[k] : "");
     row.push(C.denetimFotolari(d).length, d.not || "");
     ws.addRow(row);
   }
@@ -174,7 +176,7 @@ async function generate5sFormExcel(d, b) {
   const kp = C.denetimKriterPuanlari(d);
   const aciklamalar = d.aciklamalar || {};
   const bulgular = d.bulgular || {};
-  for (const s of P.BESS) {
+  for (const s of d.form.bess) {
     for (const kr of s.kriterler) {
       const bs = bulgular[kr.k];
       const bsGoster = bs === undefined || bs === null ? ""
@@ -190,9 +192,6 @@ async function generate5sFormExcel(d, b) {
   }
   return wb.xlsx.writeBuffer();
 }
-
-// (5s toplu raporda kriter sütun başlıkları BESS anahtarlarından üretilir — form
-// değişikliklerinde kendiliğinden uyum sağlar)
 
 async function generateAksiyonExcel() {
   const wb = new ExcelJS.Workbook();

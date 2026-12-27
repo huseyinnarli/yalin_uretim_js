@@ -19,7 +19,7 @@ fotoğraflar korunur, kullanıcıların oturumu düşmez, sorun çıkarsa dakika
 
 **Ne değişiyor?**
 - **Kod:** yaklaşık 80 dosya değişti. Uygulama aynı: Node.js + Express + MySQL. Başlatma komutu (`node server.js`) ve port düzeni aynı.
-- **Veritabanı:** aynı veritabanı kullanılır. Yeni sürüm ilk açılışta **3 boş tablo ve 50 boş kolon ekler**. Var olan
+- **Veritabanı:** aynı veritabanı kullanılır. Yeni sürüm ilk açılışta **4 boş tablo ve 51 boş kolon ekler**. Var olan
   hiçbir satır, kolon veya isim değişmez ya da silinmez. Tek yazma: denetmen ve ek yönetici hesaplarının yeni
   `kullanici_adi` kolonu aynı açılışta addan doldurulur (şifreler değişmez).
 - **Giriş:** artık **kullanıcı adı + şifre**. Ana yönetici `admin`; diğer hesapların adını ön kontrol raporu (§5) önceden
@@ -123,7 +123,7 @@ cmd /c "npm run -s gecis-kontrol > on_kontrol.md"
 | `1` | Bağlanılamadı ya da beklenmeyen bir hata oluştu. Ekrandaki mesajı okuyun; çoğunlukla bağlantı ayarıdır |
 
 Raporda bakılacaklar:
-- **Oluşturulacak tablo: 3**, **eklenecek kolon: 30**, **otomatik EKLENMEYECEK kolon: 0**. Sıfır değilse durun, geliştiriciye bildirin.
+- **Oluşturulacak tablo: 4**, **eklenecek kolon: 51**, **otomatik EKLENMEYECEK kolon: 0**. Sıfır değilse durun, geliştiriciye bildirin.
 - **Veritabanı kullanıcısının yetkileri → tamam.** "Eksik" yazıyorsa raporun önerdiği `GRANT` komutunu bir MySQL
   yöneticisine çalıştırtın (§4, T2).
 - **Varsayılan şifre uyarısı:** ana yönetici şifresini **eski sitede şimdi değiştirin** (Yönetici Paneli'ndeki şifre

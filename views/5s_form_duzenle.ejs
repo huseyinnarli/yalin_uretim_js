@@ -1,0 +1,93 @@
+<%- include('partials/header') %>
+<div class="list-head">
+    <h1 class="page-title"><%- ik('clipboard-list') %> 5S Denetim Formu</h1>
+    <div class="list-actions"><a class="btn ghost" href="/yonetici">← Yönetim</a></div>
+</div>
+<p class="subtitle">Soruları, puanlarını ve puan kesme kuralını buradan değiştirin. Kaydedince <strong>yeni denetimlerde</strong> kullanılır;
+    <strong>yapılmış denetimler kendi soruları ve puanlarıyla kalır</strong>. Toplam her zaman 100 olmalıdır.</p>
+
+<% if (hatalar.length) { %><div class="flash error"><strong>Kaydedilmedi:</strong> <%= hatalar.join(' ') %></div><% } %>
+<% if (kaynak.id !== guncel.id && !hatalar.length) { %><div class="gorev-kutu">Eski bir sürüme bakıyorsunuz: <strong><%= kaynak.zaman || 'sitenin ilk formu' %></strong>.
+    Kaydederseniz bu form yeniden kullanılmaya başlar. <a href="/yonetici/5s-formu">Bugünkü forma dön</a></div><% } %>
+<% if (karisir) { %><div class="gorev-kutu"><strong><%= karisir.ad %> sürüyor:</strong> <%= karisir.yapilan %> denetim bugünkü formla yapıldı, <%= karisir.kalan %> tanesi bekliyor.
+    Şimdi değiştirirseniz kalanlar yeni formla yapılır ve aynı turda iki form karışır. Tur bitince değiştirmek daha adil olur.</div><% } %>
+
+<%# Tek soru satırı: hem dolu satırlar hem "Soru ekle" kalıbı aynı şablondan %>
+<% const satir = (kod, kr) => { %>
+<div class="fd-soru">
+    <input type="hidden" name="k" value="<%= kr.k %>"><input type="hidden" name="s" value="<%= kod %>">
+    <textarea name="m" rows="2" maxlength="500" required aria-label="Soru" placeholder="Soruyu yazın"><%= kr.m %></textarea>
+    <div class="fd-alt">
+        <label>Puan <input type="number" name="puan" min="1" max="100" step="1" required value="<%= kr.puan %>"></label>
+        <label>Kural <select name="tip">
+            <option value="evet_hayir"<%= kr.kural.tip === 'evet_hayir' ? ' selected' : '' %>>Evet / Hayır</option>
+            <option value="bulgu"<%= kr.kural.tip === 'bulgu' ? ' selected' : '' %>>Bulgu sayısı</option></select></label>
+        <span class="fd-bulgu"><label>Her bulguda −<input type="number" name="dusus" min="0" max="100" step="1" value="<%= kr.kural.dusus ?? 1 %>"></label>
+            <label><input type="number" name="sifir" min="1" max="20" step="1" value="<%= kr.kural.sifir ?? 5 %>"> bulguda puan sıfır</label></span>
+        <span class="fd-dugme"><button type="button" class="btn-mini fd-yukari" title="Yukarı taşı" aria-label="Yukarı taşı">↑</button>
+            <button type="button" class="btn-mini del fd-sil">Soruyu çıkar</button></span>
+    </div>
+</div>
+<% }; %>
+<form method="post" action="/yonetici/5s-formu" id="formDuzenle" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+    <% for (const s of bess) { %>
+    <fieldset class="puan-blok fd-blok" data-kod="<%= s.kod %>">
+        <legend><%= s.ad %> <span class="blok-max">(<b class="fd-toplam"><%= s.puan %></b> puan)</span></legend>
+        <div class="fd-sorular"><% for (const kr of s.kriterler) satir(s.kod, kr); %></div>
+        <template><% satir(s.kod, { k: '', m: '', puan: 1, kural: { tip: 'evet_hayir' } }); %></template>
+        <button type="button" class="btn-mini fd-ekle"><%- ik('plus') %> Soru ekle</button>
+    </fieldset>
+    <% } %>
+    <div class="toplam-bar"><span>TOPLAM</span><span class="toplam-deger"><strong id="fdGenel">100</strong> / 100</span> <small id="fdUyari"></small></div>
+    <div class="form-actions"><button type="submit" class="btn primary" data-onay="Yeni form kaydedilsin mi? Bundan sonra yapılan denetimlerde kullanılır; yapılmış denetimler değişmez."
+        onclick="return this.form.checkValidity() ? confirm(this.dataset.onay) : true;">Formu Kaydet</button>
+        <a class="btn ghost" href="/yonetici/5s-formu">Vazgeç</a></div>
+</form>
+
+<h2 class="bolum-baslik" style="margin-top:28px"><%- ik('history') %> Sürümler</h2>
+<table class="kz-tablo">
+    <thead><tr><th>Sürüm</th><th>Soru</th><th>Denetim</th><th></th></tr></thead>
+    <tbody><% for (const f of surumler) { %>
+        <tr><td><%= f.id ? f.zaman + ' · ' + f.kaydeden : 'Sitenin ilk formu' %><% if (f.id === guncel.id) { %> <span class="durum-badge onay">kullanılıyor</span><% } %></td>
+            <td><%= f.kriterKodlari.length %></td><td><%= kullanim[f.id || 0] || 0 %></td>
+            <td><% if (f.id !== guncel.id) { %><a class="btn-mini" href="/yonetici/5s-formu?surum=<%= f.id || 0 %>">Aç</a><% } %></td></tr>
+    <% } %></tbody>
+</table>
+<script>
+(function () {
+    var form = document.getElementById('formDuzenle'), genel = document.getElementById('fdGenel'), uyari = document.getElementById('fdUyari');
+    var kaydet = form.querySelector('[type=submit]');
+    function hesapla() {
+        var t = 0;
+        form.querySelectorAll('.fd-blok').forEach(function (b) {
+            var bt = 0;
+            b.querySelectorAll('.fd-sorular [name=puan]').forEach(function (i) { bt += parseInt(i.value, 10) || 0; });
+            b.querySelector('.fd-toplam').textContent = bt; t += bt;
+        });
+        form.querySelectorAll('.fd-soru').forEach(function (s) { s.querySelector('.fd-bulgu').hidden = s.querySelector('[name=tip]').value !== 'bulgu'; });
+        genel.textContent = t;
+        genel.parentElement.classList.toggle('tam', t === 100);
+        uyari.textContent = t === 100 ? '' : t < 100 ? (100 - t) + ' puan daha dağıtın' : (t - 100) + ' puan azaltın';
+        kaydet.disabled = t !== 100;
+    }
+    form.addEventListener('input', hesapla); form.addEventListener('change', hesapla);
+    form.addEventListener('click', function (e) {
+        var d = e.target.closest('button'); if (!d) return;
+        var soru = d.closest('.fd-soru'), blok = d.closest('.fd-blok');
+        if (d.classList.contains('fd-ekle')) {
+            var liste = blok.querySelector('.fd-sorular');
+            liste.appendChild(blok.querySelector('template').content.cloneNode(true));
+            liste.lastElementChild.querySelector('textarea').focus();
+        } else if (d.classList.contains('fd-sil')) {
+            if (blok.querySelectorAll('.fd-sorular .fd-soru').length < 2) { alert('Her bölümde en az bir soru kalmalı.'); return; }
+            soru.remove();
+        } else if (d.classList.contains('fd-yukari')) {
+            if (soru.previousElementSibling) soru.parentNode.insertBefore(soru, soru.previousElementSibling);
+        } else return;
+        hesapla();
+    });
+    hesapla();
+})();
+</script>
+<%- include('partials/footer') %>

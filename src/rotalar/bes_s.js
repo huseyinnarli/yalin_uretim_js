@@ -18,27 +18,27 @@ function bolumPersonelSayisi(b) {
 }
 
 // Bir denetimin form alanlarından puan/bulgu/açıklama hesapları (yeni denetim ve revize ortak)
-function denetimFormuOku(req) {
+function denetimFormuOku(req, form) {
   const puanlar = {};
   const bulgular = {};
   let skor = 0;
-  for (const k of P.BESS_TUM_KRITERLER) {
+  for (const k of form.kriterKodlari) {
     let b = parseInt(req.body[`bulgu_${k}`], 10);
     if (Number.isNaN(b) || b < 0) b = 0;
     bulgular[k] = b;
-    const v = P.bessKriterPuanla(k, b);
+    const v = form.puanla(k, b);
     puanlar[k] = v;
     skor += v;
   }
   const aciklamalar = {};
-  for (const k of P.BESS_TUM_KRITERLER) {
+  for (const k of form.kriterKodlari) {
     const v = String(req.body[`aciklama_${k}`] || "").trim();
     if (v) aciklamalar[k] = v;
   }
   return {
     puanlar, bulgular, skor, aciklamalar, not_: alan(req, "not"),
-    checked: P.BESS_TUM_KRITERLER.filter((k) => puanlar[k] === P.BESS_KRITER_MAX[k]),
-    uygunsuz: P.BESS_TUM_KRITERLER.filter((k) => puanlar[k] < P.BESS_KRITER_MAX[k]),
+    checked: form.kriterKodlari.filter((k) => puanlar[k] === form.max(k)),
+    uygunsuz: form.kriterKodlari.filter((k) => puanlar[k] < form.max(k)),
   };
 }
 
@@ -403,12 +403,12 @@ module.exports = function register(app) {
     // Trend: tamamlanan denetimler eskiden yeniye; toplam skor + S1–S5 kırılımı
     const trend = denetimler.filter((d) => d.puan !== null).map((d) => ({
       id: d.id, tarih: C.denetimTarihi(d), tur_adi: d.tur_adi || "", puan: d.puan,
-      s: P.bessBolumToplamlari(C.denetimKriterPuanlari(d)),
+      s: d.form.toplamlar(C.denetimKriterPuanlari(d)), smax: d.form.bolumMax,
     })).sort((x, y) => String(x.tarih).localeCompare(String(y.tarih)));
     const acikAksiyon = (await sorgu(
       "SELECT COUNT(*) AS n FROM aksiyonlar WHERE bolum_id = ? AND durum = 'acik'", [b.id]))[0].n;
     res.render("5s_bolum", {
-      title: `${b.ad} · 5S`, b, denetimler, trend, bess: P.BESS,
+      title: `${b.ad} · 5S`, b, denetimler, trend, bess: (await C.guncelBesForm()).bess,
       acik_aksiyon: Number(acikAksiyon), personel_sayisi: bolumPersonelSayisi(b),
     });
   }));
@@ -474,9 +474,10 @@ module.exports = function register(app) {
     const yetkiHata = await denetmenYetkiKontrol(req, bekleyen);
     if (yetkiHata) { flash(req, "error", yetkiHata); return res.redirect("/5s#plan"); }
     const bugun = S.bugunIso();
+    const form = await C.guncelBesForm();
     const denetimGunu = ((bekleyen && bekleyen.plan_gun) || "").trim() || bugun;
     res.render("5s_denetim", {
-      title: `Denetim · ${b.ad}`, b, bess: P.BESS, bekleyen, bugun,
+      title: `Denetim · ${b.ad}`, b, bess: form.bess, form_id: form.id || 0, bekleyen, bugun,
       denetim_gunu: denetimGunu, kural_metni: P.bessKuralMetni, sabit_denetmen: sabitDenetmen(req, bekleyen),
     });
   }));
@@ -484,7 +485,7 @@ module.exports = function register(app) {
   // Sınır = form üzerindeki dosya kutusu sayısı (soru × 3) — tarayıcı BOŞ dosya
   // kutularını da multipart parçası olarak gönderir ve multer bunları da sayar.
   // Giriş/yetki kontrolü dosya yüklemesinden ÖNCE (girişsiz istek belleğe dosya alamaz)
-  app.post("/5s/bolum/:bid/denetim", denetciRequired, ...dosyaYukleyici(3 * P.BESS_TUM_KRITERLER.length),
+  app.post("/5s/bolum/:bid/denetim", denetciRequired, ...dosyaYukleyici(3 * P.BESS_SORU_MAX),
     sar(async (req, res) => {
     const bid = req.params.bid;
     const b = await C.bolumById(bid);
@@ -496,13 +497,15 @@ module.exports = function register(app) {
     S.ensureDirs();
     // Denetmen bulgu sayısı (veya Evet/Hayır) girer; puan form kurallarından hesaplanır
     // (ör. "her bulgu −3 puan; 5+ bulguda tamamı gider") — bkz. puanlama.js
-    const { puanlar, bulgular, skor, aciklamalar, not_, checked, uygunsuz } = denetimFormuOku(req);
+    // Denetmenin ekranında hangi form sürümü açıksa o (doldururken form değiştirilmiş olabilir)
+    const form = req.body.form_id === undefined ? await C.guncelBesForm() : await C.besForm(req.body.form_id);
+    const { puanlar, bulgular, skor, aciklamalar, not_, checked, uygunsuz } = denetimFormuOku(req, form);
     // Plan yetkisi olmayanın formdan gönderdiği denetmen adı yok sayılır
     const denetmen = sabitDenetmen(req, bekleyen) || alan(req, "denetmen");
     const now = S.zamanTr();
     const bugunIso = S.bugunIso();
     const did = bekleyen ? bekleyen.id : C.uid();
-    const fotolar = await C.saveDenetimFotolar(did, (bekleyen || {}).fotolar, req.files);
+    const fotolar = await C.saveDenetimFotolar(did, (bekleyen || {}).fotolar, req.files, form);
     let metaTarih, metaTur;
     if (bekleyen) {
       // Denetim tarihi: planlanan gün varsa o, yoksa bugün — kalıcı kaydedilir
@@ -512,9 +515,9 @@ module.exports = function register(app) {
       await calistir(
         `UPDATE denetimler SET puan = ?, puanlar = ?, bulgular = ?, checked = ?, uygunsuz = ?,
            notu = ?, denetmen = ?, aciklamalar = ?, fotolar = ?, denetim_tarihi = ?,
-           durum = 'yapildi', kayit_zamani = ? WHERE id = ?`,
+           durum = 'yapildi', kayit_zamani = ?, form_id = ? WHERE id = ?`,
         [skor, js(puanlar), js(bulgular), js(checked), js(uygunsuz), not_, denetmen,
-          js(aciklamalar), js(fotolar), dTarihi, now, did]);
+          js(aciklamalar), js(fotolar), dTarihi, now, form.id, did]);
     } else {
       const tarih = alan(req, "tarih") || bugunIso;
       metaTarih = tarih;
@@ -523,14 +526,14 @@ module.exports = function register(app) {
         `INSERT INTO denetimler(id, bolum_id, tarih, tur_adi, baslangic, bitis,
            plan_gun, plan_saat, planlanan_denetmen, misafir_denetmen, denetmen,
            puan, puanlar, bulgular, checked, uygunsuz, notu, aciklamalar, fotolar,
-           durum, denetim_tarihi, kayit_zamani)
-         VALUES(?,?,?,'','','','','','','',?,?,?,?,?,?,?,?,?,'yapildi',?,?)`,
+           durum, denetim_tarihi, kayit_zamani, form_id)
+         VALUES(?,?,?,'','','','','','','',?,?,?,?,?,?,?,?,?,'yapildi',?,?,?)`,
         [did, bid, tarih, denetmen, skor, js(puanlar), js(bulgular), js(checked), js(uygunsuz),
-          not_, js(aciklamalar), js(fotolar), tarih, now]);
+          not_, js(aciklamalar), js(fotolar), tarih, now, form.id]);
     }
     const eklenenAksiyon = await C.syncDenetimAksiyonlari(did, {
       tarih: metaTarih, tur_adi: metaTur, bolum_id: bid, bolum_ad: b.ad,
-    }, req.body);
+    }, req.body, form.bess);
     let mesaj = `${b.ad} denetimi kaydedildi — Skor: ${skor}/100`;
     if (eklenenAksiyon) mesaj += ` · ${eklenenAksiyon} aksiyon atandı`;
     flash(req, "success", mesaj);
@@ -547,9 +550,9 @@ module.exports = function register(app) {
     }
     const geri = guvenliYol(req.query.geri, b ? "/5s/bolum/" + b.id : "/5s");
     res.render("5s_denetim_goster", {
-      title: `Denetim Formu · ${b ? b.ad : ""}`, d, b, bess: P.BESS,
+      title: `Denetim Formu · ${b ? b.ad : ""}`, d, b, bess: d.form.bess,
       tur_islendi: await C.turIslendi(d.tarih),
-      s_toplam: P.bessBolumToplamlari(C.denetimKriterPuanlari(d)),
+      s_toplam: d.form.toplamlar(C.denetimKriterPuanlari(d)),
       kriter_puan: P.BESS_KRITER_PUAN, gosterilen_tarih: C.denetimTarihi(d),
       aksiyon_map: aksiyonMap, geri, kriter_puanlari: C.denetimKriterPuanlari(d),
     });
@@ -576,28 +579,28 @@ module.exports = function register(app) {
     // Ön-doldurma: kayıtlı bulgu sayıları (eski kayıtlarda puandan tahmin)
     const kp = C.denetimKriterPuanlari(d);
     const bulgular = {};
-    for (const k of P.BESS_TUM_KRITERLER) {
+    for (const k of d.form.kriterKodlari) {
       const v = (d.bulgular || {})[k];
-      bulgular[k] = (v !== undefined && v !== null) ? v : P.bessBulguTahmin(k, kp[k]);
+      bulgular[k] = (v !== undefined && v !== null) ? v : d.form.bulguTahmin(k, kp[k]);
     }
     const acikAks = {};
     for (const a of await sorgu("SELECT kriter_k FROM aksiyonlar WHERE denetim_id = ? AND durum = 'acik'", [d.id])) {
       acikAks[a.kriter_k] = (acikAks[a.kriter_k] || 0) + 1;
     }
     res.render("5s_denetim", {
-      title: `Denetim Revize · ${b.ad}`, b, bess: P.BESS, bekleyen: d, bugun: S.bugunIso(),
+      title: `Denetim Revize · ${b.ad}`, b, bess: d.form.bess, bekleyen: d, bugun: S.bugunIso(),
       denetim_gunu: C.denetimTarihi(d) || S.bugunIso(), kural_metni: P.bessKuralMetni,
       revize: { d, bulgular, acik_aksiyon: acikAks },
     });
   }));
 
   app.post("/5s/denetim/:did/revize", yetkiGerek("bes_revize"),
-    ...dosyaYukleyici(3 * P.BESS_TUM_KRITERLER.length), sar(async (req, res) => {
+    ...dosyaYukleyici(3 * P.BESS_SORU_MAX), sar(async (req, res) => {
     const d = await revizeHedefi(req, res);
     if (!d) return;
     const b = await C.bolumById(d.bolum_id);
     S.ensureDirs();
-    const f = denetimFormuOku(req);
+    const f = denetimFormuOku(req, d.form); // revize denetimin kendi formuyla yapılır
     // Silinmek üzere işaretlenen fotoğraflar (yalnızca bu denetime ait olanlar)
     let silinecek = req.body.foto_sil || [];
     if (!Array.isArray(silinecek)) silinecek = [silinecek];
@@ -608,7 +611,7 @@ module.exports = function register(app) {
       const l = fl.filter((fn) => !silinecek.includes(fn));
       if (l.length) kalan[k] = l;
     }
-    const fotolar = await C.saveDenetimFotolar(d.id, kalan, req.files);
+    const fotolar = await C.saveDenetimFotolar(d.id, kalan, req.files, d.form);
     const eskiPuan = d.puan;
     const kim = req.yetkiBilgi.ana ? "Ana Yönetici" : (req.yetkiBilgi.ad || "Yönetici");
     await calistir(
@@ -621,7 +624,7 @@ module.exports = function register(app) {
     }
     const eklenen = await C.syncDenetimAksiyonlari(d.id, {
       tarih: C.denetimTarihi(d), tur_adi: d.tur_adi || "", bolum_id: d.bolum_id, bolum_ad: b ? b.ad : "",
-    }, req.body);
+    }, req.body, d.form.bess);
     flash(req, "success", `${b ? b.ad : ""} denetimi revize edildi — Skor: ${eskiPuan} → ${f.skor}` +
       (eklenen ? ` · ${eklenen} aksiyon eklendi` : ""));
     res.redirect("/5s/denetim/" + d.id);
