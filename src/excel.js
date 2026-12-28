@@ -256,21 +256,13 @@ async function generateTrendExcel() {
   styleHeader(ws, headers.length);
   ws.getColumn(1).width = 32;
   for (let i = 2; i <= headers.length; i++) ws.getColumn(i).width = 24;
-  const kirmizi = { bold: true, color: { argb: "FFC0392B" } };
-  const yesil = { bold: true, color: { argb: "FF1E8449" } };
+  // Hücrede yalnız puan (sayı — Excel'de toplanır / ortalaması alınır); önceki tura fark yazılmaz (kullanıcı isteği)
   for (const s of satirlar) {
-    const hucreDegerleri = s.hucreler.map((h) => {
-      if (!h) return "—";
-      if (h.fark === null) return `${h.puan}`;
-      const isaret = h.fark > 0 ? "+" : "";
-      return `${h.puan} (${isaret}${h.fark})`;
-    });
-    const row = ws.addRow([s.ad, ...hucreDegerleri]);
+    const row = ws.addRow([s.ad, ...s.hucreler.map((h) => (h ? Number(h.puan) : "—"))]);
     s.hucreler.forEach((h, i) => {
       const cell = row.getCell(i + 2);
       cell.alignment = CENTER;
       cell.border = BORDER;
-      if (h && h.fark !== null && h.fark !== 0) cell.font = h.fark < 0 ? kirmizi : yesil;
     });
     row.getCell(1).border = BORDER;
   }

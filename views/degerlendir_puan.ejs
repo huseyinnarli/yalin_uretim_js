@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 
 <div class="list-head">
-    <h1 class="page-title">★ Puanlama</h1>
+    <h1 class="page-title">★ <%= locals.oy ? 'Oy Ver' : 'Puanlama' %></h1>
     <div class="list-actions">
         <a class="btn ghost" href="<%= detay_url %>">← <%= tip == 'kaizen' ? 'Kaizene' : 'Öneriye' %> Dön</a>
         <a class="btn ghost" href="<%= geri %>">← Listeye Dön</a>
@@ -28,8 +28,9 @@
     <h2 class="detail-konu"><%= r.konu %></h2>
     <p class="blok-not">Her maddenin <strong>sağındaki kutudan</strong> uygun gördüğünüz puanı seçin.
        Gösterilen sayı o maddenin <strong>en fazla</strong> verebileceğiniz puandır — daha azını da verebilirsiniz.</p>
+    <% if (locals.oy) { %><p class="blok-not">Oyunuz, sonuç açılana kadar kimseye gösterilmez. Son gün: <strong><%= trdate(oy.son_tarih) %></strong>. Ortalama kaizenin puanı olur.</p><% } %>
 
-    <form method="post" action="/degerlendir/puan" id="puanForm"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+    <form method="post" action="<%= locals.oy ? '/kaizen/oyla' : '/degerlendir/puan' %>" id="puanForm"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
         <input type="hidden" name="tip" value="<%= tip %>">
         <input type="hidden" name="no" value="<%= r.no %>">
         <input type="hidden" name="geri" value="<%= geri %>">
@@ -112,7 +113,7 @@
         <!-- Sonuç -->
         <fieldset class="puan-blok sonuc-blok">
             <div class="field">
-                <label>Değerlendirme Notu</label>
+                <label><%= locals.oy ? 'Notunuz (isteğe bağlı)' : 'Değerlendirme Notu' %></label>
                 <textarea name="degerlendirme_notu" rows="2"
                           placeholder="Puanlama gerekçesi / komite notu"><%= r.degerlendirme_notu || '' %></textarea>
             </div>
@@ -124,7 +125,7 @@
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn primary">Puanlamayı Kaydet</button>
+            <button type="submit" class="btn primary"><%= locals.oy ? 'Oyumu Kaydet' : 'Puanlamayı Kaydet' %></button>
             <a class="btn ghost" href="<%= detay_url %>">İptal</a>
         </div>
     </form>

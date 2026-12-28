@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<div class="list-head">
+    <h1 class="page-title"><%- ik('circle-check') %> Kaizen Oylamaları</h1>
+    <div class="list-actions"><a class="btn ghost" href="/yonetici">← Yönetim</a></div>
+</div>
+<p class="subtitle">Kaizeni inceleyip puanlama tablosunu doldurun. Oylar, sonuç açılana kadar kimseye gösterilmez.</p>
+<% const kart = ({ k, o }, benim) => { %>
+<div class="form-card oy-kart">
+    <div><a class="oy-konu" href="/detay?tip=kaizen&amp;no=<%= encodeURIComponent(k.no) %>&amp;geri=%2Fkaizen%2Foylamalar"><%= k.konu %></a>
+        <small class="bos-not"><%= k.no %> · <%= k.bolum || '—' %> · Lider: <%= k.lider || '—' %></small></div>
+    <div class="oy-sag"><span><strong><%= o.oy_sayisi %></strong>/<%= o.oy_sayisi + o.bekleyen.length %> oy</span>
+        <small<%- o.doldu ? ' class="yo-kirmizi"' : '' %>><%= o.hazir ? 'Sonuç hazır' : o.doldu ? 'Süresi doldu, yeterli oy yok' : 'Son gün: ' + trdate(o.son_tarih) %></small></div>
+    <% if (benim) { %><a class="btn primary" href="/kaizen/oyla?no=<%= encodeURIComponent(k.no) %>">Oy ver</a>
+    <% } else { %><a class="btn ghost" href="/detay?tip=kaizen&amp;no=<%= encodeURIComponent(k.no) %>#oylama">Aç</a><% } %>
+</div>
+<% }; %>
+<% if (oy) { %>
+<h2 class="bolum-baslik">Oyunuzu bekleyenler (<%= benim.length %>)</h2>
+<% if (!benim.length) { %><div class="empty">Oy vermeniz gereken kaizen yok.</div><% } %>
+<% for (const x of benim) kart(x, true); %>
+<% } %>
+<% if (diger.length) { %>
+<h2 class="bolum-baslik">Süren diğer oylamalar (<%= diger.length %>)</h2>
+<% for (const x of diger) kart(x, false); %>
+<% } else if (!oy) { %><div class="empty">Süren oylama yok. Onaylı bir kaizenin detayından "Oylamaya aç" ile başlatılır.</div><% } %>
+<%- include('partials/footer') %>

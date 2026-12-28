@@ -1520,3 +1520,12 @@ a.kz-kart:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
 .yo-cubuk b { display: block; height: 100%; background: var(--veri-koyu); }
 .yo-bes .skor-rozet { font-style: normal; }
 @media (max-width: 640px) { .yo-bes .kz-kart:last-child { grid-column: 1 / -1; } }
+
+/* ===== Kaizen oylaması ===== */
+.oy-kart { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 14px 18px; margin-bottom: 10px; }
+.oy-kart > div:first-child { flex: 1 1 260px; } .oy-konu { font-weight: 700; color: var(--ink); display: block; }
+.oy-sag small { display: block; color: var(--muted); font-size: .8rem; } .oy-sag small.yo-kirmizi { color: #a4322a; font-weight: 600; }
+.oy-ayar { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 16px 0; }
+.oy-ayar input[type=number] { width: 70px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.oy-sonuc strong { font-size: 1.25rem; }
+#oylama .btn { margin-top: 10px; } #oylama .kz-tablo { margin-top: 8px; }

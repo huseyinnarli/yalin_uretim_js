@@ -8,6 +8,8 @@ const YETKI_GRUPLARI = [
       aciklama: "Onay, gerekçeli red, düzeltme isteyip denetmene atama, onaylanan öneriye görev atama" },
     { k: "puanla", ad: "Puanlama",
       aciklama: "Onaylanan öneri ve kaizenlere ★ puan verme" },
+    { k: "oylama", ad: "Kaizen oylama",
+      aciklama: "Oylamaya açılan kaizenlere puan oyu verme (oylama açıkken geçerli). Müdür / mentor hesabı için yalnız bunu işaretlemek yeterli" },
     { k: "kayit", ad: "Kayıt düzenle-sil & raporlar",
       aciklama: "Öneri/kaizen düzenleme, silme, silinenleri geri yükleme, Excel indirme" },
   ]},
@@ -41,12 +43,12 @@ const YETKILER = YETKI_GRUPLARI.flatMap((g) => g.yetkiler.map((y) => ({ ...y, gr
 const TUM_YETKILER = YETKILER.map((y) => y.k);
 // Önceki sürümlerde kaydedilmiş yetkiler bugünkü ayrıntılı karşılıklarına açılır
 // (veritabanındaki kayıt değişmez; yönetici kaydedildiğinde yeni anahtarlarla yazılır).
-// "tam": kısa süre sunulan tam yetki seçeneği — artık yalnızca o günkü 10 alan demektir (sonradan eklenen "kazanc" dahil DEĞİL);
+// "tam": kısa süre sunulan tam yetki seçeneği — artık yalnızca o günkü 10 alan demektir (sonradan eklenen "kazanc" ve "oylama" dahil DEĞİL);
 // yönetici hesapları ve işlem günlüğü vermez.
 const ESKI_YETKILER = {
   degerlendirme: ["degerlendir", "puanla"],
   bes_s: ["bes_plan", "bes_denetim", "bes_revize", "bes_aksiyon", "bes_odul", "kullanici"],
-  tam: TUM_YETKILER.filter((k) => k !== "kazanc"),
+  tam: TUM_YETKILER.filter((k) => !["kazanc", "oylama"].includes(k)),
 };
 
 // Kayıtlı listeyi çözer -> { yetkiler }

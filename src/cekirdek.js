@@ -17,6 +17,7 @@
 //      kontrolFormu  5S periyodik kontrol formu (işaret + imza + aylık özet)
 //   3  isimler       isim birleştirme (otomatik anahtar + elle eşleştirme)
 //      aksiyon       5S aksiyonları (kapatma izni, gruplu liste, denetimden senkron, fotoğraf)
+//      oylama        kaizen oylaması (isteğe bağlı, ayar kapalı başlar): açma, gizli oy, ortalama → puan
 //   4  puan          kişi puan durumu
 //      gorevler      düzeltme/görev atamaları, Görevlerim, menü rozeti
 //      panel         panel istatistikleri + 12 ay trendi
@@ -25,7 +26,7 @@ const MODULLER = [
   "guvenlik", "yardimci", "gunluk", "ayarlar", "gorevTanimlari", "kazanc",
   "kayitlar", "bolumler", "besForm",
   "bes", "hesaplar", "kontrolFormu",
-  "isimler", "aksiyon",
+  "isimler", "aksiyon", "oylama",
   "puan", "gorevler", "panel",
   "yonetimOzet",
 ];

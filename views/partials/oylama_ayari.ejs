@@ -1,0 +1,19 @@
+<%# Yönetim › Kaizen Oylaması (ana yönetici): aç / kapat + kurallar. Değişken: oylama_ayar, oylama_kisi (oy yetkili hesap sayısı) %>
+<section class="ysekme" data-sekme="oylama">
+<h2 class="bolum-baslik" id="oylama"><%- ik('circle-check') %> Kaizen Oylaması</h2>
+<div class="panel rehber-ayar">
+    <div class="rehber-durum"><span class="rehber-isik <%= oylama_ayar.acik ? 'acik' : 'kapali' %>"></span>
+        <div><strong>Oylama şu an <%= oylama_ayar.acik ? 'açık' : 'kapalı' %></strong>
+            <p class="bos-not"><%= oylama_ayar.acik ? 'Onaylı kaizenin detayında "Oylamaya aç" düğmesi var. Açmadığınız kaizenleri bugünkü gibi siz puanlarsınız.'
+                : 'Hiçbir ekranda görünmez; kaizenler bugünkü gibi tek kişi tarafından puanlanır.' %></p></div></div>
+    <form method="post" action="/yonetici/oylama-ayari" class="oy-ayar"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+        <label class="chk"><input type="checkbox" name="acik" value="1"<%= oylama_ayar.acik ? ' checked' : '' %>><span>Oylama kullanılsın</span></label>
+        <label class="chk"><input type="checkbox" name="ana_oy" value="1"<%= oylama_ayar.ana_oy ? ' checked' : '' %>><span>Ana yönetici de oy versin</span></label>
+        <label>En az <input type="number" name="min_oy" min="2" max="20" value="<%= oylama_ayar.min_oy %>" required> oy gelmeden puan kesinleşmesin</label>
+        <label>Oy vermek için <input type="number" name="gun" min="1" max="60" value="<%= oylama_ayar.gun %>" required> gün</label>
+        <button class="btn primary">Kaydet</button>
+    </form>
+    <p class="bos-not">Oy yetkisi olan hesap: <strong><%= oylama_kisi %></strong><%= oylama_ayar.ana_oy ? ' + ana yönetici' : '' %>. Yöneticiler sekmesinde <strong>Kaizen oylama</strong> kutusuyla verilir;
+        mentor için Mentorlar sekmesinde "Oy hesabı aç" vardır. Kaizenin lideri, ekip üyesi ve mentoru o kaizende oy kullanamaz. Oylar eşit sayılır.</p>
+</div>
+</section>

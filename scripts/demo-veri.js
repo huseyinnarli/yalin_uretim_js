@@ -185,9 +185,9 @@ async function main() {
     await calistir("INSERT INTO misafirler(id, ad, olusturma) VALUES(?,?,?)", [C.uid(), ad, S.zamanTr()]);
   }
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
-    [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "kazanc", "odul", "bes_plan"]), S.zamanTr()]);
+    [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "oylama", "kazanc", "odul", "bes_plan"]), S.zamanTr()]);
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
-    [C.uid(), "Burak Demir", kapaliSifre, js(["bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
+    [C.uid(), "Burak Demir", kapaliSifre, js(["oylama", "bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
 
   // --- 5S: 11 tamamlanmış (ödülleri işlenmiş) tur + bu ayın planı ---
   const turlar = Array.from({ length: 12 }, (_, i) => ayBasi(11 - i));

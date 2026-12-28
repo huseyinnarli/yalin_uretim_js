@@ -63,6 +63,7 @@ async function main() {
   require("./src/rotalar/admin")(app);
   require("./src/rotalar/ayarlar")(app);
   require("./src/rotalar/besForm")(app);
+  require("./src/rotalar/oylama")(app);
   require("./src/rotalar/bolumler")(app);
 
   // 404 + hata yakalayıcı

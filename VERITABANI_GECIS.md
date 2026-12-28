@@ -7,7 +7,7 @@ var. Yeni sürümü bu veritabanını bozmadan nasıl devreye alırım?
 > **[GUNCELLEME_REHBERI.md](GUNCELLEME_REHBERI.md)**. Bu belge veritabanı tarafının ayrıntısıdır.
 
 **Kısa cevap:** Mevcut veritabanı **olduğu gibi** kullanılır. Dışa aktarma, dönüştürme veya elle SQL gerekmez.
-Yeni sürüm ilk açılışta yalnızca **4 boş tablo ve 51 boş kolon ekler**; var olan hiçbir satır, kolon ya da isim
+Yeni sürüm ilk açılışta yalnızca **6 boş tablo ve 51 boş kolon ekler**; var olan hiçbir satır, kolon ya da isim
 değişmez, silinmez, yeniden adlandırılmaz. İsimler veritabanında yine tek alanda durur; ad/soyad ayrımı yalnız
 formdadır. Geri dönmek gerekirse eski kodu çalıştırmak yeterlidir. Bunların hepsi, eski sürümle üretilmiş bir
 veritabanı üzerinde denendi (§6).
@@ -31,6 +31,7 @@ Sunucu her açılışta `src/db.js:init()` çalıştırır. Bu fonksiyon iki şe
 | yeni tablo | `isim_eslestirme` — elle isim birleştirmeleri | boş |
 | yeni tablo | `kontrol_kayitlari`, `kontrol_onaylari` — periyodik kontrol formu | boş |
 | yeni tablo | `bes_formlari` — siteden değiştirilen 5S formunun sürümleri (`denetimler.form_id` boş = ilk form) | boş |
+| yeni tablo | `kaizen_oylamalari`, `kaizen_oylari` — isteğe bağlı kaizen oylaması | boş |
 
 - Canlıda zaten bulunan `form_no` ve `bulgular` kolonları için hiçbir şey yapılmaz.
 - MySQL 8.0 ve MariaDB 10.3+ sona kolon eklemeyi tabloyu yeniden yazmadan, anında yapar. Tablolar küçük olduğu için

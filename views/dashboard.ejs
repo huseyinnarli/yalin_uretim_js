@@ -20,6 +20,7 @@
      yetki('bes_plan') && ['misafirler', 'graduation-cap', 'Mentorlar'],
      ana_yonetici && ['yoneticiler', 'user', 'Yöneticiler'],
      ana_yonetici && ['degerlendirme', 'clipboard-list', 'Değerlendirme Rehberi'],
+     ana_yonetici && ['oylama', 'circle-check', 'Kaizen Oylaması'],
      ana_yonetici && ['sifre', 'key-round', 'Şifre Değiştir'],
    ].filter(Boolean); %>
 <% if (sekmeler.length > 1) { %>
@@ -102,7 +103,8 @@
 <!-- Mentorlar (eski adı: misafir denetmenler; tablo adı misafirler) -->
 <h2 class="bolum-baslik" id="misafirler"><%- ik('graduation-cap') %> Mentorlar</h2>
 <div class="form-card">
-    <p class="subtitle" style="margin-bottom:14px">Mentorlar (müdürler) giriş yapmaz. Kaizen formunda <strong>mentor</strong>
+    <p class="subtitle" style="margin-bottom:14px"><strong>Mentor</strong> kaizene yol gösteren müdürdür: listede adı durur, bu ad tek başına
+        siteye giriş vermez. Kaizen formunda <strong>mentor</strong>
         olarak seçilir; ekip üyesi sayılmaz ve puan almaz. 5S denetim planında da her bölüme mentor atanır ve denetim
         formunda adı görünür.</p>
     <form method="post" action="/yonetici/misafir/ekle" class="satir-form" autocomplete="off"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
@@ -114,7 +116,9 @@
     <div class="denetmen-liste">
         <% for (const m of misafirler) { %>
         <div class="denetmen-satir">
-            <span class="ds-ad"><%- ik('graduation-cap') %> <strong><%= m.ad %></strong></span>
+            <span class="ds-ad"><%- ik('graduation-cap') %> <strong><%= m.ad %></strong>
+                <% if (oylama_ayar.acik && m.hesap) { %><span class="durum-badge <%= m.hesap.yetkiler.includes('oylama') ? 'onay' : 'notr' %>"><%= m.hesap.yetkiler.includes('oylama') ? 'oy verebilir' : 'hesabı var, oy yetkisi yok' %></span><% } %></span>
+            <% if (oylama_ayar.acik && ana_yonetici && !m.hesap) { %><a class="btn-mini edit" data-tam href="/yonetici?ac=yeni&amp;ad=<%= encodeURIComponent(m.ad) %>#yoneticiler">Oy hesabı aç</a><% } %>
             <form method="post" action="/yonetici/misafir/sil" style="display:inline"
                   onsubmit="return confirm('Bu mentor listeden silinsin mi? Kayıtlardaki adı kalır.');"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
                 <input type="hidden" name="id" value="<%= m.id %>">
@@ -162,8 +166,8 @@
         <form method="post" action="/yonetici/yonetici/ekle" class="ynt-ic yetki-form" autocomplete="off">
             <input type="hidden" name="csrf_token" value="<%= csrf_token %>">
             <div class="row">
-                <div class="field"><label>Ad</label><input type="text" name="ad" required></div>
-                <div class="field"><label>Soyad</label><input type="text" name="soyad"></div>
+                <div class="field"><label>Ad</label><input type="text" name="ad" required value="<%= yeni_ad.split(' ').slice(0, -1).join(' ') || yeni_ad %>"></div>
+                <div class="field"><label>Soyad</label><input type="text" name="soyad" value="<%= yeni_ad.includes(' ') ? yeni_ad.split(' ').pop() : '' %>"></div>
                 <div class="field"><label>Kullanıcı adı <small>(boş = otomatik)</small></label>
                     <input type="text" name="kullanici_adi" maxlength="32"
                            autocapitalize="none" spellcheck="false" placeholder="ör. ayse.kaya"></div>
@@ -171,7 +175,7 @@
                     <input type="password" name="sifre" minlength="6" required autocomplete="new-password"></div>
             </div>
             <label class="file-label">Yetki alanları</label>
-            <% yetkiKutulari([]) %>
+            <% yetkiKutulari(yeni_ad ? ['oylama'] : []) %>
             <div class="ynt-alt"><button type="submit" class="btn primary">Yöneticiyi ekle</button></div>
         </form>
     </details>
@@ -250,6 +254,8 @@
 </div>
 </section>
 <% } %>
+
+<% if (ana_yonetici) { %><%- include('partials/oylama_ayari', { oylama_ayar, oylama_kisi }) %><% } %>
 
 <% if (ana_yonetici) { %>
 <section class="ysekme" data-sekme="sifre">

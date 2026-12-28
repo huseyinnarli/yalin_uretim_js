@@ -1,5 +1,14 @@
 # Sürüm Notları
 
+## 28 Aralık 2026 — Kaizen oylaması (isteğe bağlı, kapalı başlar) + 5S trend Excel'i
+
+- **Yönetim › Kaizen Oylaması** (ana yönetici): aç / kapat, en az oy (3), süre (7 gün), ana yönetici oy versin mi. Kapalıyken hiçbir şey değişmez.
+- Açıkken puanlama yetkilisi istediği onaylı kaizeni **oylamaya açar**; "Kaizen oylama" yetkisi olanlar aynı tabloyla ayrı ayrı puanlar. Oylar sonuç
+  açılana kadar gizlidir; ortalama "Puanı kesinleştir" ile kaizenin puanı olur. Lider, üye ve mentor kendi kaizeninde oy kullanamaz.
+- Mentorlar sekmesinde **Oy hesabı aç** kısayolu. Eski kaizenler ve puanlar değişmez.
+- **5S Trend Excel'i:** hücrede yalnız puan (sayı); önceki tura fark kaldırıldı.
+- **Veritabanı (yalnız ekleme):** `kaizen_oylamalari`, `kaizen_oylari` → 6 tablo, 51 kolon. e2e: **452/452**.
+
 ## 28 Aralık 2026 — "Kazancı görme" yetkisi
 
 - Kaizen kazancını kimin göreceğini ana yönetici seçer (Yönetim › Yöneticiler › **Kazancı görme**). Yetkisi olmayan yönetici ve denetmenler Özet'teki

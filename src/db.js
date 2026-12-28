@@ -177,6 +177,17 @@ CREATE TABLE IF NOT EXISTS kontrol_onaylari (
   UNIQUE KEY uq_kontrol_onay (bolum_id, ay, tip, sira)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
+CREATE TABLE IF NOT EXISTS kaizen_oylamalari (
+  id VARCHAR(32) PRIMARY KEY,
+  kaizen_no VARCHAR(32) NOT NULL, durum VARCHAR(10) NOT NULL, acan VARCHAR(191), acilis VARCHAR(30), son_tarih VARCHAR(10),
+  min_oy INT, bitiren VARCHAR(191), bitis_zamani VARCHAR(20), ortalama DECIMAL(5,1), KEY ix_oylama_kaizen (kaizen_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
+CREATE TABLE IF NOT EXISTS kaizen_oylari (
+  oylama_id VARCHAR(32) NOT NULL, oy_veren_id VARCHAR(32) NOT NULL, oy_veren_ad VARCHAR(191), puan INT NOT NULL,
+  puanlama TEXT, notu TEXT, zaman VARCHAR(20), PRIMARY KEY (oylama_id, oy_veren_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
+
 CREATE TABLE IF NOT EXISTS bes_formlari (
   id INT AUTO_INCREMENT PRIMARY KEY,
   form MEDIUMTEXT, kaydeden VARCHAR(191), zaman VARCHAR(20)
@@ -345,7 +356,8 @@ function yoneticiRow(r) {
 const _YEDEK_TABLOLAR = ["config", "oneriler", "kaizenler", "bolumler", "denetimler",
   "aksiyonlar", "odul_islenen", "odul_kayitlari", "odul_arsiv", "silinen_kisiler",
   "denetmenler", "misafirler", "yoneticiler", "sayaclar", "islem_gunlugu",
-  "silinen_kayitlar", "isim_eslestirme", "kontrol_kayitlari", "kontrol_onaylari", "bes_formlari"];
+  "silinen_kayitlar", "isim_eslestirme", "kontrol_kayitlari", "kontrol_onaylari", "bes_formlari",
+  "kaizen_oylamalari", "kaizen_oylari"];
 const _YEDEK_GORSEL_DIRLER = [
   ["kaizen_gorseller", S.KAIZEN_IMG_DIR],
   ["bes_s_gorseller", S.BESS_FOTO_DIR],

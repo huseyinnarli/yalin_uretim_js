@@ -5,16 +5,25 @@ const { sorgu } = require("../db");
 const { filtrele } = require("./kayitlar");
 const { kazancTakibi } = require("./kazanc");
 const { acikAtamalar } = require("./gorevler");
+const { surenOylamalar, oyBekliyor } = require("./oylama");
 const { besSPlanTur, besSTrendTablo, besSkorOzeti, turAdiUret } = require("./bes");
 
 const BES_YETKI = /^bes_/;
 const gecmis = (iso, bugun) => /^\d{4}-\d{2}-\d{2}$/.test(iso || "") && iso < bugun;
 
-async function bekleyenIsler(kayitlar, kuralBul, yetkiler) {
+async function bekleyenIsler(kayitlar, kuralBul, yetkiler, oyKisi = "") {
   const bugun = S.bugunIso(), var_ = (y) => yetkiler.includes(y);
   const turler = (l) => ["oneri", "kaizen"].map((t) => [l.filter((r) => r.tip === t).length, t === "oneri" ? "öneri" : "kaizen"])
     .filter(([n]) => n).map(([n, ad]) => `${n} ${ad}`).join(", ");
   const isler = [];
+  const oylamalar = var_("oylama") || var_("puanla") ? await surenOylamalar() : []; // ayar kapalıysa boş
+  if (var_("oylama") && oylamalar.length) {
+    const l = oylamalar.filter((x) => oyBekliyor(x.o, oyKisi));
+    isler.push({ ad: "Oyunuzu bekleyen", sayi: l.length, alt: l.length ? "kaizen oylaması" : "", yol: "/kaizen/oylamalar" });
+  }
+  if (var_("puanla") && oylamalar.some((x) => x.o.hazir)) {
+    isler.push({ ad: "Sonucu hazır oylama", sayi: oylamalar.filter((x) => x.o.hazir).length, alt: "kesinleştirmeniz bekleniyor", yol: "/kaizen/oylamalar" });
+  }
   if (var_("degerlendir")) {
     const l = filtrele(kayitlar, "hepsi", "", "", "bekle");
     isler.push({ ad: "Karar bekleyen", sayi: l.length, alt: turler(l), yol: "/liste?durum=bekle" });

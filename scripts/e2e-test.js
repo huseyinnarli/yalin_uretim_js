@@ -1711,6 +1711,103 @@ async function main() {
     dv = await dgk("ÖSKFR9908-02");
     ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);
 
+    // --- 5S trend Excel'i: hücrede yalnız puan ---
+    {
+      const w = new (require("exceljs").Workbook)();
+      await w.xlsx.load(Buffer.from(await (await get("/yonetici/5s-trend/excel")).arrayBuffer()));
+      const h = [];
+      w.worksheets[0].eachRow((row, n) => { if (n > 1) row.eachCell((c, k) => { if (k > 1) h.push(c.value); }); });
+      ok("5S trend Excel'inde yalnız puan var, fark yazılmaz", h.some((v) => typeof v === "number") && h.every((v) => typeof v === "number" || v === "—"), JSON.stringify(h.slice(0, 6)));
+    }
+
+    // --- Kaizen oylaması (kapalı başlar) ---
+    {
+      const oNo = "ÖSKFR9977-01";
+      await db.query("INSERT INTO kaizenler(`no`, baslangic, konu, bolum, lider, uyeler, mentor, durum, kayit_zamani) VALUES(?,?,?,?,?,?,?,?,?)",
+        [oNo, "2026-01-05", "Oylama denemesi", "Montaj", "Lider Kisi", JSON.stringify(["Uye Kisi"]), "Mudur Mentor", "Onaylandı", "05.01.2026 09:00"]);
+      const hesap = (ad, soyad, sifre, liste) => {
+        const p = new URLSearchParams({ csrf_token: csrf, ad, soyad, kullanici_adi: `${ad}.${soyad}`.toLowerCase(), sifre });
+        for (const y of liste) p.append("yetkiler", y);
+        return post("/yonetici/yonetici/ekle", p);
+      };
+      await hesap("Birinci", "Mudur", "oybir1234", ["oylama"]);
+      await hesap("Ikinci", "Mudur", "oyiki1234", ["oylama"]);
+      await hesap("Mudur", "Mentor", "oymentor12", ["oylama"]);
+      const dU = `/detay?tip=kaizen&no=${encodeURIComponent(oNo)}`, oU = `/kaizen/oyla?no=${encodeURIComponent(oNo)}`;
+      const isl = (islem) => post("/kaizen/oylama", { csrf_token: csrf, no: oNo, islem });
+      const ayarla = (f) => post("/yonetici/oylama-ayari", { csrf_token: csrf, min_oy: "3", gun: "7", ana_oy: "1", ...f });
+      const oyla = (f) => post("/kaizen/oyla", { csrf_token: csrf, no: oNo, ...f });
+      const kz1 = async () => (await db.query("SELECT puan, puanlama FROM kaizenler WHERE `no` = ?", [oNo]))[0][0];
+      const oySay = async () => Number((await db.query("SELECT COUNT(*) AS n FROM kaizen_oylari"))[0][0].n);
+      const giris = async (s, k) => { csrf = await girisYap(s, k); };
+      ok("oylama kapalı başlar: detayda görünmez, sayfa kapalı", !(await getText(dU)).includes('id="oylama"') && (await get("/kaizen/oylamalar")).status === 302 && (await getText("/yonetici")).includes("Oylama şu an kapalı"));
+      await isl("ac");
+      ok("oylama kapalıyken açılamaz", Number((await db.query("SELECT COUNT(*) AS n FROM kaizen_oylamalari"))[0][0].n) === 0);
+      await ayarla({ acik: "1", min_oy: "1" });
+      ok("oylama ayarı: 2'den az oy kabul edilmez", (await getText("/yonetici")).includes("Oylama şu an kapalı"));
+      await ayarla({ acik: "1", min_oy: "4" });
+      await isl("ac");
+      ok("oy verecek yeterli kişi yoksa açılmaz (mentor sayılmaz)", (await getText(dU)).includes("3 kişi var"));
+      await ayarla({ acik: "1" });
+      await isl("ac");
+      html = await getText(dU);
+      ok("oylama açıldı, doğrudan puanlama kapandı", html.includes("Oy ver") && html.includes("Beklenen: Ana Yönetici") && !html.includes("★ Puanla<") && (await get(`/degerlendir/puan?tip=kaizen&no=${encodeURIComponent(oNo)}`)).status === 302);
+      await oyla({ p_etki_0_2: "40", p_maliyet_2: "20", p_maliyet_0: "20" });
+      const anaOy = (await db.query("SELECT puan FROM kaizen_oylari WHERE oy_veren_id = 'ana'"))[0][0].puan;
+      await giris("oybir1234", "birinci.mudur");
+      html = await getText("/yonetici");
+      ok("yalnız oy yetkili müdür Özet'te bekleyen oyunu görür, başka iş görmez", /Oyunuzu bekleyen<\/span><strong>1</.test(html) && !html.includes("Karar bekleyen") && !html.includes("Kaizen Kazancı") && !html.includes('data-sekme="yoneticiler"'));
+      ok("müdür tek başına puanlayamaz, oylamayı yönetemez", (await get(`/degerlendir/puan?tip=kaizen&no=${encodeURIComponent(oNo)}`)).status === 302 && !(await getText(dU)).includes("Oylamayı iptal et"));
+      await isl("kesinlestir");
+      await oyla({ p_efor_2: "3", degerlendirme_notu: "Birinci notu" });
+      html = await getText(dU);
+      ok("sonuç açılmadan puanlar gizli", !html.includes("Ortalama") && !html.includes("Birinci notu") && html.includes("Oyumu değiştir"));
+      await oyla({ p_efor_2: "5" });
+      ok("oy değiştirilir, ikinci oy sayılmaz", (await oySay()) === 2);
+      await giris("oymentor12", "mudur.mentor");
+      await oyla({ p_efor_2: "5" });
+      ok("kaizenin mentoru oy kullanamaz", (await oySay()) === 2 && (await get(oU)).status === 302);
+      await giris("deniz123");
+      ok("denetmen oylamayı göremez, oy veremez", !(await getText(dU)).includes('id="oylama"') && (await get(oU)).status === 302 && (await get("/kaizen/oylamalar")).status === 302);
+      await giris("admin123");
+      await isl("kesinlestir");
+      ok("herkes oy vermeden kesinleşmez", (await kz1()).puan === null && !(await getText(dU)).includes("Ortalama"));
+      await giris("oyiki1234", "ikinci.mudur");
+      await oyla({ p_etki_0_2: "20" });
+      const [oyl] = await db.query("SELECT puan FROM kaizen_oylari"), beklenen = Math.round(oyl.reduce((t, x) => t + x.puan, 0) / 3);
+      html = await getText(dU);
+      ok("oylar bitince müdür yalnız ortalamayı görür", html.includes("Ortalama") && !html.includes("Birinci Mudur"));
+      await oyla({ p_etki_0_0: "1" });
+      ok("sonuç açılınca oy değişmez", Math.round((await db.query("SELECT AVG(puan) AS a FROM kaizen_oylari"))[0][0].a) === beklenen);
+      await giris("admin123");
+      html = await getText(dU);
+      ok("yönetici tek tek oyları ve büyük fark uyarısını görür", html.includes("Birinci Mudur") && html.includes("büyük fark") && anaOy >= 35 && /Sonucu hazır oylama<\/span><strong>1</.test(await getText("/yonetici")));
+      await isl("kesinlestir");
+      const kSon = await kz1();
+      ok("ortalama kaizenin puanı oldu", kSon.puan === beklenen && JSON.parse(kSon.puanlama).oy_sayisi === 3 && (await getText(dU)).includes("3 oyun ortalaması"), String(kSon.puan));
+      // Süre dolması: yeterli oy yoksa uzatılır, varsa sonuç açılır
+      await db.query("UPDATE kaizenler SET puan = NULL, puanlama = NULL WHERE `no` = ?", [oNo]);
+      await isl("ac");
+      await oyla({ p_efor_2: "4" });
+      await db.query("UPDATE kaizen_oylamalari SET son_tarih = '2026-01-01' WHERE durum = 'acik'");
+      ok("süre dolunca yeterli oy yoksa uzatma çıkar", (await getText(dU)).includes("Süreyi uzat"));
+      await isl("ac");
+      ok("süre uzatılınca verilen oy durur", (await getText(dU)).includes("<strong>1 oy</strong>") && (await getText(dU)).includes("Oyumu değiştir"));
+      await ayarla({});
+      ok("oylama kapatılınca doğrudan puanlama açılır", (await get(`/degerlendir/puan?tip=kaizen&no=${encodeURIComponent(oNo)}`)).status === 200 && (await getText(dU)).includes("★ Puanla"));
+      await post("/degerlendir/puan", { csrf_token: csrf, tip: "kaizen", no: oNo, p_efor_2: "5" });
+      ok("doğrudan puanlanınca yarım kalan oylama kapanır", (await kz1()).puan > 0 && Number((await db.query("SELECT COUNT(*) AS n FROM kaizen_oylamalari WHERE durum = 'acik'"))[0][0].n) === 0);
+      await post("/yonetici/misafir/ekle", { csrf_token: csrf, ad: "Yeni", soyad: "Mentor" });
+      await ayarla({ acik: "1" });
+      html = await getText("/yonetici?ac=yeni&ad=" + encodeURIComponent("Yeni Mentor"));
+      ok("mentora oy hesabı kısayolu formu dolu açar", html.includes("Oy hesabı aç") && html.includes('name="soyad" value="Mentor"'));
+      await ayarla({});
+      await db.query("DELETE FROM kaizenler WHERE `no` = ?", [oNo]);
+      await db.query("DELETE FROM kaizen_oylari"); await db.query("DELETE FROM kaizen_oylamalari");
+      await db.query("DELETE FROM misafirler WHERE ad = 'Yeni Mentor'");
+      await db.query("DELETE FROM yoneticiler WHERE ad IN ('Birinci Mudur', 'Ikinci Mudur', 'Mudur Mentor')");
+    }
+
     // --- Yönetim › Özet: kaizen kazancı ---
     const { kazancOzeti } = require("../src/servis/kazanc");
     const kzO = kazancOzeti([

@@ -68,6 +68,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 ### Liste, Değerlendirme, Görev (giriş gerekir)
 - Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri. Durumda **"Onaylandı · puan bekliyor"** (onaylı, puanı girilmemiş); Panel'de puanlama yetkilisine "Puan bekleyen" kutusu.
   Reddedilenler listede yer almaz.
+- **Kaizen oylaması** (isteğe bağlı, kapalı başlar; Yönetim › Kaizen Oylaması): seçilen kaizeni birkaç kişi gizli oyla puanlar, ortalaması puan olur.
 - **Doğrulanan kazanç:** onaylanıp puanlanan kaizende **Kazancı görme + Puanlama** yetkisi olan yönetici gerçekleşen kazancı (€) ve notunu girer; beyan ayrı kalır.
 - **Detay sayfasında Karar kutusu + Değerlendirme rehberi** (Değerlendirme yetkisi, kayıt onaylanmamışken):
   - **Rehber (sağ panel):** öneride 9, kaizende 13 soru; her soruda kayıtta nereye bakılacağı, her seçenekte ölçülebilir
@@ -166,6 +167,7 @@ saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden 
 |---|---|---|
 | Öneri & Kaizen | **Değerlendirme** | Onay, gerekçeli red, düzeltme isteyip denetmene atama, görev atama, onaylı öneriyi beklemeye alma / uygulanamadı kapatma |
 | | **Puanlama** | Onaylanan kayıtlara ★ puan |
+| | **Kaizen oylama** | Oylamaya açılan kaizenlere puan oyu (özellik açıkken); müdür / mentor hesabı için tek başına yeterli |
 | | **Kayıt düzenle-sil & raporlar** | Düzenleme, silme, silinenleri geri yükleme, Excel |
 | Kazanç (€) | **Kazancı görme** | Özet'teki kaizen kazancı, Kazanç Takibi, doğrulanan kazançlar, Kaizen Excel'indeki € sütunları. Kazanç girmek için Puanlama da gerekir |
 | 5S | **Bölüm/görev listeleri & denetim planı** | Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları, denetim tarihi planlama, denetmen/mentor dağıtımı, mentor listesi |

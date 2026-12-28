@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 430 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 452 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -96,7 +96,7 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
    (`KULLANICI` haritası).
 8b. **Yetki sistemi:** roller = ana yönetici (`session.super`, sabit, tüm yetkiler), ek yönetici
    (`session.yonetici_id`, `yoneticiler.yetkiler` JSON — alanlar `src/yetkiler.js`: `degerlendir`, `puanla`,
-   `kayit`, `kazanc`, `bes_plan`, `bes_denetim`, `bes_revize`, `bes_aksiyon`, `bes_odul`, `odul`, `kullanici`;
+   `oylama`, `kayit`, `kazanc`, `bes_plan`, `bes_denetim`, `bes_revize`, `bes_aksiyon`, `bes_odul`, `odul`, `kullanici`;
    tam yetki YOK — ek yönetici hesapları + işlem günlüğü yalnız ana yönetici; eski `["tam"]` kaydı 10 alana açılır),
    denetmen (`session.denetmen_id`). **5S denetim silme yalnız ana yönetici** (`anaYoneticiRequired`, düğme `ana_yonetici`; geçmiş
    denetimi olan bölümü silmek de) — `bes_revize` yalnız revizedir. Yetkiler her istekte `cekirdek.js:oturumYetkileri` ile çözülür (`req.yetkiler`,
@@ -328,6 +328,10 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 56. **"Kazancı görme" yetkisi** (28 Aralık): `kazanc` alanı (`yetkiler.js`; eski `tam` kaydına DAHİL DEĞİL, var olanlarda kapalı). Kapsam: Özet kazancı,
     `/yonetici/kazanc` + Excel, detaydaki `#dogrulama`, Kaizen Excel'inin € sütunları (`generateKaizenExcel(kazancGoster)`); tutar girmek `puanla` + `kazanc`.
     Yeni bir parasal gösterge eklersen `yetki('kazanc')` ile kapıla. Formdaki önceki / sonraki maliyet detayda herkese (girişli) açık kaldı. DB değişmedi. e2e 430/430.
+57. **Kaizen oylaması** (28 Aralık): `servis/oylama.js` (katman 3), `rotalar/oylama.js`, `config.kaizen_oylama` — **varsayılan KAPALI**, devreye alma ana
+    yöneticinin kararı ("belki hiç devreye almam"); kapalıyken hiçbir ekranda iz bırakma. Yetki `oylama`. Mentor = listedeki ad (`misafirler`), giriş hesabı
+    değildir; oy için aynı adla ek yönetici hesabı (yalnız `oylama`). Sonuç açılmadan puanı şablona / günlüğe verme. Tablolar `kaizen_oylamalari`,
+    `kaizen_oylari`. 5S Trend Excel'inde yalnız puan (fark yazma — kullanıcı istemedi). e2e 452/452.
 
 ## Açık konular
 
@@ -341,7 +345,7 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 - IYILESTIRME_ANALIZI.md §5: 🔴 Ö9 depo public + varsayılan şifre, (Ö10 giriş taraması 25 Kasım'da kapandı),
   🟠 Ö12 oturum (GET çıkış, şifre değişince oturum düşmüyor), Ö1 CSP inline JS (9 şablon), Ö5 CI, Ö13 bes_s/admin
   rota bölünmesi + lint + birim test, Ö4 FK, Ö2 Excel worker, Ö3 log + `/saglik`, Ö11 sicil no.
-- Komite puanlaması (15 hesap) konuşuldu — giriş taraması engeli kalktı (kullanıcı adı girişi); tek doğrulama hâlâ `pbkdf2Sync`
+- Komite puanlaması madde 57'de yapıldı (isteğe bağlı) — giriş taraması engeli kalktı (kullanıcı adı girişi); tek doğrulama hâlâ `pbkdf2Sync`
   (~0,28 sn), istenirse asenkron yapılabilir. Hesap bazlı giriş kilidi (Ö18) artık mümkün, yapılmadı.
 - Fikir (25 Kasım, kullanıcı "şimdilik manuel, ileride belki" dedi): öneri/kaizen formlarında kişi adını bölüm personeli
   listesinden seçtirme (bölüm seç → o bölümün personeli; kaizende tüm personel aranabilir) + "Listede yok, elle yaz" yedeği.

@@ -85,7 +85,15 @@ module.exports = function register(app) {
     if (!rec) return res.status(404).send("Kayıt bulunamadı.");
     const yt = req.yetkiler;
     const kural = (await C.kuralCozucu())(rec);
+    // Oylama kutusu: yalnız onaylı kaizende, oy veya puanlama yetkisi olana
+    let oy = null;
+    if (tip === "kaizen" && rec.durum === "Onaylandı" && (yt.includes("oylama") || yt.includes("puanla"))) {
+      const ayar = await C.oylamaAyari(), o = await C.kaizenOylamasi(rec, ayar), ben = C.oyKullanan(req.session);
+      const acik = ayar.acik && o && o.oyAcik && yt.includes("oylama");
+      oy = { ayar, acik: ayar.acik, o, benim: acik && C.oyBekliyor(o, ben), oyum: acik ? await C.benimOyum(o.id, ben) : null };
+    }
     res.render("detay", {
+      oy,
       title: `${rec.no} · Detay`,
       r: rec, tip, kural,
       kazanc: tip === "oneri" ? { sahibi: PK.oneriKazanci(rec, kural) } : PK.kaizenKazanci(rec, kural),
@@ -139,7 +147,7 @@ module.exports = function register(app) {
       title: `${rec.no} · Silinen Kayıt`, r: rec, tip: s.tip,
       kural: (await C.kuralCozucu())(rec), kazanc: {}, // silinen kayıt puan listesine yazılmaz
       kazanc_basliklari: S.KAZANC_BASLIKLARI, geri: "/arsiv?sekme=silinenler", bu_sayfa: req.originalUrl,
-      denetmenler: [], duzenleyebilir: false, donusturebilir: false, rehber_acik: false,
+      denetmenler: [], duzenleyebilir: false, donusturebilir: false, rehber_acik: false, oy: null,
       silinen: { id: s.id, silen: s.silen, silme_zamani: s.silme_zamani },
     });
   }));

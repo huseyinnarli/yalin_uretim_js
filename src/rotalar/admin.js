@@ -146,17 +146,19 @@ module.exports = function register(app) {
     const yil = /^20\d{2}$/.test(String(req.query.yil || "")) ? String(req.query.yil) : S.bugunIso().slice(0, 4);
     const kayitlar = await C.combinedRecords();
     const kuralBul = await C.kuralCozucu();
+    const yoneticiler = (await C.loadYoneticiler()).map((y) => ({ ...y, ...Y.yetkiGenislet(y.yetkiler) }));
+    const oylamaAyar = await C.oylamaAyari();
     res.render("dashboard", {
       title: "Yönetim",
       kz: req.yetkiler.includes("kazanc") ? C.kazancOzeti(kayitlar.filter((r) => r.tip === "kaizen"), yil) : null,
-      isler: await C.bekleyenIsler(kayitlar, kuralBul, req.yetkiler),
+      isler: await C.bekleyenIsler(kayitlar, kuralBul, req.yetkiler, C.oyKullanan(req.session)),
       bes: await C.besDurumu(req.yetkiler),
       denetmenler: denetmenler.map((d) => ({ ...d, lider: liderler.some((ad) => I.isimEsit(ad, d.ad)) })),
       lider_adaylari: adaylar,
-      misafirler: await C.loadMisafirler(),
-      yoneticiler: req.anaYonetici
-        ? (await C.loadYoneticiler()).map((y) => ({ ...y, ...Y.yetkiGenislet(y.yetkiler) }))
-        : [],
+      misafirler: (await C.loadMisafirler()).map((m) => ({ ...m, hesap: yoneticiler.find((y) => I.isimEsit(y.ad, m.ad)) || null })),
+      oylama_ayar: oylamaAyar, oylama_kisi: yoneticiler.filter((y) => y.yetkiler.includes("oylama")).length,
+      yeni_ad: String(req.query.ad || "").trim().slice(0, 80), // Mentorlar › "Oy hesabı aç" → yeni yönetici formu dolu gelir
+      yoneticiler: req.anaYonetici ? yoneticiler : [],
       yetki_gruplari: Y.YETKI_GRUPLARI,
       yonetici_ac: String(req.query.ac || ""), // Yöneticiler sekmesinde açık gelecek satır (hatalı kayıttan dönüş)
       rehber_acik: req.anaYonetici ? await C.rehberAcik() : true,
@@ -559,6 +561,11 @@ module.exports = function register(app) {
   }));
 
   // Puanlama sayfası + kaydet (kaydedince kaydın detayına döner; "Listeye Dön" kaldığın sayfaya)
+  const OYLAMA_UYARI = "Bu kaizen oylamada; tek başına puanlamak için önce oylamayı iptal edin.";
+  const oylamaSuruyor = async (rec) => {
+    const ayar = await C.oylamaAyari(), o = ayar.acik && !rec.puanlama ? await C.kaizenOylamasi(rec, ayar) : null;
+    return Boolean(o && !o.bitti);
+  };
   app.get("/degerlendir/puan", yetkiGerek("puanla"), sar(async (req, res) => {
     const tip = req.query.tip === "kaizen" ? "kaizen" : "oneri";
     const no = req.query.no || "";
@@ -572,6 +579,10 @@ module.exports = function register(app) {
     }
     if (await sabitPuanliOneri(tip, rec)) {
       flash(req, "error", SABIT_UYARI);
+      return res.redirect(detayUrl);
+    }
+    if (tip === "kaizen" && await oylamaSuruyor(rec)) {
+      flash(req, "error", OYLAMA_UYARI);
       return res.redirect(detayUrl);
     }
     res.render("degerlendir_puan", {
@@ -597,7 +608,12 @@ module.exports = function register(app) {
       flash(req, "error", SABIT_UYARI);
       return res.redirect(detayUrl);
     }
+    if (tip === "kaizen" && await oylamaSuruyor(rec)) {
+      flash(req, "error", OYLAMA_UYARI);
+      return res.redirect(detayUrl);
+    }
     const { puanlama, toplam } = P.hesaplaPuanlama(req.body);
+    if (tip === "kaizen") await C.oylamaIptal(no, yapanAd(req)); // özellik kapatılmışken yarım kalmış oylama
     await C.updateRecord(tip, no, { puanlama, puan: toplam, degerlendirme_notu: alan(req, "degerlendirme_notu") });
     flash(req, "success", `${no} puanlandı (Toplam: ${toplam}/100)`);
     res.redirect(detayUrl);

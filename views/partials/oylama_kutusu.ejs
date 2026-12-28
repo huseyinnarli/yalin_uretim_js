@@ -1,0 +1,34 @@
+<%# Kaizen detayında oylama. Değişken: r, oy = { acik, o (oylamaDurumu | null), benim, oyum, ayar }. Tek tek oylar yalnız "puanla" yetkisine açıktır. %>
+<% const o = oy.o, puanli = r.puan !== null && r.puan !== undefined && r.puan !== '', yoneten = yetki('puanla');
+   const dugme = (islem, yazi, sinif, onay) => { %>
+<form method="post" action="/kaizen/oylama" style="display:inline"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
+    <input type="hidden" name="no" value="<%= r.no %>"><input type="hidden" name="islem" value="<%= islem %>">
+    <button class="btn <%= sinif %>" data-onay="<%= onay %>" onclick="return confirm(this.dataset.onay);"><%= yazi %></button></form>
+<% }; %>
+<% if ((o && (yoneten || yetki('oylama'))) || (yoneten && oy.acik && !puanli)) { %>
+<div class="detail-block" id="oylama">
+    <h3><%- ik('circle-check') %> Oylama</h3>
+    <% if (!o) { %>
+    <p class="bos-not">Bu kaizeni tek başınıza puanlayabilir ya da oylamaya açabilirsiniz: oy yetkisi olanlar <%= oy.ayar.gun %> gün içinde ayrı ayrı puanlar, ortalaması puan olur.</p>
+    <% dugme('ac', 'Oylamaya aç', 'primary', 'Bu kaizen oylamaya açılsın mı?'); %>
+    <% } else if (!o.bitti && (!oy.acik || puanli)) { %>
+    <p class="bos-not"><%= puanli ? 'Kaizen oylama sonuçlanmadan puanlandı.' : 'Oylama özelliği kapalı; bu oylama bekliyor. Kaizen doğrudan puanlanabilir.' %></p>
+    <% } else { %>
+    <p><strong><%= o.oy_sayisi %> oy</strong><% if (!o.bitti) { %> · en az <%= o.min_oy %> gerekli · son gün <%= trdate(o.son_tarih) %><% } else { %> · <%= o.bitiren %> kesinleştirdi, <%= o.bitis_zamani %><% } %></p>
+    <% if (!o.hazir) { %>
+        <% if (yoneten) { %><p class="bos-not">Oy veren: <%= o.verenler.join(', ') || 'yok' %><br>Beklenen: <%= o.bekleyen.map((b) => b.ad).join(', ') || 'yok' %></p><% } %>
+        <p class="bos-not"><%= o.doldu ? 'Süre doldu ama yeterli oy gelmedi.' : 'Puanlar, herkes oy verince ya da süre dolunca görünür.' %></p>
+        <% if (oy.benim || oy.oyum) { %><a class="btn <%= oy.benim ? 'primary' : 'ghost' %>" href="/kaizen/oyla?no=<%= encodeURIComponent(r.no) %>"><%= oy.benim ? 'Oy ver' : 'Oyumu değiştir' %></a><% } %>
+        <% if (yoneten && o.doldu) dugme('ac', 'Süreyi uzat', 'primary', oy.ayar.gun + ' gün daha verilsin mi?'); %>
+    <% } else { const s = o.sonuc; %>
+        <p class="oy-sonuc">Ortalama <strong><%= String(s.ort).replace('.', ',') %></strong> → puan <strong><%= s.puan %></strong></p>
+        <% if (s.farkli) { %><p class="uyari-kutu">Oylar arasında büyük fark var: en düşük <%= s.enAz %>, en yüksek <%= s.enCok %>. Kesinleştirmeden önce konuşun.</p><% } %>
+        <% if (o.bitti && puanli && Number(r.puan) !== s.puan) { %><p class="bos-not">Puan sonradan elle <%= r.puan %> yapıldı.</p><% } %>
+        <% if (yoneten) { %><table class="kz-tablo"><thead><tr><th>Oy veren</th><th>Puan</th><th>Not</th></tr></thead><tbody>
+            <% for (const x of s.oylar) { %><tr><td><%= x.ad %></td><td><strong><%= x.puan %></strong></td><td><%= x.notu || '—' %></td></tr><% } %></tbody></table><% } %>
+        <% if (yoneten && !o.bitti) dugme('kesinlestir', 'Puanı kesinleştir (' + s.puan + ')', 'primary', 'Kaizenin puanı ' + s.puan + ' olarak yazılsın mı?'); %>
+    <% } %>
+    <% if (yoneten && !o.bitti) dugme('iptal', 'Oylamayı iptal et', 'ghost', 'Oylama iptal edilsin mi? Verilen oylar sayılmaz.'); %>
+    <% } %>
+</div>
+<% } %>

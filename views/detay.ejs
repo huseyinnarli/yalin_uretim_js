@@ -17,7 +17,7 @@
         <% if (duzenleyebilir) { %>
         <a class="btn ghost" href="/<%= tip %>/duzenle?no=<%= encodeURIComponent(r.no) %><%= detayGeri %>"><%- ik('pencil') %> Düzenle</a>
         <% } %>
-        <% if (!silinen && yetki('puanla') && d == 'Onaylandı' && !sabitOneri) { %>
+        <% if (!silinen && yetki('puanla') && d == 'Onaylandı' && !sabitOneri && !(oy && oy.acik && oy.o && !oy.o.bitti && !r.puanlama)) { %>
         <a class="btn <%= r.puanlama ? 'ghost' : 'primary' %>" href="/degerlendir/puan?tip=<%= tip %>&no=<%= encodeURIComponent(r.no) %><%= detayGeri %>">★ <%= r.puanlama ? 'Puanı Düzenle' : 'Puanla' %></a>
         <% } %>
         <% if (donusturebilir) { %>
@@ -146,10 +146,12 @@
     <% } else { %><p class="bos-not"><%- ik('euro') %> Maliyet hesabı girilmemiş (eski kayıt).</p><% } %>
     <% } %>
 
+    <% if (oy) { %><%- include('partials/oylama_kutusu', { r, oy }) %><% } %>
+
     <% if (r.puanlama) { const pz = r.puanlama;
        const temel = ('temel' in pz) ? pz.temel : ((pz.form || 0) + (pz.komite || 0)); %>
     <div class="detail-block">
-        <h3>Puanlama Kırılımı — <%= pz.toplam %>/100</h3>
+        <h3>Puanlama Kırılımı — <%= pz.toplam %>/100<% if (pz.oylama) { %> <small>(<%= pz.oy_sayisi %> oyun ortalaması)</small><% } %></h3>
         <table class="puan-ozet-tablo">
             <tr><td>Temel Şartlar</td><td><%= temel %> / 10</td></tr>
             <tr><td>Etki Odağı<% if (pz.etki_odak) { %> <small>(<%= pz.etki_odak %>)</small><% } else if (pz.etki_label) { %> <small>(<%= pz.etki_label %>)</small><% } %></td><td><%= pz.etki || 0 %> / 40</td></tr>

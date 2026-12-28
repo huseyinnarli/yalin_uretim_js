@@ -87,7 +87,7 @@ uygun modüle eklenir ve `module.exports` listesine yazılır; rotalar değişme
 | `server.js` | Express app, middleware sırası, rota modüllerinin kaydı, 404/500 yakalayıcı, `listen` |
 | `src/sabitler.js` | `DATA_DIR` (env ile taşınabilir), tüm klasör yolları, `ODUL_ESIK=300`, `ODUL_MAP={100,75,50}`, `DURUMLAR`, `KAZANC_BASLIKLARI`, `TR_AYLAR`, `ALAN_MAX=5000`, `nowTr()/bugunIso()/zamanTr()` (Europe/Istanbul) |
 | `src/isim.js` | `adDuzelt` (Türkçe baş harf büyük), `adSoyad`, `adBol` (düzenleme formu için), `isimAnahtar` (büyük/küçük harf, boşluk, noktalama, Türkçe karakter farkını yok sayan karşılaştırma anahtarı), `isimIcerir` ("Ali / Veli" listesinde arama), `uzaklik` (Damerau-Levenshtein — yazım hatası önerileri) |
-| `src/yetkiler.js` | `YETKI_GRUPLARI` (11 ayrıntılı alan, 5 grup), `ESKI_YETKILER` (eski `degerlendirme`/`bes_s`/`tam` → yeni alanlar), `yetkiGenislet(liste)` → `{yetkiler}`, `yetkiFormdan(v)` |
+| `src/yetkiler.js` | `YETKI_GRUPLARI` (12 ayrıntılı alan, 5 grup), `ESKI_YETKILER` (eski `degerlendirme`/`bes_s`/`tam` → yeni alanlar), `yetkiGenislet(liste)` → `{yetkiler}`, `yetkiFormdan(v)` |
 | `src/liste.js` | Yönetilen açılır listeler için saf yardımcılar: `adTemizle`, `anahtar` (büyük/küçük harf + boşluk farksız), `secimDogrula` (liste boşsa serbest; mevcut eski değer korunur), `yeniAdlar` (toplu eklemede tekrar/mevcut ayıklama) |
 | `src/degerlendirme.js` | Değerlendirme REHBERİ (saf): `DEGERLENDIRME` (öneri 9 / kaizen 13 soru; soru `kb`/`baslik`/`bak`, seçenek `e` etki ok·duzelt·red·not, `k`/`t`/`a`/`m`, `sonra` gorev·kaizen·havuz) ve `degerlendirmeSonucu(tur, cevaplar)` — kural: ret > (cevapsız → bekle) > düzeltme > onay. Ekran `partials/degerlendirme_formu.ejs` + `static/degerlendirme.js` (aynı kural tarayıcıda); `app.locals.DG` |
 | `src/puanKurallari.js` | Puan kuralları (saf): varsayılanlar, doğrulama (`kuralDogrula`, `odulDogrula`), sürüm seçimi (`kuralTarihi`, `kuralSec`, `yeniSurumler`), kazanç hesabı (`oneriKazanci`, `kaizenKazanci`, `puanAldi`), `kuralMetni` |
@@ -215,6 +215,11 @@ tablo puanının %10'u · kaizen → lider %50, üye başına %25 (max 2 üye) �
   koşul: her bölümü denetleyecek bölümün lider kümesi boş olmayacak VE denetlenen bölümün lider
   kümesiyle **kesişmeyecek** (kimse kendi/ortak-lider olduğu bölüme denk gelmez).
 - **misafirler:** karıştırılmış bloklar hâlinde dağıtılır — kişi başına denetim sayısı farkı en fazla 1.
+
+### Kaizen oylaması (`servis/oylama.js`, `rotalar/oylama.js`)
+`config.kaizen_oylama` (`acik` yoksa kapalı). `kaizen_oylamalari.durum`: acik → sonuc (herkes oy verdi) → kesin | iptal; `kaizen_oylari` kişi başına tek satır.
+Sonuç (`oylamaDurumu().sonuc`) yalnız en az oy + (herkes oy verdi ya da süre doldu) iken üretilir; öncesinde puan şablona gitmez. Kesinleşince
+`kaizenler.puan` = yuvarlanmış ortalama, `puanlama` = blok ortalamaları + `oylama`, `oy_sayisi`. Süren oylamada `/degerlendir/puan` kapalıdır.
 
 ### 5S form sürümleri (`servis/besForm.js`, `/yonetici/5s-formu`)
 Form siteden değişir; her kayıt `bes_formlari`'na değişmez yeni satırdır, en büyük id bugünkü formdur. Denetim yapıldığı sürümü
@@ -368,7 +373,7 @@ Grafikler sunucu tarafında SVG olarak çizilir (dış kütüphane yok); her gra
   `bes_revize`, `bes_aksiyon`, `bes_odul`, `odul`, `kullanici`. Rotalar `yetkiGerek(alan)` ile kapılanır;
   ana yönetici her zaman geçer. Ek yönetici CRUD, işlem günlüğü ve ana yönetici şifresi yalnız ana yönetici
   (`anaYoneticiRequired`) — ek yöneticiye tam yetki verilemez. Girişli herkes (denetmen dahil): `girisRequired`.
-  Eski kayıtlı `degerlendirme` → `degerlendir+puanla`, `bes_s` → tüm 5S alanları + `kullanici`, `tam` → `kazanc` dışındaki 10 alan (yönetici hesapları hariç; okurken açılır). Şablonlarda `yetki('alan')` yardımcısı
+  Eski kayıtlı `degerlendirme` → `degerlendir+puanla`, `bes_s` → tüm 5S alanları + `kullanici`, `tam` → `kazanc` ve `oylama` dışındaki 10 alan (yönetici hesapları hariç; okurken açılır). Şablonlarda `yetki('alan')` yardımcısı
   butonları gizler; **arayüzde gizli bir eylem sunucuda da reddedilir** (çift katman).
 - Hash formatı werkzeug uyumludur: yeni hash `pbkdf2:sha256:600000$salt$hex` üretilir;
   doğrulamada `pbkdf2:*` ve `scrypt:N:r:p` formatları desteklenir (`timingSafeEqual` ile).
