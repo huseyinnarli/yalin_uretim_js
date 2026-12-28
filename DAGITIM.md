@@ -276,6 +276,7 @@ Instance: Free → Create. (Var olan "Node" servisi Docker'a çevrilemez; yeni s
 Ortam değişkeni girmeye gerek yoktur; `PORT`'u Render verir.
 
 **Demo girişleri** (kullanıcı adı / şifre; demo şeridinde de yazar): ek yönetici `zeynep.aydin` / `zeynep1234` ·
+kaizen oylaması için müdürler `kemal.arslan` / `kemal1234` ve `derya.koc` / `derya1234` (demoda oylama açık, en az 2 oy) ·
 denetmen `ali.yilmaz` / `ali1234` (Abkant Pres lideri), `mehmet.kaya` / `mehmet1234`, `ayse.celik` / `ayse1234`,
 `murat.sahin` / `murat1234`. Ana yönetici `admin` / `admin123` — çalışır ama şeritte **gösterilmez**.
 

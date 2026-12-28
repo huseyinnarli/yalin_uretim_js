@@ -187,7 +187,12 @@ async function main() {
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
     [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "oylama", "kazanc", "odul", "bes_plan"]), S.zamanTr()]);
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
-    [C.uid(), "Burak Demir", kapaliSifre, js(["oylama", "bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
+    [C.uid(), "Burak Demir", kapaliSifre, js(["bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
+  // Kaizen oylamasını denemek için yalnız oy yetkili iki müdür (demo şeridinde yazar)
+  for (const [ad, sifre] of [["Kemal Arslan", "kemal1234"], ["Derya Koç", "derya1234"]]) {
+    await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
+      [C.uid(), ad, C.hashPassword(sifre), js(["oylama"]), S.zamanTr()]);
+  }
 
   // --- 5S: 11 tamamlanmış (ödülleri işlenmiş) tur + bu ayın planı ---
   const turlar = Array.from({ length: 12 }, (_, i) => ayBasi(11 - i));
@@ -454,6 +459,13 @@ async function main() {
   // --- İşlem günlüğü ---
   for (const [d, kim, rol, mesaj, yol] of GUNLUK.sort((x, y) => x[0] - y[0]).slice(-200)) {
     await calistir("INSERT INTO islem_gunlugu(zaman, kim, rol, mesaj, yol, ip) VALUES(?,?,?,?,?,?)", [zaman(d), kim, rol, mesaj, yol, "127.0.0.1"]);
+  }
+
+  // --- Kaizen oylaması: demoda AÇIK gelir (gerçek kurulumda kapalıdır), puan bekleyen kaizenler oylamada ---
+  await C.oylamaAyarKaydet({ acik: true, min_oy: 2, gun: 7, ana_oy: true });
+  for (const k of await db.sorgu("SELECT `no` FROM kaizenler WHERE durum = 'Onaylandı' AND puan IS NULL")) {
+    const hata = await C.oylamaAc(k.no, "Ana Yönetici");
+    if (hata) console.warn(`Demo oylaması açılamadı (${k.no}): ${hata}`);
   }
 
   console.log("Demo verisi yüklendi.");

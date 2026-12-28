@@ -333,7 +333,8 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     değildir; oy için aynı adla ek yönetici hesabı (yalnız `oylama`). Sonuç açılmadan puanı şablona / günlüğe verme. Tablolar `kaizen_oylamalari`,
     `kaizen_oylari`. 5S Trend Excel'inde yalnız puan (fark yazma — kullanıcı istemedi).
     Aynı gün düzeltme (kullanıcı "çalışmıyor gibi" dedi: oy verecek kişi görmüyordu, sonuç herkesi bekliyordu): menüde `Oylama` + rozet
-    (`res.locals.oylama_sayisi`, kapalıyken null), `islem=bitir`, süren oylamada en az oy bugünkü ayardan, listede "Oylamada". e2e 459/459.
+    (`res.locals.oylama_sayisi`, kapalıyken null), `islem=bitir`, süren oylamada en az oy bugünkü ayardan, listede "Oylamada". Demo verisinde oylama açık (en az 2 oy) ve
+    oy yetkili iki müdür var: `kemal.arslan` / `kemal1234`, `derya.koc` / `derya1234` (yalnız demo). e2e 459/459.
 
 ## Açık konular
 
