@@ -1,5 +1,12 @@
 # Sürüm Notları
 
+## 28 Aralık 2026 — "Kazancı görme" yetkisi
+
+- Kaizen kazancını kimin göreceğini ana yönetici seçer (Yönetim › Yöneticiler › **Kazancı görme**). Yetkisi olmayan yönetici ve denetmenler Özet'teki
+  kazancı, Kazanç Takibi'ni, detaydaki doğrulanan kazancı ve Kaizen Excel'indeki € sütunlarını görmez. Kazanç girmek için Puanlama da gerekir.
+- **Var olan ek yöneticilerde kapalı başlar**; açmak istediklerinizi işaretleyin. Formdaki önceki / sonraki maliyet kaizen detayında görünmeye devam eder.
+- Veritabanı değişmedi. e2e: **430/430**.
+
 ## 28 Aralık 2026 — Yönetim › Özet: bekleyen işler + 5S durumu
 
 - **Bekleyen İşler:** karar bekleyen, puan bekleyen, kazancı doğrulanacak ve termini geçmiş görev sayısı; tıklayınca ilgili liste açılır.

@@ -241,7 +241,7 @@ module.exports = function register(app) {
   }));
 
   app.get("/kaizen/excel", yetkiGerek("kayit"), sar(async (req, res) => {
-    xlsxGonder(res, await X.generateKaizenExcel(), "kaizenler.xlsx");
+    xlsxGonder(res, await X.generateKaizenExcel(req.yetkiler.includes("kazanc")), "kaizenler.xlsx");
   }));
 
   // Kaizen görselleri yalnızca girişli kullanıcılara (liste/detay da girişe kapalı)

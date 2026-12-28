@@ -185,7 +185,7 @@ async function main() {
     await calistir("INSERT INTO misafirler(id, ad, olusturma) VALUES(?,?,?)", [C.uid(), ad, S.zamanTr()]);
   }
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
-    [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "odul", "bes_plan"]), S.zamanTr()]);
+    [C.uid(), "Zeynep Aydın", C.hashPassword("zeynep1234"), js(["degerlendir", "puanla", "kazanc", "odul", "bes_plan"]), S.zamanTr()]);
   await calistir("INSERT INTO yoneticiler(id, ad, sifre, yetkiler, olusturma) VALUES(?,?,?,?,?)",
     [C.uid(), "Burak Demir", kapaliSifre, js(["bes_denetim", "bes_aksiyon"]), S.zamanTr()]);
 

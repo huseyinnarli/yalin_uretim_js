@@ -1672,9 +1672,41 @@ async function main() {
     r = await get("/yonetici/kazanc/excel");
     ok("denetmen Kazanç Takibi'ni açamaz, Excel'ini indiremez", r.status === 302 && (await get("/yonetici/kazanc")).status === 302);
     html = await getText(dgUrl("ÖSKFR9908-02"));
-    ok("denetmen sonucu görür ama değiştiremez", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5
-      && html.includes("Gerçekleşen: 1.250,50 €") && !html.includes('action="/kaizen/dogrula"'));
+    ok("denetmen doğrulanan kazancı göremez ve değiştiremez", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5
+      && !html.includes("Gerçekleşen:") && !html.includes("Üç ay ölçüldü") && !html.includes('action="/kaizen/dogrula"'));
     csrf = await girisYap("admin123");
+    // "Kazancı görme" yetkisi: kime açılacağını ana yönetici seçer
+    const kzBaslik = async () => {
+      const w = new (require("exceljs").Workbook)();
+      await w.xlsx.load(Buffer.from(await (await get("/kaizen/excel")).arrayBuffer()));
+      const s = w.worksheets[0];
+      return { h: s.getRow(1).values.filter(Boolean).map(String), n: s.columnCount };
+    };
+    const kzEkle = (ad, sifre, liste) => {
+      const p = new URLSearchParams({ csrf_token: csrf, ad, soyad: "Bakan", kullanici_adi: ad.toLowerCase() + ".bakan", sifre });
+      for (const y of liste) p.append("yetkiler", y);
+      return post("/yonetici/yonetici/ekle", p);
+    };
+    const kzHepsi = (await kzBaslik()).h;
+    await kzEkle("Kapali", "kapali1234", ["puanla", "kayit"]);
+    await kzEkle("Acik", "acik123456", ["kazanc", "kayit"]);
+    csrf = await girisYap("kapali1234", "kapali.bakan");
+    html = await getText("/yonetici");
+    ok("kazanç yetkisi olmayan yönetici Özet'te kazanç görmez", html.includes("Puan bekleyen") && !html.includes("Kaizen Kazancı") && !html.includes("Kazancı doğrulanacak") && !html.includes("/yonetici/kazanc"));
+    ok("kazanç yetkisi yoksa Kazanç Takibi ve Excel'i kapalı", (await get("/yonetici/kazanc")).status === 302 && (await get("/yonetici/kazanc/excel")).status === 302);
+    ok("kazanç yetkisi yoksa detayda doğrulanan kazanç yok", !(await getText(dgUrl("ÖSKFR9908-02"))).includes("Doğrulanan Kazanç"));
+    await dgPost("ÖSKFR9908-02", "7", "izinsiz");
+    ok("kazanç yetkisi yoksa puanlama yetkilisi de tutar giremez", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5);
+    const kzKapali = await kzBaslik();
+    ok("kazanç yetkisi yoksa Kaizen Excel'inde € sütunu yok", !kzKapali.h.some((x) => x.includes("€") || x === "Doğrulama Notu") && kzKapali.h.includes("Mentor") && kzKapali.h.length === kzHepsi.length - 5, String(kzKapali.h.length));
+    csrf = await girisYap("acik123456", "acik.bakan");
+    ok("kazanç yetkisi olan görür, puanlama yetkisi yoksa giremez", (await getText("/yonetici")).includes("Kaizen Kazancı") && (await get("/yonetici/kazanc")).status === 200
+      && (await getText(dgUrl("ÖSKFR9908-02"))).includes("Gerçekleşen: 1.250,50 €") && !(await getText(dgUrl("ÖSKFR9908-02"))).includes('action="/kaizen/dogrula"')
+      && (await kzBaslik()).h.length === kzHepsi.length);
+    await dgPost("ÖSKFR9908-02", "8", "izinsiz");
+    ok("yalnız kazancı görme yetkisi tutar yazamaz", Number((await dgk("ÖSKFR9908-02")).k) === 1250.5);
+    csrf = await girisYap("admin123");
+    await db.query("DELETE FROM yoneticiler WHERE ad IN ('Kapali Bakan', 'Acik Bakan')");
     await dgPost("ÖSKFR9908-02", "", "");
     dv = await dgk("ÖSKFR9908-02");
     ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);

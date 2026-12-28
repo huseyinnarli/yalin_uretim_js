@@ -22,6 +22,8 @@ async function bekleyenIsler(kayitlar, kuralBul, yetkiler) {
   if (var_("puanla")) {
     const l = filtrele(kayitlar, "hepsi", "", "", "puan", "", kuralBul);
     isler.push({ ad: "Puan bekleyen", sayi: l.length, alt: turler(l), yol: "/liste?durum=puan" });
+  }
+  if (var_("puanla") && var_("kazanc")) {
     const k = kazancTakibi(kayitlar.filter((r) => r.tip === "kaizen"), bugun, "", "zamani").satirlar.length;
     isler.push({ ad: "Kazancı doğrulanacak", sayi: k, alt: k ? "ilk ölçüm ya da 3. ay kontrolü gelen kaizen" : "", yol: "/yonetici/kazanc?durum=zamani" });
   }

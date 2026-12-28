@@ -148,7 +148,7 @@ module.exports = function register(app) {
     const kuralBul = await C.kuralCozucu();
     res.render("dashboard", {
       title: "Yönetim",
-      kz: C.kazancOzeti(kayitlar.filter((r) => r.tip === "kaizen"), yil),
+      kz: req.yetkiler.includes("kazanc") ? C.kazancOzeti(kayitlar.filter((r) => r.tip === "kaizen"), yil) : null,
       isler: await C.bekleyenIsler(kayitlar, kuralBul, req.yetkiler),
       bes: await C.besDurumu(req.yetkiler),
       denetmenler: denetmenler.map((d) => ({ ...d, lider: liderler.some((ad) => I.isimEsit(ad, d.ad)) })),
@@ -616,16 +616,16 @@ module.exports = function register(app) {
     const adres = (d) => new URLSearchParams({ durum: d, yil, ...ek }).toString();
     return { ...t, yil, durum, ...ek, siralar: Object.entries(C.KAZANC_SIRALARI), kaizenler, adres, sorguMetni: adres(durum) };
   };
-  app.get("/yonetici/kazanc", adminRequired, sar(async (req, res) => {
+  app.get("/yonetici/kazanc", yetkiGerek("kazanc"), sar(async (req, res) => {
     const { kaizenler, ...t } = await kazancSayfasi(req);
     res.render("kazanc_takibi", { title: "Kazanç Takibi", ...t, puansiz: C.filtrele(kaizenler, "kaizen", "", "", "puan", "", await C.kuralCozucu()).length });
   }));
-  app.get("/yonetici/kazanc/excel", adminRequired, sar(async (req, res) => {
+  app.get("/yonetici/kazanc/excel", yetkiGerek("kazanc"), sar(async (req, res) => {
     xlsxGonder(res, await X.generateKazancExcel((await kazancSayfasi(req)).satirlar), `kazanc_takibi_${S.bugunIso()}.xlsx`);
   }));
 
   // Doğrulanan (gerçekleşen) kazanç + not: yalnız onaylanmış ve puanlanmış kaizende. İki alan da boşsa doğrulama kaldırılır.
-  app.post("/kaizen/dogrula", yetkiGerek("puanla"), sar(async (req, res) => {
+  app.post("/kaizen/dogrula", yetkiGerek("puanla"), yetkiGerek("kazanc"), sar(async (req, res) => {
     const no = alan(req, "no");
     const rec = await C.getRecord("kaizen", no);
     if (!rec) return res.status(404).send("Kayıt bulunamadı.");

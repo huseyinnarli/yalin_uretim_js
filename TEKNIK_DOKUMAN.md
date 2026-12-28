@@ -87,7 +87,7 @@ uygun modüle eklenir ve `module.exports` listesine yazılır; rotalar değişme
 | `server.js` | Express app, middleware sırası, rota modüllerinin kaydı, 404/500 yakalayıcı, `listen` |
 | `src/sabitler.js` | `DATA_DIR` (env ile taşınabilir), tüm klasör yolları, `ODUL_ESIK=300`, `ODUL_MAP={100,75,50}`, `DURUMLAR`, `KAZANC_BASLIKLARI`, `TR_AYLAR`, `ALAN_MAX=5000`, `nowTr()/bugunIso()/zamanTr()` (Europe/Istanbul) |
 | `src/isim.js` | `adDuzelt` (Türkçe baş harf büyük), `adSoyad`, `adBol` (düzenleme formu için), `isimAnahtar` (büyük/küçük harf, boşluk, noktalama, Türkçe karakter farkını yok sayan karşılaştırma anahtarı), `isimIcerir` ("Ali / Veli" listesinde arama), `uzaklik` (Damerau-Levenshtein — yazım hatası önerileri) |
-| `src/yetkiler.js` | `YETKI_GRUPLARI` (10 ayrıntılı alan, 4 grup), `ESKI_YETKILER` (eski `degerlendirme`/`bes_s`/`tam` → yeni alanlar), `yetkiGenislet(liste)` → `{yetkiler}`, `yetkiFormdan(v)` |
+| `src/yetkiler.js` | `YETKI_GRUPLARI` (11 ayrıntılı alan, 5 grup), `ESKI_YETKILER` (eski `degerlendirme`/`bes_s`/`tam` → yeni alanlar), `yetkiGenislet(liste)` → `{yetkiler}`, `yetkiFormdan(v)` |
 | `src/liste.js` | Yönetilen açılır listeler için saf yardımcılar: `adTemizle`, `anahtar` (büyük/küçük harf + boşluk farksız), `secimDogrula` (liste boşsa serbest; mevcut eski değer korunur), `yeniAdlar` (toplu eklemede tekrar/mevcut ayıklama) |
 | `src/degerlendirme.js` | Değerlendirme REHBERİ (saf): `DEGERLENDIRME` (öneri 9 / kaizen 13 soru; soru `kb`/`baslik`/`bak`, seçenek `e` etki ok·duzelt·red·not, `k`/`t`/`a`/`m`, `sonra` gorev·kaizen·havuz) ve `degerlendirmeSonucu(tur, cevaplar)` — kural: ret > (cevapsız → bekle) > düzeltme > onay. Ekran `partials/degerlendirme_formu.ejs` + `static/degerlendirme.js` (aynı kural tarayıcıda); `app.locals.DG` |
 | `src/puanKurallari.js` | Puan kuralları (saf): varsayılanlar, doğrulama (`kuralDogrula`, `odulDogrula`), sürüm seçimi (`kuralTarihi`, `kuralSec`, `yeniSurumler`), kazanç hesabı (`oneriKazanci`, `kaizenKazanci`, `puanAldi`), `kuralMetni` |
@@ -280,7 +280,7 @@ aynı tur iki kez işlenemez. İlk 3 bölümün lider+üye tam listesi o günkü
   yok. Öneri: `oneri.js:formToDict` → `sahibiHata` (düzenlemede isim değişmediyse atlanır, `isimEsit`). Kaizen:
   `kaizen.js:ekipOku` → `isimHatalari`, `ekipHatasi(ekip, req, mevcut)` (düzenlemede kayıtta zaten olan isimler atlanır).
   Formlarda `minlength="2"`. Eski tek kutulu `sahibi` alanı da aynı denetimden geçer.
-- **Doğrulanan kazanç:** `POST /kaizen/dogrula` (`puanla`; Onaylandı + puan dolu) → `kaizenler.dogrulanan_kazanc` (DECIMAL), `dogrulama_notu`,
+- **Doğrulanan kazanç:** `POST /kaizen/dogrula` (`puanla` + `kazanc`; Onaylandı + puan dolu) → `kaizenler.dogrulanan_kazanc` (DECIMAL), `dogrulama_notu`,
   `dogrulayan`, `dogrulama_zamani`; ikisi boşsa hepsi NULL. Beyan (`onceki/sonraki_maliyet`) ve puan etkilenmez.
 - Liste: `filtrele` reddedilenleri çıkarır; durum `puan` = `kayitlar.puanBekliyor(r, kuralBul)` (Onaylandı + puan boş; o kaydın kuralında
   öneri modu `sabit` ise hariç — 7. parametre `C.kuralCozucu()`); Panel'deki "Puan bekleyen" kutusu aynı filtreyle sayar
@@ -364,11 +364,11 @@ Grafikler sunucu tarafında SVG olarak çizilir (dış kütüphane yok); her gra
 - **Roller ve oturum:** ana yönetici → `session.super = true` (tüm yetkiler); ek yönetici →
   `session.yonetici_id` (yetkiler her istekte veritabanından taze okunur, `web.js:ortakLocals`);
   denetmen → `session.denetmen_id`.
-- **Yetki alanları** (`src/yetkiler.js`): `degerlendir`, `puanla`, `kayit`, `bes_plan`, `bes_denetim`,
+- **Yetki alanları** (`src/yetkiler.js`): `degerlendir`, `puanla`, `kayit`, `kazanc` (parasal kazancı görme; eski hesaplarda kapalı başlar), `bes_plan`, `bes_denetim`,
   `bes_revize`, `bes_aksiyon`, `bes_odul`, `odul`, `kullanici`. Rotalar `yetkiGerek(alan)` ile kapılanır;
   ana yönetici her zaman geçer. Ek yönetici CRUD, işlem günlüğü ve ana yönetici şifresi yalnız ana yönetici
   (`anaYoneticiRequired`) — ek yöneticiye tam yetki verilemez. Girişli herkes (denetmen dahil): `girisRequired`.
-  Eski kayıtlı `degerlendirme` → `degerlendir+puanla`, `bes_s` → tüm 5S alanları + `kullanici`, `tam` → 10 alanın tamamı (yönetici hesapları hariç; okurken açılır). Şablonlarda `yetki('alan')` yardımcısı
+  Eski kayıtlı `degerlendirme` → `degerlendir+puanla`, `bes_s` → tüm 5S alanları + `kullanici`, `tam` → `kazanc` dışındaki 10 alan (yönetici hesapları hariç; okurken açılır). Şablonlarda `yetki('alan')` yardımcısı
   butonları gizler; **arayüzde gizli bir eylem sunucuda da reddedilir** (çift katman).
 - Hash formatı werkzeug uyumludur: yeni hash `pbkdf2:sha256:600000$salt$hex` üretilir;
   doğrulamada `pbkdf2:*` ve `scrypt:N:r:p` formatları desteklenir (`timingSafeEqual` ile).

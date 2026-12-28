@@ -11,6 +11,10 @@ const YETKI_GRUPLARI = [
     { k: "kayit", ad: "Kayıt düzenle-sil & raporlar",
       aciklama: "Öneri/kaizen düzenleme, silme, silinenleri geri yükleme, Excel indirme" },
   ]},
+  { grup: "Kazanç (€)", yetkiler: [
+    { k: "kazanc", ad: "Kazancı görme",
+      aciklama: "Yönetim › Özet'teki kaizen kazancı, Kazanç Takibi, doğrulanan kazançlar ve Kaizen Excel'indeki € sütunları. Kazanç girmek için Puanlama yetkisi de gerekir" },
+  ]},
   { grup: "5S", yetkiler: [
     { k: "bes_plan", ad: "Bölüm/görev listeleri & denetim planı",
       aciklama: "Ortak bölüm listesi (5S'e dahil), bölüm personeli ve ekip liderleri, görev tanımları (öneri/kaizen açılır listeleri), denetim tarihi planlama, denetmen/mentor dağıtımı, mentor listesi" },
@@ -37,12 +41,12 @@ const YETKILER = YETKI_GRUPLARI.flatMap((g) => g.yetkiler.map((y) => ({ ...y, gr
 const TUM_YETKILER = YETKILER.map((y) => y.k);
 // Önceki sürümlerde kaydedilmiş yetkiler bugünkü ayrıntılı karşılıklarına açılır
 // (veritabanındaki kayıt değişmez; yönetici kaydedildiğinde yeni anahtarlarla yazılır).
-// "tam": kısa süre sunulan tam yetki seçeneği — artık yalnızca 10 alanın tamamı demektir;
+// "tam": kısa süre sunulan tam yetki seçeneği — artık yalnızca o günkü 10 alan demektir (sonradan eklenen "kazanc" dahil DEĞİL);
 // yönetici hesapları ve işlem günlüğü vermez.
 const ESKI_YETKILER = {
   degerlendirme: ["degerlendir", "puanla"],
   bes_s: ["bes_plan", "bes_denetim", "bes_revize", "bes_aksiyon", "bes_odul", "kullanici"],
-  tam: TUM_YETKILER,
+  tam: TUM_YETKILER.filter((k) => k !== "kazanc"),
 };
 
 // Kayıtlı listeyi çözer -> { yetkiler }
