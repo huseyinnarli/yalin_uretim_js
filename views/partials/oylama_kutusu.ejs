@@ -17,8 +17,9 @@
     <p><strong><%= o.oy_sayisi %> oy</strong><% if (!o.bitti) { %> · en az <%= o.min_oy %> gerekli · son gün <%= trdate(o.son_tarih) %><% } else { %> · <%= o.bitiren %> kesinleştirdi, <%= o.bitis_zamani %><% } %></p>
     <% if (!o.hazir) { %>
         <% if (yoneten) { %><p class="bos-not">Oy veren: <%= o.verenler.join(', ') || 'yok' %><br>Beklenen: <%= o.bekleyen.map((b) => b.ad).join(', ') || 'yok' %></p><% } %>
-        <p class="bos-not"><%= o.doldu ? 'Süre doldu ama yeterli oy gelmedi.' : 'Puanlar, herkes oy verince ya da süre dolunca görünür.' %></p>
+        <p class="bos-not"><%= o.doldu ? 'Süre doldu ama yeterli oy gelmedi.' : o.eksik ? 'Sonuç için en az ' + o.eksik + ' oy daha gerekiyor.' : yoneten ? 'Yeterli oy geldi. Kalanları bekleyebilir ya da oylamayı şimdi bitirebilirsiniz.' : 'Yeterli oy geldi. Ortalama, oylama bitince görünür.' %></p>
         <% if (oy.benim || oy.oyum) { %><a class="btn <%= oy.benim ? 'primary' : 'ghost' %>" href="/kaizen/oyla?no=<%= encodeURIComponent(r.no) %>"><%= oy.benim ? 'Oy ver' : 'Oyumu değiştir' %></a><% } %>
+        <% if (yoneten && o.bitirilebilir) dugme('bitir', 'Oylamayı bitir, sonucu göster', 'primary', 'Henüz oy vermeyenler artık oy veremez. Oylama bitsin mi?'); %>
         <% if (yoneten && o.doldu) dugme('ac', 'Süreyi uzat', 'primary', oy.ayar.gun + ' gün daha verilsin mi?'); %>
     <% } else { const s = o.sonuc; %>
         <p class="oy-sonuc">Ortalama <strong><%= String(s.ort).replace('.', ',') %></strong> → puan <strong><%= s.puan %></strong></p>

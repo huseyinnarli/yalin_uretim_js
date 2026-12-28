@@ -1776,6 +1776,7 @@ async function main() {
       await oyla({ p_etki_0_2: "20" });
       const [oyl] = await db.query("SELECT puan FROM kaizen_oylari"), beklenen = Math.round(oyl.reduce((t, x) => t + x.puan, 0) / 3);
       html = await getText(dU);
+      ok("menüde Oylama bağlantısı yalnız özellik açıkken ve yetkiliye", html.includes('href="/kaizen/oylamalar"'));
       ok("oylar bitince müdür yalnız ortalamayı görür", html.includes("Ortalama") && !html.includes("Birinci Mudur"));
       await oyla({ p_etki_0_0: "1" });
       ok("sonuç açılınca oy değişmez", Math.round((await db.query("SELECT AVG(puan) AS a FROM kaizen_oylari"))[0][0].a) === beklenen);
@@ -1793,10 +1794,24 @@ async function main() {
       ok("süre dolunca yeterli oy yoksa uzatma çıkar", (await getText(dU)).includes("Süreyi uzat"));
       await isl("ac");
       ok("süre uzatılınca verilen oy durur", (await getText(dU)).includes("<strong>1 oy</strong>") && (await getText(dU)).includes("Oyumu değiştir"));
+      // Yeterli oy gelince kalanları beklemeden bitirme; en az oy ayarı süren oylamaya hemen uygulanır
+      await isl("bitir");
+      ok("yeterli oy yokken bitirilemez", !(await getText(dU)).includes("Ortalama") && (await getText(dU)).includes("en az 2 oy daha"));
+      await giris("oybir1234", "birinci.mudur");
+      await oyla({ p_efor_2: "8" });
+      await isl("bitir");
+      await giris("admin123");
+      ok("oy yetkili müdür oylamayı bitiremez", !(await getText(dU)).includes("Ortalama"));
+      await ayarla({ acik: "1", min_oy: "2" });
+      ok("en az oy düşürülünce süren oylama bitirilebilir olur", (await getText(dU)).includes("Oylamayı bitir"));
+      ok("listede oylamadaki kaizen 'Oylamada' görünür", (await getText("/liste?tip=kaizen&q=" + encodeURIComponent(oNo))).includes(">Oylamada<"));
+      await isl("bitir");
+      ok("bitirilince ortalama açılır", (await getText(dU)).includes("Puanı kesinleştir (6)"));
       await ayarla({});
+      ok("oylama kapanınca menüden kalkar", !(await getText("/yonetici")).includes('href="/kaizen/oylamalar"'));
       ok("oylama kapatılınca doğrudan puanlama açılır", (await get(`/degerlendir/puan?tip=kaizen&no=${encodeURIComponent(oNo)}`)).status === 200 && (await getText(dU)).includes("★ Puanla"));
       await post("/degerlendir/puan", { csrf_token: csrf, tip: "kaizen", no: oNo, p_efor_2: "5" });
-      ok("doğrudan puanlanınca yarım kalan oylama kapanır", (await kz1()).puan > 0 && Number((await db.query("SELECT COUNT(*) AS n FROM kaizen_oylamalari WHERE durum = 'acik'"))[0][0].n) === 0);
+      ok("doğrudan puanlanınca yarım kalan oylama kapanır", (await kz1()).puan > 0 && Number((await db.query("SELECT COUNT(*) AS n FROM kaizen_oylamalari WHERE durum IN ('acik', 'sonuc')"))[0][0].n) === 0);
       await post("/yonetici/misafir/ekle", { csrf_token: csrf, ad: "Yeni", soyad: "Mentor" });
       await ayarla({ acik: "1" });
       html = await getText("/yonetici?ac=yeni&ad=" + encodeURIComponent("Yeni Mentor"));

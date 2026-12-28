@@ -5,9 +5,11 @@
 - **Yönetim › Kaizen Oylaması** (ana yönetici): aç / kapat, en az oy (3), süre (7 gün), ana yönetici oy versin mi. Kapalıyken hiçbir şey değişmez.
 - Açıkken puanlama yetkilisi istediği onaylı kaizeni **oylamaya açar**; "Kaizen oylama" yetkisi olanlar aynı tabloyla ayrı ayrı puanlar. Oylar sonuç
   açılana kadar gizlidir; ortalama "Puanı kesinleştir" ile kaizenin puanı olur. Lider, üye ve mentor kendi kaizeninde oy kullanamaz.
+- Özellik açıkken üst menüde **Oylama** bağlantısı ve bekleyen oy sayısı görünür. Yeterli oy gelince puanlama yetkilisi kalanları beklemeden
+  **Oylamayı bitir, sonucu göster** diyebilir. En az oy ayarı süren oylamalara da hemen uygulanır.
 - Mentorlar sekmesinde **Oy hesabı aç** kısayolu. Eski kaizenler ve puanlar değişmez.
 - **5S Trend Excel'i:** hücrede yalnız puan (sayı); önceki tura fark kaldırıldı.
-- **Veritabanı (yalnız ekleme):** `kaizen_oylamalari`, `kaizen_oylari` → 6 tablo, 51 kolon. e2e: **452/452**.
+- **Veritabanı (yalnız ekleme):** `kaizen_oylamalari`, `kaizen_oylari` → 6 tablo, 51 kolon. e2e: **459/459**.
 
 ## 28 Aralık 2026 — "Kazancı görme" yetkisi
 

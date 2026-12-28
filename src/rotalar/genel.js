@@ -75,6 +75,7 @@ module.exports = function register(app) {
       havuz: await C.havuzOzeti(S.bugunIso()),
       tam_yol: req.originalUrl,
       kural_bul: kuralBul,
+      oylamada: new Set((await C.surenOylamalar()).map((x) => x.k.no)),
     });
   }));
 

@@ -217,7 +217,7 @@ tablo puanının %10'u · kaizen → lider %50, üye başına %25 (max 2 üye) �
 - **misafirler:** karıştırılmış bloklar hâlinde dağıtılır — kişi başına denetim sayısı farkı en fazla 1.
 
 ### Kaizen oylaması (`servis/oylama.js`, `rotalar/oylama.js`)
-`config.kaizen_oylama` (`acik` yoksa kapalı). `kaizen_oylamalari.durum`: acik → sonuc (herkes oy verdi) → kesin | iptal; `kaizen_oylari` kişi başına tek satır.
+`config.kaizen_oylama` (`acik` yoksa kapalı). `kaizen_oylamalari.durum`: acik → sonuc (herkes oy verdi ya da `islem=bitir`) → kesin | iptal; `kaizen_oylari` kişi başına tek satır.
 Sonuç (`oylamaDurumu().sonuc`) yalnız en az oy + (herkes oy verdi ya da süre doldu) iken üretilir; öncesinde puan şablona gitmez. Kesinleşince
 `kaizenler.puan` = yuvarlanmış ortalama, `puanlama` = blok ortalamaları + `oylama`, `oy_sayisi`. Süren oylamada `/degerlendir/puan` kapalıdır.
 

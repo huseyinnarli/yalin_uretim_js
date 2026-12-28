@@ -41,7 +41,7 @@ module.exports = function register(app) {
   app.post("/kaizen/oyla", yetkiGerek("oylama"), acikMi, sar(async (req, res) => {
     const no = alan(req, "no"), { puanlama, toplam } = P.hesaplaPuanlama(req.body);
     const hata = await C.oyVer(no, { id: C.oyKullanan(req.session), ad: kimAd(req) }, { puanlama, toplam, notu: alan(req, "degerlendirme_notu").slice(0, 1000) });
-    flash(req, hata ? "error" : "success", hata || `${no} için oyunuz kaydedildi`); // puan günlüğe yazılmaz (oylar gizli)
+    flash(req, hata ? "error" : "success", hata || `${no} için oyunuz kaydedildi. Sonuç, oylama bitince görünür`); // puan günlüğe yazılmaz (oylar gizli)
     res.redirect(hata ? detay(no) : LISTE);
   }));
 
@@ -50,6 +50,7 @@ module.exports = function register(app) {
     let hata = null, mesaj = "";
     if (islem === "ac") { hata = await C.oylamaAc(no, kimAd(req)); mesaj = `${no} oylamaya açıldı`; }
     else if (islem === "iptal") { if (!(await C.oylamaIptal(no, kimAd(req)))) hata = "Süren oylama yok."; mesaj = `${no} oylaması iptal edildi`; }
+    else if (islem === "bitir") { hata = await C.oylamaBitir(no); mesaj = `${no} oylaması bitirildi, sonuç açıldı`; }
     else if (islem === "kesinlestir") {
       const s = await C.oylamaKesinlestir(no, kimAd(req));
       hata = s.hata || null; mesaj = `${no} oylama ile puanlandı (Toplam: ${s.puan}/100, ${s.adet} oy)`;

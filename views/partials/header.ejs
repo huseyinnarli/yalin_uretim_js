@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/static/style.css?v=<%= sv %>">
 </head>
 <body>
-    <header class="topbar">
+    <header class="topbar<%= oylama_sayisi !== null ? ' uzun-menu' : '' %>">
         <a class="brand" href="/">
             <% if (marka_logo) { %><img class="brand-logo" src="/static/<%= marka_logo %>?v=<%= sv %>" alt="<%= marka_adi %>"><% } else { %><%- ik('factory') %><% } %>
             <span><%= marka_adi %></span>
@@ -22,6 +22,9 @@
             <% } %>
             <% if (girisli && (denetmen_adi || yetki('degerlendir'))) { %>
                 <a href="/gorevlerim"><%- ik('clipboard-list') %> Görevlerim<% if (gorev_sayisi) { %> <span class="nav-rozet"><%= gorev_sayisi %></span><% } %></a>
+            <% } %>
+            <% if (oylama_sayisi !== null) { %>
+                <a href="/kaizen/oylamalar"><%- ik('circle-check') %> Oylama<% if (oylama_sayisi) { %> <span class="nav-rozet"><%= oylama_sayisi %></span><% } %></a>
             <% } %>
             <a href="/yardim"><%- ik('book-open') %> Kılavuz</a>
             <% if (admin) { %>

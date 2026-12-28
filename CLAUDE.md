@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 452 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 459 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -331,7 +331,9 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 57. **Kaizen oylaması** (28 Aralık): `servis/oylama.js` (katman 3), `rotalar/oylama.js`, `config.kaizen_oylama` — **varsayılan KAPALI**, devreye alma ana
     yöneticinin kararı ("belki hiç devreye almam"); kapalıyken hiçbir ekranda iz bırakma. Yetki `oylama`. Mentor = listedeki ad (`misafirler`), giriş hesabı
     değildir; oy için aynı adla ek yönetici hesabı (yalnız `oylama`). Sonuç açılmadan puanı şablona / günlüğe verme. Tablolar `kaizen_oylamalari`,
-    `kaizen_oylari`. 5S Trend Excel'inde yalnız puan (fark yazma — kullanıcı istemedi). e2e 452/452.
+    `kaizen_oylari`. 5S Trend Excel'inde yalnız puan (fark yazma — kullanıcı istemedi).
+    Aynı gün düzeltme (kullanıcı "çalışmıyor gibi" dedi: oy verecek kişi görmüyordu, sonuç herkesi bekliyordu): menüde `Oylama` + rozet
+    (`res.locals.oylama_sayisi`, kapalıyken null), `islem=bitir`, süren oylamada en az oy bugünkü ayardan, listede "Oylamada". e2e 459/459.
 
 ## Açık konular
 

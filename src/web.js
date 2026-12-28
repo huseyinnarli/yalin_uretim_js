@@ -122,6 +122,8 @@ const ortakLocals = sar(async (req, res, next) => {
   res.locals.denetmen_adi = d ? d.ad : null;
   res.locals.girisli = req.girisli;
   res.locals.gorev_sayisi = d ? await C.gorevSayisi(d.id) : 0;
+  // Kaizen oylaması açıksa menüde görünür; null = kapalı ya da yetkisi yok
+  res.locals.oylama_sayisi = y.yonetici ? await C.oylamaRozeti(y.yetkiler, C.oyKullanan(req.session)) : null;
   res.locals.csrf_token = req.session.csrf;
   res.locals.demo = process.env.YALIN_DEMO === "1"; // tasarım önizleme kabı (Dockerfile)
   res.locals.marka_adi = S.MARKA_ADI;

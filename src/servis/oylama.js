@@ -1,6 +1,7 @@
 // Kaizen oylaması (isteğe bağlı; ayar KAPALI başlar): seçilen onaylı kaizeni "Kaizen oylama" yetkisi olanlar aynı puanlama
 // tablosuyla ayrı ayrı puanlar, ortalaması kaizenin puanı olur. Oylar sonuç açılana kadar gizlidir. Eski kayıtlar etkilenmez.
-//   kaizen_oylamalari.durum: acik → (sonuc: herkes oy verdi) → kesin | iptal
+//   kaizen_oylamalari.durum: acik → (sonuc: herkes oy verdi ya da yönetici "Oylamayı bitir" dedi) → kesin | iptal
+// Süren oylamada en az oy sayısı BUGÜNKÜ ayardan okunur (ayar düşürülünce bekleyen oylama da hemen etkilenir).
 const S = require("../sabitler");
 const I = require("../isim");
 const Y = require("../yetkiler");
@@ -35,11 +36,13 @@ function oylamaDurumu(o, oylar, secmenler, bugun) {
   const verdi = new Set(oylar.map((x) => x.oy_veren_id));
   const bekleyen = secmenler.filter((s) => !verdi.has(s.id));
   const doldu = o.son_tarih < bugun, bitti = o.durum === "kesin" || o.durum === "iptal";
-  const hazir = o.durum === "kesin" || (!bitti && oylar.length >= o.min_oy && (o.durum === "sonuc" || doldu || !bekleyen.length));
+  const hazir = o.durum === "kesin" || o.durum === "sonuc" || (!bitti && oylar.length >= o.min_oy && (doldu || !bekleyen.length));
   const puanlar = oylar.map((x) => x.puan);
   return {
     ...o, bitti, doldu, hazir, oy_sayisi: oylar.length, bekleyen, verenler: oylar.map((x) => x.oy_veren_ad),
     oyAcik: !bitti && !hazir && !doldu,
+    bitirilebilir: !bitti && !hazir && oylar.length >= o.min_oy, // kalanları beklemeden sonuç açılabilir
+    eksik: Math.max(0, o.min_oy - oylar.length),
     sonuc: hazir && oylar.length ? {
       ort: Math.round(10 * puanlar.reduce((a, b) => a + b, 0) / puanlar.length) / 10,
       puan: Math.round(puanlar.reduce((a, b) => a + b, 0) / puanlar.length),
@@ -51,10 +54,12 @@ function oylamaDurumu(o, oylar, secmenler, bugun) {
 const _oylar = (oid) => sorgu("SELECT * FROM kaizen_oylari WHERE oylama_id = ? ORDER BY zaman", [oid]);
 
 // Kaizenin son oylaması (iptal edilenler hariç) ya da null
+const _guncelMin = (o, ayar) => (o.durum === "acik" ? { ...o, min_oy: ayar.min_oy } : o);
 async function kaizenOylamasi(kaizen, ayar = null) {
+  ayar = ayar || await oylamaAyari();
   const o = await tek("SELECT * FROM kaizen_oylamalari WHERE kaizen_no = ? AND durum <> 'iptal' ORDER BY acilis DESC LIMIT 1", [kaizen.no]);
   if (!o) return null;
-  return oylamaDurumu(o, await _oylar(o.id), await oyVerenler(kaizen, ayar || await oylamaAyari()), S.bugunIso());
+  return oylamaDurumu(_guncelMin(o, ayar), await _oylar(o.id), await oyVerenler(kaizen, ayar), S.bugunIso());
 }
 // Puanı hâlâ boş, onaylı kaizenlerin süren oylamaları
 async function surenOylamalar() {
@@ -63,7 +68,7 @@ async function surenOylamalar() {
   for (const o of await sorgu("SELECT * FROM kaizen_oylamalari WHERE durum IN ('acik', 'sonuc') ORDER BY son_tarih, acilis")) {
     const k = kaizenRow(await tek("SELECT * FROM kaizenler WHERE `no` = ?", [o.kaizen_no]));
     if (!k || k.durum !== "Onaylandı" || !puansiz(k)) continue;
-    out.push({ k, o: oylamaDurumu(o, await _oylar(o.id), await oyVerenler(k, ayar, yoneticiler), S.bugunIso()) });
+    out.push({ k, o: oylamaDurumu(_guncelMin(o, ayar), await _oylar(o.id), await oyVerenler(k, ayar, yoneticiler), S.bugunIso()) });
   }
   return out;
 }
@@ -93,6 +98,19 @@ async function oylamaAc(no, kim) {
 async function oylamaIptal(no, kim) {
   const r = await calistir("UPDATE kaizen_oylamalari SET durum = 'iptal', bitiren = ?, bitis_zamani = ? WHERE kaizen_no = ? AND durum IN ('acik', 'sonuc')", [kim, S.zamanTr(), no]);
   return r.affectedRows > 0;
+}
+// Yeterli oy gelmişken kalanları beklemeden sonucu açar. Döner: hata | null
+async function oylamaBitir(no) {
+  const k = await getRecord("kaizen", no), o = k && k.durum === "Onaylandı" && puansiz(k) ? await kaizenOylamasi(k) : null;
+  if (!o || !o.bitirilebilir) return "Oylama bitirilemez: yeterli oy gelmedi ya da oylama zaten bitti.";
+  await calistir("UPDATE kaizen_oylamalari SET durum = 'sonuc' WHERE id = ? AND durum = 'acik'", [o.id]);
+  return null;
+}
+// Üst menü rozeti: oy bekleyen + (puanlama yetkilisine) sonucu hazır oylama. Özellik kapalıysa null (menüde görünmez)
+async function oylamaRozeti(yetkiler, kisiId) {
+  const oy = yetkiler.includes("oylama"), puanla = yetkiler.includes("puanla");
+  if ((!oy && !puanla) || !(await oylamaAyari()).acik) return null;
+  return (await surenOylamalar()).filter((x) => (oy && oyBekliyor(x.o, kisiId)) || (puanla && x.o.hazir)).length;
 }
 // Oy verir / değiştirir. Döner: hata | null
 async function oyVer(no, kisi, { puanlama, toplam, notu }) {
@@ -129,5 +147,5 @@ async function oylamaKesinlestir(no, kim) {
 
 module.exports = {
   oylamaAyari, oylamaAyarKaydet, oyVerenler, oylamaDurumu, kaizenOylamasi, surenOylamalar, oyBekliyor, oyKullanan,
-  oylamaAc, oylamaIptal, oyVer, benimOyum, oylamaKesinlestir,
+  oylamaAc, oylamaBitir, oylamaRozeti, oylamaIptal, oyVer, benimOyum, oylamaKesinlestir,
 };
