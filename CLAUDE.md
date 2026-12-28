@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 418 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 423 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -323,6 +323,9 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
 54. **5S formu siteden düzenlenir + kaizen grafiği 4 renk** (27 Aralık): `/yonetici/5s-formu` (`rotalar/besForm.js`, ana yönetici, toplam 100, 5 S bölümü
     sabit, en çok 40 soru); sürümler değişmez; yeni soru kodu `s2_y1` bir daha kullanılmaz; denetim ekranında gizli `form_id`. Yeni tablo
     `bes_formlari`, EK_KOLONLAR → 51. Panel kaizen: puan alan / puan bekleyen / ret / karar bekleyen. e2e 418/418.
+55. **Yönetim › Özet yenilendi** (28 Aralık): `servis/yonetimOzet.js` (katman 5) + `partials/yonetim_ozet.ejs`: yetkiye göre bekleyen işler + 5S durumu
+    (`bes_*` yetkisi olana), altta kazanç. Panel = "ne durumdayız", Yönetim = "ne yapmam lazım"; Panel grafiğini buraya kopyalama. Kazancı ayrı yetkiye
+    bağlamak önerildi, kullanıcı cevaplamadı (bütün ek yöneticiler görüyor). DB değişmedi. e2e 423/423.
 
 ## Açık konular
 

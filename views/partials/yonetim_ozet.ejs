@@ -1,0 +1,27 @@
+<%# Yönetim › Özet üst kısmı: bekleyen işler + 5S durumu (servis/yonetimOzet.js). Yalnız yetkisi olunan kutular gelir. %>
+<div class="yo">
+<% if (isler.length) { %>
+<h2 class="bolum-baslik" style="margin-top:0"><%- ik('clipboard-list') %> Bekleyen İşler</h2>
+<div class="kz-kartlar yo-isler">
+    <% for (const x of isler) { %>
+    <a class="kz-kart<%= x.sayi ? (x.gec ? ' yo-gec' : ' yo-var') : ' yo-bos' %>" href="<%= x.yol %>"><span><%= x.ad %></span><strong><%= x.sayi %></strong><small><%= x.alt || 'yok' %></small></a>
+    <% } %>
+</div>
+<% } %>
+<% if (bes) { %>
+<h2 class="bolum-baslik"><%- ik('brush-cleaning') %> 5S Durumu</h2>
+<div class="kz-kartlar yo-bes">
+    <a class="kz-kart" href="/5s#plan"><span><%= bes.tur ? bes.tur.ad : 'Denetim turu' %></span>
+        <% if (bes.tur) { %><strong><%= bes.tur.yapilan %>/<%= bes.tur.toplam %></strong>
+        <i class="yo-cubuk" aria-hidden="true"><b style="width:<%= Math.round(100 * bes.tur.yapilan / bes.tur.toplam) %>%"></b></i>
+        <small<%- bes.tur.gecikti ? ' class="yo-kirmizi"' : '' %>><%= bes.tur.toplam - bes.tur.yapilan %> denetim kaldı<%= bes.tur.gecikti ? ', süresi geçti' : '' %></small>
+        <% } else { %><strong>—</strong><small>süren tur yok</small><% } %></a>
+    <a class="kz-kart" href="/5s/aksiyonlar"><span>Açık aksiyon</span><strong><%= bes.aksiyon.acik %></strong>
+        <small<%- bes.aksiyon.gecen ? ' class="yo-kirmizi"' : '' %>><%= bes.aksiyon.gecen ? bes.aksiyon.gecen + ' tanesinin termini geçti' : 'termini geçen yok' %></small></a>
+    <a class="kz-kart" href="/panel#skor5s"><span>Fabrika ortalaması</span>
+        <% if (bes.son) { %><strong><em class="skor-rozet <%= besKat(bes.son.ort).sinif %>"><%= bes.son.ort %></em></strong>
+        <small><%= bes.son.ad %><%= bes.son.fark === null ? '' : bes.son.fark ? ', önceki tura göre ' + (bes.son.fark > 0 ? '+' : '−') + Math.abs(bes.son.fark) : ', önceki turla aynı' %></small>
+        <% } else { %><strong>—</strong><small>tamamlanan tur yok</small><% } %></a>
+</div>
+<% } %>
+</div>

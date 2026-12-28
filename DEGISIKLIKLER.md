@@ -1,5 +1,11 @@
 # Sürüm Notları
 
+## 28 Aralık 2026 — Yönetim › Özet: bekleyen işler + 5S durumu
+
+- **Bekleyen İşler:** karar bekleyen, puan bekleyen, kazancı doğrulanacak ve termini geçmiş görev sayısı; tıklayınca ilgili liste açılır.
+- **5S Durumu:** süren turda yapılan / kalan denetim, açık ve termini geçmiş aksiyon, son tamamlanan turun fabrika ortalaması ve önceki tura farkı.
+- Ek yönetici yalnız kendi yetkisindeki kutuları görür. Kazanç özeti altta, aynen. Veritabanı değişmedi. e2e: **423/423**.
+
 ## 27 Aralık 2026 — 5S denetim formu siteden değişir + kaizen grafiği
 
 - **Yönetim › 5S Denetim Formu** (yalnız ana yönetici): soru metni, puan ve puan kesme kuralı değişir; soru eklenir, çıkarılır, sırası değişir.

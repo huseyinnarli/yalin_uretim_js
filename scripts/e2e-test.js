@@ -1692,6 +1692,23 @@ async function main() {
     await dgPost("ÖSKFR9908-02", "4.321,75", "özet");
     html = await getText("/yonetici?yil=" + bugun.slice(0, 4));
     ok("Yönetim › Özet doğrulanan kazancı gösterir", html.includes('data-sekme="ozet"') && html.includes("4.321,75 €") && html.includes("Bölümlere göre"));
+    // Bekleyen işler + 5S durumu: sayılar veritabanıyla aynı; ek yönetici yalnız kendi yetkisini görür
+    const [[yoG]] = await db.query("SELECT gorev_atanan_id AS a, gorev_termin AS t, no FROM oneriler WHERE durum = 'Onaylandı' AND (kaizen_no IS NULL OR kaizen_no = '') AND uygulama_durumu IS NULL LIMIT 1");
+    await db.query("UPDATE oneriler SET gorev_atanan_id = 'yo', gorev_termin = '2025-01-02' WHERE no = ?", [yoG.no]);
+    html = await getText("/yonetici");
+    const kutu = (ad) => Number((new RegExp(`<span>${ad}</span><strong>(\\d+)</strong>`).exec(html) || [])[1]);
+    const say1 = async (q) => Number((await db.query(q))[0][0].n);
+    ok("Özet: karar bekleyen sayısı doğru", kutu("Karar bekleyen") === await say1("SELECT (SELECT COUNT(*) FROM oneriler WHERE durum = 'Değerlendiriliyor' AND uygulama_durumu IS NULL) + (SELECT COUNT(*) FROM kaizenler WHERE durum = 'Değerlendiriliyor') AS n"), String(kutu("Karar bekleyen")));
+    ok("Özet: termini geçmiş görev sayılıyor", kutu("Termini geçmiş görev") === await say1(`SELECT COUNT(*) AS n FROM oneriler WHERE gorev_atanan_id IS NOT NULL AND gorev_atanan_id != '' AND (kaizen_no IS NULL OR kaizen_no = '') AND gorev_termin != '' AND gorev_termin < '${bugun}'`) && kutu("Termini geçmiş görev") > 0);
+    ok("Özet: açık aksiyon sayısı doğru", kutu("Açık aksiyon") === await say1("SELECT COUNT(*) AS n FROM aksiyonlar WHERE durum = 'acik'"));
+    ok("Özet: 5S durumu + kazanç birlikte", html.includes("Bekleyen İşler") && html.includes("5S Durumu") && html.includes("Fabrika ortalaması") && html.includes("Kaizen Kazancı"));
+    await db.query("UPDATE oneriler SET gorev_atanan_id = ?, gorev_termin = ? WHERE no = ?", [yoG.a, yoG.t, yoG.no]);
+    await post("/yonetici/yonetici/ekle", { csrf_token: csrf, ad: "Ozet", soyad: "Deneyen", kullanici_adi: "ozet.deneyen", sifre: "ozet12345", yetkiler: "puanla" });
+    csrf = await girisYap("ozet12345", "ozet.deneyen");
+    html = await getText("/yonetici");
+    ok("Özet: ek yönetici yalnız yetkisindeki işleri görür", html.includes("Puan bekleyen") && !html.includes("Karar bekleyen") && !html.includes("Termini geçmiş görev") && !html.includes("5S Durumu"));
+    csrf = await girisYap("admin123");
+    await db.query("DELETE FROM yoneticiler WHERE ad = 'Ozet Deneyen'");
     ok("Yönetim › Özet: geçersiz yıl bu yıla döner", (await getText("/yonetici?yil=%3Cb%3E")).includes("Kaizen Kazancı " + bugun.slice(0, 4)));
 
     // --- Kazanç Takibi: ölçüm → kalıcılık → kesinleşme ---

@@ -1,9 +1,9 @@
 <%# Yönetim › Özet sekmesi: kaizen kazancı (€) — kartlar, aylık grafik, bölüm tablosu, doğrulama bekleyenler.
-    Değişken: kz (servis/kazanc.js:kazancOzeti), ozet_sayi { karar, puan } %>
+    Değişken: kz (servis/kazanc.js:kazancOzeti) %>
 <% const enBuyuk = Math.max(1, ...kz.aylar.map((a) => Math.max(a.beyan, a.dogrulanan)));
    const kisa = (n) => n >= 1000 ? (n / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' bin' : n > 0 ? Math.round(n).toLocaleString('tr-TR') : ''; %>
-<div class="list-head" style="margin-bottom:10px">
-    <h2 class="bolum-baslik" id="ozet" style="margin:0"><%- ik('euro') %> Kaizen Kazancı <%= kz.yil %></h2>
+<div class="list-head" style="margin:26px 0 10px">
+    <h2 class="bolum-baslik" style="margin:0"><%- ik('euro') %> Kaizen Kazancı <%= kz.yil %></h2>
     <form method="get" action="/yonetici" class="kz-yil">
         <label>Yıl <select name="yil" onchange="this.form.submit()"><% for (const v of kz.yillar) { %><option<%= v === kz.yil ? ' selected' : '' %>><%= v %></option><% } %></select></label>
         <noscript><button class="btn-mini">Göster</button></noscript>
@@ -12,9 +12,7 @@
 <div class="kz-kartlar">
     <div class="kz-kart ana"><span>Doğrulanan kazanç</span><strong><%= parafmt(kz.toplam.dogrulanan) %></strong><small>gerçekleşen, yöneticinin girdiği</small></div>
     <div class="kz-kart"><span>Beyan edilen kazanç</span><strong><%= parafmt(kz.toplam.beyan) %></strong><small>formdaki önceki − sonraki maliyet</small></div>
-    <div class="kz-kart"><span>Onaylanan kaizen</span><strong><%= kz.toplam.adet %></strong><small><%= kz.bekleyen.length %> tanesi doğrulama bekliyor</small></div>
-    <a class="kz-kart" href="/liste?durum=bekle"><span>Karar bekleyen</span><strong><%= ozet_sayi.karar %></strong><small>öneri ve kaizen, tüm yıllar →</small></a>
-    <a class="kz-kart" href="/liste?durum=puan"><span>Puan bekleyen</span><strong><%= ozet_sayi.puan %></strong><small>öneri ve kaizen, tüm yıllar →</small></a>
+    <div class="kz-kart"><span>Onaylanan kaizen</span><strong><%= kz.toplam.adet %></strong><small><%= kz.bekleyen.length %> tanesinin gerçek kazancı girilmedi</small></div>
 </div>
 
 <% if (!kz.toplam.adet) { %>
@@ -39,8 +37,7 @@
         </table>
     </div>
     <div>
-        <h3>Kazancı doğrulanmayı bekleyenler</h3>
-        <p><a href="/yonetici/kazanc?durum=zamani">Kontrol zamanı gelen: <%= kz_zamani %> kaizen →</a></p>
+        <h3>Gerçek kazancı girilmeyenler</h3>
         <% if (!kz.bekleyen.length) { %><div class="empty">Bekleyen yok.</div><% } else { %>
         <ul class="kz-bekleyen"><% for (const k of kz.bekleyen.slice(0, 8)) { %>
             <li><a href="/detay?tip=kaizen&amp;no=<%= encodeURIComponent(k.no) %>#dogrulama"><%= k.konu %></a><span><%= parafmt(k.beyan) %></span></li>

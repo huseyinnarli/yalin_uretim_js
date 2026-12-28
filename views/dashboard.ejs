@@ -15,7 +15,7 @@
 <%# Sekmeler: her bölüm ayrı sekmede; betik yoksa hepsi alt alta görünür. Adres #ozet / #denetmenler / #misafirler /
     #yoneticiler / #degerlendirme / #sifre ile istenen sekme açılır (işlem sonrası yönlendirmeler de bu çapaları kullanır). %>
 <% const sekmeler = [
-     ['ozet', 'euro', 'Özet'],
+     ['ozet', 'clipboard-list', 'Özet'],
      yetki('kullanici') && ['denetmenler', 'users', 'Denetmenler'],
      yetki('bes_plan') && ['misafirler', 'graduation-cap', 'Mentorlar'],
      ana_yonetici && ['yoneticiler', 'user', 'Yöneticiler'],
@@ -30,7 +30,7 @@
 </nav>
 <% } %>
 
-<section class="ysekme" data-sekme="ozet"><%- include('partials/kazanc_ozeti', { kz, ozet_sayi, kz_zamani }) %></section>
+<section class="ysekme" data-sekme="ozet" id="ozet"><%- include('partials/yonetim_ozet', { isler, bes }) %><%- include('partials/kazanc_ozeti', { kz }) %></section>
 
 <% if (yetki('kullanici')) { %>
 <section class="ysekme" data-sekme="denetmenler">

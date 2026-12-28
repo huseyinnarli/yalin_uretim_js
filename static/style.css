@@ -1507,3 +1507,16 @@ summary.kt-izgara:hover .kt-konu strong { color: var(--primary); text-decoration
 #fdUyari { color: #ffe9a8; font-weight: 600; margin-left: 12px; }
 #fdUyari:empty { display: none; }
 #formDuzenle [type=submit]:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ===== Yönetim › Özet: bekleyen işler + 5S durumu (partials/yonetim_ozet.ejs) ===== */
+a.kz-kart { text-decoration: none; }
+a.kz-kart:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+.yo-var { border-left: 4px solid var(--veri-sira); }
+.yo-gec { border-left: 4px solid #c0392b; }
+.yo-gec strong { color: #a4322a; }
+.yo-bos strong { color: var(--muted); font-weight: 600; }
+.kz-kart small.yo-kirmizi { color: #a4322a; font-weight: 600; }
+.yo-cubuk { display: block; height: 6px; border-radius: 3px; background: #e6eaee; margin: 6px 0; overflow: hidden; }
+.yo-cubuk b { display: block; height: 100%; background: var(--veri-koyu); }
+.yo-bes .skor-rozet { font-style: normal; }
+@media (max-width: 640px) { .yo-bes .kz-kart:last-child { grid-column: 1 / -1; } }

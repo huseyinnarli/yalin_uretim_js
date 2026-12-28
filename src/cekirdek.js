@@ -20,12 +20,14 @@
 //   4  puan          kişi puan durumu
 //      gorevler      düzeltme/görev atamaları, Görevlerim, menü rozeti
 //      panel         panel istatistikleri + 12 ay trendi
+//   5  yonetimOzet   Yönetim › Özet: yetkiye göre bekleyen işler + 5S durumu
 const MODULLER = [
   "guvenlik", "yardimci", "gunluk", "ayarlar", "gorevTanimlari", "kazanc",
   "kayitlar", "bolumler", "besForm",
   "bes", "hesaplar", "kontrolFormu",
   "isimler", "aksiyon",
   "puan", "gorevler", "panel",
+  "yonetimOzet",
 ];
 
 const cephe = {};
