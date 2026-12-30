@@ -1532,3 +1532,6 @@ a.kz-kart:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
 /* Menüde "Oylama" da varken geniş ekranda tek satır kalsın: marka yazısı gizli, aralıklar dar */
 @media (min-width: 1221px) and (max-width: 1640px) { .uzun-menu .brand-logo + span { display: none; } }
 @media (min-width: 1221px) and (max-width: 1300px) { .uzun-menu nav a, .uzun-menu nav .nav-kisi { padding-left: 8px; padding-right: 8px; } .uzun-menu .nav-kisi small { display: none; } }
+/* Liste / arşiv: kaizen tarihinin hangi tarih olduğu (bitiş, yoksa başlangıç) */
+.tarih-tur { display: block; color: var(--muted); font-size: .74rem; line-height: 1.2; }
+@media (max-width: 860px) { .tarih-tur { display: inline; } }

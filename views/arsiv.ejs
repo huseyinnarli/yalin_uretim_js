@@ -31,7 +31,7 @@
         <tr>
             <td class="c-tur" data-label="Tür"><% if (r.tip == 'kaizen') { %><span class="tip-badge kaizen">KAIZEN</span><% } else { %><span class="tip-badge oneri">ÖNERİ</span><% } %></td>
             <td class="c-no mono nowrap" data-label="No"><%= r.no %></td>
-            <td class="c-tarih nowrap" data-label="Tarih"><%= trdate(r.sort_date) %></td>
+            <td class="c-tarih nowrap" data-label="Tarih"><%= trdate(r.sort_date) %><% if (r.tip === 'kaizen' && r.sort_date) { %> <small class="tarih-tur"><%= r.bitis ? 'bitiş' : 'başlangıç' %></small><% } %></td>
             <td class="c-konu" data-label="Konu"><a class="title-link" href="/detay?tip=<%= r.tip %>&no=<%= encodeURIComponent(r.no) %>&geri=<%= encodeURIComponent(bu_sayfa) %>"><%= r.baslik || '(başlıksız)' %></a></td>
             <td class="c-kisi" data-label="Kişi"><%= r.kisi %></td>
             <td class="c-neden" data-label="Red Nedeni"><%= r.red_nedeni || '—' %></td>

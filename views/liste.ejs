@@ -87,7 +87,7 @@
                 <% } else { %><span class="tip-badge oneri">ÖNERİ</span><% } %>
             </td>
             <td class="mono nowrap c-no" data-label="No"><%= r.no %></td>
-            <td class="nowrap c-tarih" data-label="Tarih"><%= trdate(r.sort_date) %></td>
+            <td class="nowrap c-tarih" data-label="Tarih"><%= trdate(r.sort_date) %><% if (r.tip === 'kaizen' && r.sort_date) { %> <small class="tarih-tur"><%= r.bitis ? 'bitiş' : 'başlangıç' %></small><% } %></td>
             <td class="c-konu" data-label="Konu">
                 <a class="title-link" href="<%= detayUrl %>"><%= r.baslik || '(başlıksız)' %></a>
                 <% if (r.tip == 'oneri' && r.kaizen_no) { %><br><small class="bos-not"><%- ik('wrench') %> Kaizene dönüştü: <%= r.kaizen_no %></small>

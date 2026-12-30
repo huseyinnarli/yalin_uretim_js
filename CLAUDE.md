@@ -30,7 +30,7 @@ yazılmış hâli; önce SQLite'la yazıldı, sonra **MySQL 8**'e taşındı.
 
 ```bash
 npm start        # sunucu → http://127.0.0.1:5000 (0.0.0.0 dinler)
-npm test         # 462 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
+npm test         # 465 kontrollü e2e — AYRI veritabanı (yalin_e2e) + geçici veri klasörü; canlıya dokunmaz
 npm run gecis-kontrol  # canlıya almadan önce SALT-OKUNUR veritabanı ön kontrolü (şema farkı, isimler, yetkiler)
 npm run guncelle # sunucuda yalnız KODU günceller (yedek + ön kontrol + otomatik geri dönüş); veriler yerinde
 npm run migrate  # eski SQLite verisini (data/yalin.db) MySQL'e taşır
@@ -336,7 +336,9 @@ ilgili servis modülüne yazıp `module.exports`'a ekle — cephe aynı adın ik
     (`res.locals.oylama_sayisi`, kapalıyken null), `islem=bitir`, süren oylamada en az oy bugünkü ayardan, listede "Oylamada". Demo verisinde oylama açık (en az 2 oy) ve
     oy yetkili iki müdür var: `kemal.arslan` / `kemal1234`, `derya.koc` / `derya1234` (yalnız demo). e2e 459/459.
 58. **Karar sonrası filtreli listeye dönüş** (30 Aralık): `/durum` ret / düzeltmede `geri`'ye (gelinen liste) yönlenir, onayda detayda kalır; detaya
-    dönen yeni bir POST eklersen `geri`'yi taşı. Karar bekliyor: kaizen listesi + Panel başlangıç yerine bitiş tarihine göre (önerildi). e2e 462/462.
+    dönen yeni bir POST eklersen `geri`'yi taşı. e2e 462/462.
+59. **Kaizen tarihi = bitiş** (30 Aralık): `kayitlar.kaizenTarihi` (bitiş, yoksa başlangıç) → `sort_date`; liste, dönem filtresi, Panel, arşiv ve kazanç aynı
+    kural. Öneri kendi tarihiyle. Yeni bir kaizen tarih hesabında bunu kullan. DB değişmedi. e2e 465/465.
 
 ## Açık konular
 

@@ -1,5 +1,11 @@
 # Sürüm Notları
 
+## 30 Aralık 2026 — Kaizen bittiği aya sayılır
+
+- Liste sırası, Dönem filtresi, Panel sayıları / grafiği ve arşivde kaizenin tarihi artık **bitiş tarihidir** (yazılmamışsa başlangıç); önceden başlangıçtı.
+  Kazanç özeti zaten bitişe göreydi, artık ikisi aynı ayı gösterir. Öneride değişiklik yok. Listede tarihin altında "bitiş" yazar.
+- Kayıtlar ve numaralar değişmedi. Panelde bazı kaizenler bir sonraki aya kayabilir. Veritabanı değişmedi. e2e: **465/465**.
+
 ## 30 Aralık 2026 — Karar verince filtreli listeye dönüş
 
 - Kaydı **reddedince** ya da **düzeltme isteyince** gelinen listeye, seçili filtreler ve sayfayla dönülür (önceden kaydın sayfasında kalınıyordu).

@@ -1711,6 +1711,20 @@ async function main() {
     dv = await dgk("ÖSKFR9908-02");
     ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);
 
+    // --- Kaizen listede / panelde bittiği aya sayılır (bitiş yoksa başlangıç) ---
+    {
+      const ekle = (no, bas, bit) => db.query("INSERT INTO kaizenler(`no`, baslangic, bitis, konu, bolum, lider, uyeler, durum, kayit_zamani) VALUES(?,?,?,?,?,?,?,?,?)",
+        [no, bas, bit, "Tarih denemesi", "Montaj", "Lider Kisi", "[]", "Değerlendiriliyor", "05.02.2024 09:00"]);
+      await ekle("ÖSKFR9966-01", "2024-01-10", "2024-02-05");
+      await ekle("ÖSKFR9966-02", "2024-01-20", "");
+      const ayL = (ay) => getText("/liste?tip=kaizen&ay=" + ay);
+      ok("kaizen bittiği ayda listelenir, başladığı ayda değil", (await ayL("2024-02")).includes("ÖSKFR9966-01") && !(await ayL("2024-01")).includes("ÖSKFR9966-01"));
+      ok("bitişi yazılmamış kaizen başlangıç ayında listelenir", (await ayL("2024-01")).includes("ÖSKFR9966-02"));
+      html = await getText("/liste?tip=kaizen&q=ÖSKFR9966");
+      ok("listede bitiş tarihi yazar, son biten üstte", html.includes("05.02.2024") && html.includes(">bitiş<") && html.includes(">başlangıç<") && html.indexOf("ÖSKFR9966-01") < html.indexOf("ÖSKFR9966-02"));
+      await db.query("DELETE FROM kaizenler WHERE `no` LIKE 'ÖSKFR9966-%'");
+    }
+
     // --- Karar verince filtreli listeye dönüş ---
     {
       const fL = "/liste?tip=oneri&durum=bekle&sayfa=2";

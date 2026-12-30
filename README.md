@@ -66,7 +66,7 @@ Bölümler için ayrıca: 5S dışı bölüm (ör. ofis birimleri) yalnız forml
 saklar; ad değişikliği eski kayıtları değiştirmez, düzenlemede listeden kalkmış eski ad korunur.
 
 ### Liste, Değerlendirme, Görev (giriş gerekir)
-- Öneri + kaizen tek listede tarihe göre; **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri. Durumda **"Onaylandı · puan bekliyor"** (onaylı, puanı girilmemiş); Panel'de puanlama yetkilisine "Puan bekleyen" kutusu.
+- Öneri + kaizen tek listede tarihe göre (öneri: önerinin tarihi, kaizen: bitiş tarihi, yoksa başlangıç); **20'şerli sayfa**; **Tür / Durum / Bölüm / Dönem / arama** filtreleri. Durumda **"Onaylandı · puan bekliyor"** (onaylı, puanı girilmemiş); Panel'de puanlama yetkilisine "Puan bekleyen" kutusu.
   Reddedilenler listede yer almaz.
 - **Kaizen oylaması** (isteğe bağlı, kapalı başlar; Yönetim › Kaizen Oylaması): seçilen kaizeni birkaç kişi gizli oyla puanlar, ortalaması puan olur.
 - **Doğrulanan kazanç:** onaylanıp puanlanan kaizende **Kazancı görme + Puanlama** yetkisi olan yönetici gerçekleşen kazancı (€) ve notunu girer; beyan ayrı kalır.

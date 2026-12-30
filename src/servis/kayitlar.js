@@ -25,6 +25,8 @@ async function updateRecord(tip, no, fields) {
 }
 
 // Öneri + kaizen birleşik, tarihe göre yeni->eski
+// Kaizenin liste / panel / arşiv tarihi: BİTTİĞİ gün; bitiş yazılmamışsa başlangıç (kazanç özeti de aynı kuralı kullanır)
+const kaizenTarihi = (k) => k.bitis || k.baslangic || "";
 async function combinedRecords() {
   const out = [];
   for (const r of (await sorgu("SELECT * FROM oneriler")).map(oneriRow)) {
@@ -32,7 +34,7 @@ async function combinedRecords() {
       durum: r.durum || S.VARSAYILAN_DURUM });
   }
   for (const r of (await sorgu("SELECT * FROM kaizenler")).map(kaizenRow)) {
-    out.push({ ...r, sort_date: r.baslangic || "", baslik: r.konu || "", kisi: r.sorumlular || "",
+    out.push({ ...r, sort_date: kaizenTarihi(r), baslik: r.konu || "", kisi: r.sorumlular || "",
       durum: r.durum || S.VARSAYILAN_DURUM });
   }
   out.sort((a, b) => (b.sort_date + (b.kayit_zamani || "")).localeCompare(a.sort_date + (a.kayit_zamani || "")));
@@ -152,6 +154,6 @@ async function havuzOzeti(bugun) {
 }
 
 module.exports = {
-  getRecord, updateRecord, combinedRecords, filtrele, puanBekliyor, BOLUMSUZ, listeBolumleri, sayfala, mevcutAylar, kayitDuzenleyebilir,
+  getRecord, updateRecord, combinedRecords, kaizenTarihi, filtrele, puanBekliyor, BOLUMSUZ, listeBolumleri, sayfala, mevcutAylar, kayitDuzenleyebilir,
   kaizeneDonusturebilir, kaizenKaydetGorsel, havuzOzeti, havuzKayitlari,
 };

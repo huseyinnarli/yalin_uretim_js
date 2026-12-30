@@ -124,7 +124,7 @@ module.exports = function register(app) {
       return {
         id: s.id, tip: s.tip, no: s.no, silen: s.silen, silme_zamani: s.silme_zamani,
         konu: v.konu || "", kisi: s.tip === "oneri" ? (v.sahibi || "") : (v.sorumlular || v.lider || ""),
-        tarih: v.tarih || v.baslangic || "", durum: v.durum || "", puan: v.puan,
+        tarih: v.tarih || C.kaizenTarihi(v), durum: v.durum || "", puan: v.puan,
       };
     });
     // İki sekme (reddedilenler | silinenler), tür süzgeci (oneri | kaizen) ve 10'lu sayfa; hepsi adreste
