@@ -468,6 +468,8 @@ module.exports = function register(app) {
           + "&geri=" + encodeURIComponent(guvenliYol(req.body.geri, "/liste"));
       }
     }
+    // Ret / düzeltmede kayıtla iş biter: gelinen listeye (filtreleri ve sayfasıyla) dönülür. Onayda detayda kalınır (sonraki adımlar orada).
+    if (["Reddedildi", "Düzeltme İsteniyor"].includes(durum) && req.body.geri) yonlen = guvenliYol(req.body.geri, don);
     await C.updateRecord(tip, no, alanlar);
     flash(req, "success", `${no} → ${durum}${ek}`);
     res.redirect(yonlen);

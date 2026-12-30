@@ -2,7 +2,7 @@
 <% const o = oy.o, puanli = r.puan !== null && r.puan !== undefined && r.puan !== '', yoneten = yetki('puanla');
    const dugme = (islem, yazi, sinif, onay) => { %>
 <form method="post" action="/kaizen/oylama" style="display:inline"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
-    <input type="hidden" name="no" value="<%= r.no %>"><input type="hidden" name="islem" value="<%= islem %>">
+    <input type="hidden" name="no" value="<%= r.no %>"><input type="hidden" name="islem" value="<%= islem %>"><input type="hidden" name="geri" value="<%= geri %>">
     <button class="btn <%= sinif %>" data-onay="<%= onay %>" onclick="return confirm(this.dataset.onay);"><%= yazi %></button></form>
 <% }; %>
 <% if ((o && (yoneten || yetki('oylama'))) || (yoneten && oy.acik && !puanli)) { %>

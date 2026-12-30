@@ -1711,6 +1711,17 @@ async function main() {
     dv = await dgk("ÖSKFR9908-02");
     ok("iki alan boş kaydedilince doğrulama kaldırılır", dv.k === null && !dv.n && !dv.d);
 
+    // --- Karar verince filtreli listeye dönüş ---
+    {
+      const fL = "/liste?tip=oneri&durum=bekle&sayfa=2";
+      const [[fk]] = await db.query("SELECT no FROM oneriler WHERE durum = 'Değerlendiriliyor' LIMIT 1");
+      const git = async (f) => (await post("/durum", { csrf_token: csrf, tip: "oneri", no: fk.no, don: "/detay?tip=oneri&no=x", ...f })).headers.get("location");
+      ok("ret nedeni yoksa listeye dönülmez, detayda kalınır", (await git({ durum: "Reddedildi", geri: fL })) === "/detay?tip=oneri&no=x");
+      ok("reddedince filtreli listeye dönülür", (await git({ durum: "Reddedildi", red_nedeni: "Deneme", geri: fL })) === fL);
+      ok("dış adrese dönülmez", (await git({ durum: "Reddedildi", red_nedeni: "Deneme", geri: "//kotu.example" })) === "/detay?tip=oneri&no=x");
+      await db.query("UPDATE oneriler SET durum = 'Değerlendiriliyor', red_nedeni = NULL WHERE no = ?", [fk.no]);
+    }
+
     // --- 5S trend Excel'i: hücrede yalnız puan ---
     {
       const w = new (require("exceljs").Workbook)();

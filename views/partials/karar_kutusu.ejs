@@ -77,6 +77,7 @@
     <form method="post" action="/durum" class="karar-form" data-karar="duzelt"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
         <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
         <input type="hidden" name="durum" value="Düzeltme İsteniyor"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <input type="hidden" name="geri" value="<%= geri %>">
         <h3 class="karar-form-baslik"><%- ik('pencil') %> <%= duzeltmede ? 'Düzeltmeyi yeniden ata' : 'Düzeltme iste' %></h3>
         <div class="karar-alanlar acik">
             <label>Düzeltmeyi yapacak denetmen
@@ -94,6 +95,7 @@
     <form method="post" action="/durum" class="karar-form" data-karar="red"><input type="hidden" name="csrf_token" value="<%= csrf_token %>">
         <input type="hidden" name="tip" value="<%= tip %>"><input type="hidden" name="no" value="<%= r.no %>">
         <input type="hidden" name="durum" value="Reddedildi"><input type="hidden" name="don" value="<%= bu_sayfa %>">
+        <input type="hidden" name="geri" value="<%= geri %>">
         <h3 class="karar-form-baslik"><%- ik('x') %> Reddet</h3>
         <div class="karar-alanlar acik">
             <label class="genis">Red nedeni

@@ -1,5 +1,10 @@
 # Sürüm Notları
 
+## 30 Aralık 2026 — Karar verince filtreli listeye dönüş
+
+- Kaydı **reddedince** ya da **düzeltme isteyince** gelinen listeye, seçili filtreler ve sayfayla dönülür (önceden kaydın sayfasında kalınıyordu).
+  Onayda detayda kalınır; oylama düğmelerinden sonra "Listeye Dön" filtreleri korur. Veritabanı değişmedi. e2e: **462/462**.
+
 ## 28 Aralık 2026 — Kaizen oylaması (isteğe bağlı, kapalı başlar) + 5S trend Excel'i
 
 - **Yönetim › Kaizen Oylaması** (ana yönetici): aç / kapat, en az oy (3), süre (7 gün), ana yönetici oy versin mi. Kapalıyken hiçbir şey değişmez.

@@ -2,7 +2,7 @@
 //   Ayar: ana yönetici · Açma / iptal / kesinleştirme: "puanla" · Oy: "oylama"
 const P = require("../puanlama");
 const C = require("../cekirdek");
-const { sar, flash, alan, yetkiGerek, anaYoneticiRequired, adminRequired } = require("../web");
+const { sar, flash, alan, guvenliYol, yetkiGerek, anaYoneticiRequired, adminRequired } = require("../web");
 
 const LISTE = "/kaizen/oylamalar";
 const detay = (no) => "/detay?tip=kaizen&no=" + encodeURIComponent(no);
@@ -56,7 +56,8 @@ module.exports = function register(app) {
       hata = s.hata || null; mesaj = `${no} oylama ile puanlandı (Toplam: ${s.puan}/100, ${s.adet} oy)`;
     } else hata = "Geçersiz işlem.";
     flash(req, hata ? "error" : "success", hata || mesaj);
-    res.redirect(detay(no) + "#oylama");
+    // Detaydaki "Listeye Dön" filtreleri kaybetmesin
+    res.redirect(detay(no) + (req.body.geri ? "&geri=" + encodeURIComponent(guvenliYol(req.body.geri, "/liste")) : "") + "#oylama");
   }));
 
   app.post("/yonetici/oylama-ayari", anaYoneticiRequired, sar(async (req, res) => {
